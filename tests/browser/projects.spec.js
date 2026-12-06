@@ -2,7 +2,7 @@ import{test,expect}from'@playwright/test';import fs from'node:fs';
 const ideas=JSON.parse(fs.readFileSync(new URL('../../data/ideas.json',import.meta.url)));
 const demos=JSON.parse(fs.readFileSync(new URL('../../data/demos.json',import.meta.url)));
 for(let group=0;group<10;group++)test(`Все разделы проектов ${group*10+1}–${group*10+10}`,async({page})=>{
- test.setTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.locator('body[data-ready=true]').waitFor();await expect(page.locator('.demo-intro')).toBeVisible();
+ test.setTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/projects/employee-knowledge/');await page.locator('body[data-ready=true]').waitFor();await expect(page.locator('.demo-intro')).toBeVisible();
  for(const i of ideas.slice(group*10,group*10+10)){
   const d=demos.find(d=>d.id===i.id);await page.evaluate(id=>{location.hash=id},i.id);await expect(page.locator('h1')).toHaveText(i.title);
   await page.locator('[data-tab=overview]').click();await expect(page.locator('.demo-intro')).toContainText(d.context);const img=page.locator('.process-picture img:visible');await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(x=>x.complete&&x.naturalWidth>0)).toBe(true);

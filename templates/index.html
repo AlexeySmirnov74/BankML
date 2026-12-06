@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10213b">
   <meta name="description" content="100 банковских проектов: экономика, данные, архитектура РФ, риски, Discovery и план MVP.">
@@ -13,6 +14,7 @@
   <link rel="stylesheet" href="./assets/demo.css">
   <link rel="stylesheet" href="./assets/layout.css">
   <link rel="stylesheet" href="./assets/bank.css">
+  <link rel="stylesheet" href="./assets/handbook.css">
   <link rel="preload" href="./assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="./assets/app.js"></script>
 </head>
@@ -20,8 +22,8 @@
   <a class="skip-link" href="#workspace">К содержанию</a>
   <header class="topbar">
     <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Открыть каталог" aria-expanded="false">☰</button>
-    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">SA</span><span>Spec<span class="brand-highlight">AI</span><small>Банковские процессы и AI</small></span></a>
-    <nav class="topnav" aria-label="Основная навигация"><button class="nav-button active" data-view="catalog">Каталог</button><button class="nav-button" data-view="compare">Сравнение <span id="compare-badge">0</span></button><button class="nav-button" data-view="method">Методика</button></nav>
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">SA</span><span>Spec<span class="brand-highlight">AI</span><small>Справочник ИИ-проектов</small></span></a>
+    <nav class="topnav" aria-label="Основная навигация"><button class="nav-button active" data-view="home">Справочник</button><button class="nav-button" data-view="compare">Сравнение <span id="compare-badge">0</span></button><button class="nav-button" data-view="method">Методика</button></nav>
     <div class="search-wrap"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input id="search" type="search" aria-label="Поиск сценариев" placeholder="Найти идею или процесс…" autocomplete="off"><kbd>Ctrl K</kbd></div>
     <button id="theme-toggle" class="icon-button" aria-label="Включить тёмную тему">☾</button>
   </header>
@@ -33,10 +35,11 @@
       <div id="catalog-tree" class="catalog-tree"><p>Загружаем сценарии…</p></div>
       <div class="sidebar-bottom"><span class="status-pill">Планирование</span><span class="micro">срез 06.12.2026</span></div>
     </aside>
-    <main id="workspace" class="workspace" tabindex="-1"><div class="loading">Подготавливаем рабочее пространство…</div></main>
+    <main id="workspace" class="workspace" tabindex="-1"><div class="loading">Открываем справочник…</div></main>
   </div>
+  <input type="file" id="scenario-file" accept="application/json,.json" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="brief-dialog" aria-labelledby="brief-title"><div class="dialog-header"><div><span class="eyebrow">ПОДГОТОВКА ТРЕБОВАНИЙ</span><h2 id="brief-title">Ваш проектный brief</h2></div><button class="icon-button" id="close-brief" aria-label="Закрыть">✕</button></div><p>Добавьте контекст вашей организации. Расчёты и состав команды войдут в документ вместе с допущениями.</p><label for="project-name">Название проекта</label><input id="project-name" maxlength="160"><label for="project-context">Что происходит сейчас и что хотите изменить?</label><textarea id="project-context" rows="4" placeholder="Например: сотрудники тратят время на поиск актуальных инструкций в нескольких системах."></textarea><label for="project-goal">Как поймёте, что проект полезен?</label><textarea id="project-goal" rows="2" placeholder="Метрика, исходное значение, целевое значение и срок проверки."></textarea><div class="dialog-actions"><button class="button secondary" id="copy-brief">Скопировать</button><button class="button primary" id="download-brief">Скачать .md</button></div></dialog>
-  <noscript><p class="noscript">Для каталога и расчётов включите JavaScript. Данные не отправляются на сервер.</p></noscript>
+  <noscript><p class="noscript">Для каталога и расчётов включите JavaScript. Вводные расчёта не отправляются сайтом на сервер; технические запросы к GitHub Pages обрабатывает хостинг.</p></noscript>
 </body>
 </html>

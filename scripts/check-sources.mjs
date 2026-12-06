@@ -1,0 +1,12 @@
+import{readFile,writeFile,mkdir}from'node:fs/promises';
+const ideas=JSON.parse(await readFile('data/ideas.json','utf8')),urls=[...new Set(ideas.flatMap(i=>i.implementation?[i.implementation.sourceUrl]:[]))];
+const classify=status=>status>=200&&status<400?'available':status===404||status===410?'broken':status===401||status===403?'restricted':status===429?'rate-limited':status>=500?'temporary-failure':'needs-review';
+export async function inspectSource(url,fetcher=fetch){
+ if(!/^https:\/\//.test(url))return{url,status:'invalid-url',httpStatus:null};
+ try{let r=await fetcher(url,{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(12000)});if([401,403,405,429].includes(r.status)){r=await fetcher(url,{method:'GET',redirect:'follow',signal:AbortSignal.timeout(12000)});await r.body?.cancel();}return{url,status:classify(r.status),httpStatus:r.status,finalUrl:r.url||url};}catch{return{url,status:'unreachable',httpStatus:null};}
+}
+export async function checkSources(list,concurrency=6,fetcher=fetch){const pending=[...list],results=[];await Promise.all(Array.from({length:Math.min(concurrency,list.length)},async()=>{while(pending.length){const url=pending.shift();results.push({...await inspectSource(url,fetcher),checkedAt:new Date().toISOString()});}}));return results.sort((a,b)=>a.url.localeCompare(b.url));}
+if(process.argv[1]&&new URL(import.meta.url).pathname.endsWith(process.argv[1].replaceAll('\\','/').split('/').pop())){
+ const results=await checkSources(urls),report={checkedAt:new Date().toISOString(),meaning:'HTTP availability only; not verification of the published facts',results};await mkdir('.local',{recursive:true});await writeFile('.local/source-health.json',JSON.stringify(report,null,2)+'\n');
+ const counts={};for(const r of results)counts[r.status]=(counts[r.status]||0)+1;console.log(JSON.stringify({sources:urls.length,counts}));if(results.some(r=>r.status==='invalid-url'))process.exitCode=1;
+}

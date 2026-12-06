@@ -1,0 +1,34 @@
+// Editorial planning profiles, not measurements of the banks in the publications.
+const profiles={
+ 'Поиск и ответы':{task:'Найти знания',data:['Документы','Вопросы'],tech:['Поиск','RAG'],weeks:[4,8],blocker:'Нет актуального корпуса с владельцами, версиями и правами доступа.'},
+ 'Документы и проверки':{task:'Разобрать документы',data:['Документы','Таблицы'],tech:['Извлечение','Правила'],weeks:[6,10],blocker:'Не согласованы обязательные поля, эталонные ответы и маршрут нечитаемого документа.'},
+ 'Речь и диалоги':{task:'Понять обращения',data:['Аудио','Диалоги'],tech:['ASR','Классификация'],weeks:[6,10],blocker:'Нет разрешённых записей, разметки речи и времени ручной проверки.'},
+ 'Процесс и агент':{task:'Провести операцию',data:['Заявки','События'],tech:['Workflow','API'],weeks:[6,12],blocker:'Не определены разрешённые действия, подтверждения и идемпотентность интеграций.'},
+ 'ML-классификация':{task:'Поддержать решение',data:['История операций','Разметка'],tech:['Классический ML'],weeks:[8,14],blocker:'Нет зрелых целевых меток, временного теста и стоимости ложных решений.'},
+ 'ML-модель':{task:'Поддержать решение',data:['История операций','Признаки'],tech:['Классический ML'],weeks:[8,14],blocker:'Нельзя воспроизвести признаки на момент решения и проверить отсутствие утечки цели.'},
+ 'ML-ранжирование':{task:'Поддержать решение',data:['История действий','Признаки'],tech:['Ранжирование'],weeks:[8,14],blocker:'Нет независимых оценок релевантности и проверки смещения исторического отбора.'},
+ 'ML-регрессия':{task:'Поддержать решение',data:['История операций','Числовая цель'],tech:['Регрессия'],weeks:[8,14],blocker:'Не согласованы горизонт цели, задержка меток и допустимая ошибка по сегментам.'},
+ 'Прогноз и аналитика':{task:'Спланировать работу',data:['Временные ряды','Справочники'],tech:['Прогноз','SQL'],weeks:[10,16],blocker:'Недостаточно истории для сезонности и независимого backtest на нужном горизонте.'},
+ 'Сравнительная аналитика':{task:'Спланировать работу',data:['Таблицы','Справочники'],tech:['SQL','Правила'],weeks:[2,4],blocker:'Не согласованы единицы, периоды и правила сравнения показателей.'}
+};
+export const taskNames=[...new Set(Object.values(profiles).map(p=>p.task))];
+export function guideFor(i,d){
+ const p=profiles[d.family];if(!p)throw Error('Unknown guide family: '+d.family);
+ const tech=[...p.tech];if(i.workload.llmShare>0&&!tech.includes('RAG'))tech.push('LLM');if(i.workload.ocrShare>0)tech.push('OCR');if(/graph|network|mule/.test(i.id))tech.push('Графы');
+ const topics=[];if(/kyc|aml|mule|tax-account/.test(i.id))topics.push('Финмониторинг');if(i.workload.kind==='audio')topics.push('Голосовые данные');if(/credit|loan|underwriting|scoring/.test(i.id))topics.push('Кредитные решения');if(d.family==='Поиск и ответы')topics.push('Доступ к документам');if(/client|customer|payment|transaction|fraud|card/.test(i.id))topics.push('Данные клиентов');
+ const input=d.artifacts.find(a=>a.id===d.technical.inputContract)||d.artifacts[0];
+ return{family:d.family,task:p.task,dataKinds:p.data,technologies:tech,topics,pilotWeeks:/graph|network|mule/.test(i.id)?[10,16]:p.weeks,blocker:p.blocker,
+  firstStep:`Назначить владельца процесса «${d.title}» и разобрать пример «${input.title}» на разрешённых исторических данных.`,
+  inputTitle:input.title,resultTitle:d.artifacts.find(a=>a.id===d.result)?.title||d.outcome,
+  rangeBasis:'Плановый диапазон для ограниченного MVP при готовых доступах. Закупки, согласования и промышленный выпуск оцениваются отдельно.',
+  readiness:[`Разрешённый источник: ${input.title}`,'Независимый эталон и правила разметки','Владелец процесса и исполнитель проверки','Baseline: время, качество, стоимость ошибки','Доступы, интеграции и разрешение ИБ','Ручной маршрут и критерии остановки']};
+}
+const plain=v=>typeof v==='string'?v:Array.isArray(v)?v.map(plain).join(' '):v&&typeof v==='object'?Object.values(v).map(plain).join(' '):String(v??'');
+export function searchEntry(i,d,g){return{id:i.id,sections:[
+ {label:'Название и задача',weight:8,text:[i.title,i.summary,i.problem,g.task,g.family,...g.technologies,...g.topics].join(' ')},
+ {label:'Исходные данные',weight:4,text:plain(i.inputs)+' '+d.artifacts.map(a=>[a.title,a.kind==='text'?a.content:plain(a.rows)].join(' ')).join(' ')},
+ {label:'Этапы и результат',weight:3,text:[d.context,d.outcome,...d.stages.map(s=>[s.title,s.description,s.check,s.exception].join(' '))].join(' ')},
+ {label:'Качество и риски',weight:2,text:plain(i.acceptance)+' '+plain(d.metrics)+' '+plain(d.technical.risks)+' '+g.blocker},
+ {label:'Первичная публикация',weight:3,text:plain(i.implementation||{})},
+ {label:'Команда и технологии',weight:2,text:plain(i.departments)+' '+g.technologies.join(' ')}
+ ]};}

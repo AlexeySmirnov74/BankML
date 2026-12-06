@@ -1,5 +1,5 @@
 import{test,expect}from'@playwright/test';
-async function open(page,path='/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
+async function open(page,path='/projects/employee-knowledge/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 test('Калькулятор: ползунок, денежный эффект и CPU-only меняют результаты без потери фокуса',async({page})=>{
  await open(page);await page.locator('.content-tabs [data-tab=economics]').click();await expect(page.locator('.economic-results')).toContainText('TCO за 36 месяцев');
  const field=page.locator('input[type=number][data-econ=employees]');await field.fill('2');await expect(field).toBeFocused();await page.locator('[data-econ=effectMode]').selectOption('cash');await expect(page.locator('[data-econ=realizationRate]')).toHaveValue('50');

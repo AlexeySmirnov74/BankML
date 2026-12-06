@@ -1,19 +1,22 @@
 {
   "name": "specai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Каталог и планировщик банковских AI-проектов",
+  "description": "Публичный справочник банковских ИИ-проектов",
   "scripts": {
     "generate:schema": "node scripts/generate-schema.mjs",
     "migrate:bank": "node scripts/migrate-bank-cases.mjs",
     "pretest": "npm run build",
     "predev": "npm run build",
     "generate:demos": "node scripts/generate-demos.mjs",
-    "dev": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs --dist",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "validate": "node scripts/check-content.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "check:sources": "node scripts/check-sources.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

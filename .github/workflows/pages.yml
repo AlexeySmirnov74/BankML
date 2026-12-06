@@ -1,0 +1,54 @@
+name: Validate and publish SpecAI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run validate
+      - run: npm run check:sources
+      - run: npm run build
+      - run: npm run test:unit
+      - run: npm run test:browser
+      - name: Confirm build did not mutate source
+        run: git diff --exit-code
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: source-health-and-browser-results
+          path: |
+            .local/source-health.json
+            test-results/
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish static handbook
+        id: deployment
+        uses: actions/deploy-pages@v4
