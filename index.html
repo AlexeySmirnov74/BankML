@@ -3,26 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4ebe0">
-  <meta name="description" content="30 банковских AI-сценариев: данные, архитектура, мощности, команда и оценка ФОТ. Сформируйте основу требований для своего проекта.">
+  <meta name="theme-color" content="#10213b">
+  <meta name="description" content="100 банковских AI-сценариев: 70 кейсов российских банков, анимации процессов, данные, мощности, команда и ФОТ. Сформируйте основу требований.">
+  <link rel="canonical" href="https://specai.alexeysmirnov.ru/">
   <title>SpecAI — от идеи до требований</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/brand.css">
+  <link rel="preload" href="./assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">К содержанию</a>
   <header class="topbar">
     <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Открыть каталог" aria-expanded="false">☰</button>
-    <a class="brand" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 11v9M7 20h20"/><rect x="10" y="2" width="14" height="10" rx="3" fill="#d5c6e7"/><rect x="1" y="21" width="13" height="10" rx="3" fill="#d0e3b4"/><rect x="21" y="21" width="12" height="10" rx="3" fill="#f2cfac"/></svg><span>Spec<span class="brand-highlight">AI</span></span><span class="brand-caption">БАНКОВСКИЕ ПРОЦЕССЫ</span></a>
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">SA</span><span>Spec<span class="brand-highlight">AI</span><small>Банковские процессы и AI</small></span></a>
     <nav class="topnav" aria-label="Основная навигация"><button class="nav-button active" data-view="catalog">Каталог</button><button class="nav-button" data-view="compare">Сравнение <span id="compare-badge">0</span></button><button class="nav-button" data-view="method">Методика</button></nav>
     <div class="search-wrap"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input id="search" type="search" aria-label="Поиск сценариев" placeholder="Найти идею или процесс…" autocomplete="off"><kbd>Ctrl K</kbd></div>
     <button id="theme-toggle" class="icon-button" aria-label="Включить тёмную тему">☾</button>
   </header>
   <div class="app-layout">
     <aside class="sidebar" id="sidebar" aria-label="Каталог банковских идей">
-      <div class="sidebar-heading"><span>▣ &nbsp; Идеи для банка</span><span id="idea-count" class="micro">30</span></div>
+      <div class="sidebar-heading"><span>Каталог процессов</span><span id="idea-count" class="micro">100</span></div>
       <p class="sidebar-intro">Выберите процесс, который хотите изменить.</p>
+      <div class="catalog-filters"><label for="implementation-filter">Тип сценария<select id="implementation-filter"><option value="all">Все сценарии</option><option value="production">Кейсы российских банков</option><option value="idea">Проектные идеи</option></select></label><label for="bank-filter">Банк<select id="bank-filter"><option value="all">Все банки</option></select></label></div>
       <div id="catalog-tree" class="catalog-tree"><p>Загружаем сценарии…</p></div>
       <div class="sidebar-bottom"><span class="status-pill">Планирование</span><span class="micro">срез 06.12.2026</span></div>
     </aside>
