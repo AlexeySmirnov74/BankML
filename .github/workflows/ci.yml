@@ -1,4 +1,4 @@
-name: Validate and publish SpecAI
+name: Validate BankML
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pages-${{ github.ref }}
+  group: bankml-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -30,25 +30,12 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: source-health-and-browser-results
+          name: bankml-checks
           path: |
             .local/source-health.json
             test-results/
-      - uses: actions/upload-pages-artifact@v4
-        if: github.event_name != 'pull_request'
+      - uses: actions/upload-artifact@v5
         with:
+          name: bankml-site
           path: dist
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publish static handbook
-        id: deployment
-        uses: actions/deploy-pages@v4
+          include-hidden-files: true

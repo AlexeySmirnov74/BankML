@@ -12,12 +12,22 @@ const profiles={
  'Сравнительная аналитика':{task:'Спланировать работу',data:['Таблицы','Справочники'],tech:['SQL','Правила'],weeks:[2,4],blocker:'Не согласованы единицы, периоды и правила сравнения показателей.'}
 };
 export const taskNames=[...new Set(Object.values(profiles).map(p=>p.task))];
+function aiRoleFor(i,d,input){
+ const llm=i.workload.llmShare>0,asr=i.workload.kind==='audio',ocr=i.workload.ocrShare>0;
+ const component=asr?(llm?'ASR и языковая модель':'ASR и профильный классификатор'):llm?(d.family==='Поиск и ответы'?'Поиск и языковая модель':'Языковая модель'+(ocr?' и OCR':'')):d.family.startsWith('ML')?'Модель машинного обучения':d.family==='Прогноз и аналитика'?'Модель прогноза':ocr?'Распознавание документа':'Аналитический baseline';
+ const context=component==='Аналитический baseline';
+ return{component,status:context?'context':'model',action:context?'В учебном примере показано воспроизводимое сравнение таблиц. Публикация связывает продукт с ИИ и большими данными; отдельная ИИ-модель этого примера не специфицирована.':d.technical.modelPlan.task,
+ input:input.title,output:d.artifacts.find(a=>a.id===d.result)?.title||d.outcome,
+ deterministic:i.discovery_nogo.baseline_alternative,
+ human:d.technical.automation,
+ boundary:context?'Используйте этот материал как базу сравнения. Расчёт GPU и качества отдельной ИИ-модели потребует её спецификации.':'Выбор модели — предложение для проверки на данных процесса. Качество и экономический эффект не подтверждаются самим наличием модели.'};
+}
 export function guideFor(i,d){
  const p=profiles[d.family];if(!p)throw Error('Unknown guide family: '+d.family);
  const tech=[...p.tech];if(i.workload.llmShare>0&&!tech.includes('RAG'))tech.push('LLM');if(i.workload.ocrShare>0)tech.push('OCR');if(/graph|network|mule/.test(i.id))tech.push('Графы');
  const topics=[];if(/kyc|aml|mule|tax-account/.test(i.id))topics.push('Финмониторинг');if(i.workload.kind==='audio')topics.push('Голосовые данные');if(/credit|loan|underwriting|scoring/.test(i.id))topics.push('Кредитные решения');if(d.family==='Поиск и ответы')topics.push('Доступ к документам');if(/client|customer|payment|transaction|fraud|card/.test(i.id))topics.push('Данные клиентов');
  const input=d.artifacts.find(a=>a.id===d.technical.inputContract)||d.artifacts[0];
- return{family:d.family,task:p.task,dataKinds:p.data,technologies:tech,topics,pilotWeeks:/graph|network|mule/.test(i.id)?[10,16]:p.weeks,blocker:p.blocker,
+ return{family:d.family,task:p.task,dataKinds:p.data,technologies:tech,topics,aiRole:aiRoleFor(i,d,input),pilotWeeks:/graph|network|mule/.test(i.id)?[10,16]:p.weeks,blocker:p.blocker,
   firstStep:`Назначить владельца процесса «${d.title}» и разобрать пример «${input.title}» на разрешённых исторических данных.`,
   inputTitle:input.title,resultTitle:d.artifacts.find(a=>a.id===d.result)?.title||d.outcome,
   rangeBasis:'Плановый диапазон для ограниченного MVP при готовых доступах. Закупки, согласования и промышленный выпуск оцениваются отдельно.',
@@ -25,10 +35,10 @@ export function guideFor(i,d){
 }
 const plain=v=>typeof v==='string'?v:Array.isArray(v)?v.map(plain).join(' '):v&&typeof v==='object'?Object.values(v).map(plain).join(' '):String(v??'');
 export function searchEntry(i,d,g){return{id:i.id,sections:[
- {label:'Название и задача',weight:8,text:[i.title,i.summary,i.problem,g.task,g.family,...g.technologies,...g.topics].join(' ')},
- {label:'Исходные данные',weight:4,text:plain(i.inputs)+' '+d.artifacts.map(a=>[a.title,a.kind==='text'?a.content:plain(a.rows)].join(' ')).join(' ')},
- {label:'Этапы и результат',weight:3,text:[d.context,d.outcome,...d.stages.map(s=>[s.title,s.description,s.check,s.exception].join(' '))].join(' ')},
- {label:'Качество и риски',weight:2,text:plain(i.acceptance)+' '+plain(d.metrics)+' '+plain(d.technical.risks)+' '+g.blocker},
- {label:'Первичная публикация',weight:3,text:plain(i.implementation||{})},
- {label:'Команда и технологии',weight:2,text:plain(i.departments)+' '+g.technologies.join(' ')}
+ {label:'Название и задача',tab:'overview',weight:8,text:[i.title,i.summary,i.problem,g.task,g.family,...g.technologies,...g.topics].join(' ')},
+ {label:'Исходные данные',tab:'data',weight:4,text:plain(i.inputs)+' '+d.artifacts.map(a=>[a.title,a.kind==='text'?a.content:plain(a.rows)].join(' ')).join(' ')},
+ {label:'Этапы и результат',tab:'data',weight:3,text:[d.context,d.outcome,...d.stages.map(s=>[s.title,s.description,s.check,s.exception].join(' '))].join(' ')},
+ {label:'Качество и риски',tab:'quality',weight:2,text:plain(i.acceptance)+' '+plain(d.metrics)+' '+plain(d.technical.risks)+' '+g.blocker},
+ {label:'Первичная публикация',tab:'overview',weight:3,text:plain(i.implementation||{})},
+ {label:'Команда и технологии',tab:'economics',weight:2,text:plain(i.departments)+' '+g.technologies.join(' ')+(i.workload.kind==='audio'?' ASR транскрибация транскрипция распознавание речи расшифровка аудио':'')}
  ]};}

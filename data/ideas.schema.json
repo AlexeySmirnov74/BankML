@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://specai.alexeysmirnov.ru/data/ideas.schema.json",
-  "title": "SpecAI: 100 банковских Business Case и ADR",
+  "$id": "https://bankml.ru/data/ideas.schema.json",
+  "title": "BankML: 100 банковских Business Case и ADR",
   "type": "array",
   "minItems": 100,
   "maxItems": 100,

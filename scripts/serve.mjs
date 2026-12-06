@@ -14,4 +14,4 @@ const server=http.createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(await readFile(path));
   }catch{res.writeHead(404);res.end('Not found');}
 });
-server.listen(port,'127.0.0.1',()=>console.log(`SpecAI: http://127.0.0.1:${port}`));
+server.listen(port,'127.0.0.1',()=>console.log(`BankML: http://127.0.0.1:${port}`));

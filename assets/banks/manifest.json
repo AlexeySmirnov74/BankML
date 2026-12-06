@@ -1,0 +1,155 @@
+{
+  "alfa": {
+    "bank": "Альфа-Банк",
+    "path": "assets/banks/alfa.ico",
+    "source": "https://alfabank.ru/favicon.ico",
+    "website": "https://alfabank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "b06d6202ecabb899a822a06618c0b2866406d3ee4e7f98c9496b80bd7e0afaa1"
+  },
+  "absolut": {
+    "bank": "Абсолют Банк",
+    "path": "assets/banks/absolut.ico",
+    "source": "https://absolutbank.ru/favicon.ico",
+    "website": "https://absolutbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "e56fa0ebd81e238ff564061c4f7b695b39f09c611284d562ae9e0d04fdbafa4c"
+  },
+  "bspb": {
+    "bank": "Банк «Санкт-Петербург»",
+    "path": "assets/banks/bspb.png",
+    "source": "https://s3.ru-msk.k2.cloud/bucket-cms-prod/logo_bspb_4cde446639.svg",
+    "website": "https://www.bspb.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "8bbe75414e3962fb0eb90d2470aeed1d3d0f05d7eba043b5620c3fd825c92ef7"
+  },
+  "sinara": {
+    "bank": "Банк Синара",
+    "path": "assets/banks/sinara.svg",
+    "source": "https://sinara.ru/local/templates/main/media/img/logo_sinara.svg",
+    "website": "https://sinara.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "3980ea24aff065f7f7f0b917de60ae8721cf6d0c0d57fc87aad91c8ef8ed31f4"
+  },
+  "domrf": {
+    "bank": "Банк ДОМ.РФ",
+    "path": "assets/banks/domrf.png",
+    "source": "https://domrfbank.ru/upload/images/logo/domrfbank_logo.png",
+    "website": "https://domrfbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "6412965f231973fc051d07c134b906bf10fcb03fd312d29f469e0060a5ab7641"
+  },
+  "otp": {
+    "bank": "ОТП Банк",
+    "path": "assets/banks/otp.ico",
+    "source": "https://www.otpbank.ru/favicon.ico",
+    "website": "https://www.otpbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "d4eca1fd11dc0888a5c618e3681dc8731f70775a78106c3c16cb321d5b2294e9"
+  },
+  "vtb": {
+    "bank": "ВТБ",
+    "path": "assets/banks/vtb.svg",
+    "source": "https://www.vtb.ru/media-files/system/vtb.ru/favicons/favicon-svg.svg",
+    "website": "https://www.vtb.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "728c62be6efb2408ede778b44b8ba05b6f18f33c7ce32a3eb618e3fabe861fab"
+  },
+  "mkb": {
+    "bank": "МКБ",
+    "path": "assets/banks/mkb.ico",
+    "source": "https://mkb.ru/favicon.ico",
+    "website": "https://mkb.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "612336f1bf2ef3920ac179b502132f2ae63447a09f96f95ed21fbb611edb6b14"
+  },
+  "rshb": {
+    "bank": "Россельхозбанк",
+    "path": "assets/banks/rshb.svg",
+    "source": "https://www.rshb.ru/wcms-resources/LOGO_RSHB.svg",
+    "website": "https://www.rshb.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "be577e2b1008b10abc091a67247fb5a67423396bf889efb144288b8773e76a21"
+  },
+  "psb": {
+    "bank": "ПСБ",
+    "path": "assets/banks/psb.png",
+    "source": "https://www.psbank.ru/assets/static/favicons/psb_1_2/favicon-196x196.png",
+    "website": "https://www.psbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "42599f90cc43fd520972e1b10ab44490cb84d49e3e88a96226aef8c0132a81c7"
+  },
+  "raif": {
+    "bank": "Райффайзенбанк (Россия)",
+    "path": "assets/banks/raif.svg",
+    "source": "https://www.raiffeisen.ru/fav/icon.svg",
+    "website": "https://www.raiffeisen.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "d10befdbba057b662cb7f004d9e8d38c6c839abc1d9430e72a6179f29f1b4c27"
+  },
+  "mts": {
+    "bank": "МТС Банк",
+    "path": "assets/banks/mts.svg",
+    "source": "https://www.mtsbank.ru/upload/static/favicons/icon.svg",
+    "website": "https://www.mtsbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "e7511b70e0e389782720f6a0c8bb46bc86f71de6a86c0713ce70b1b5c0a832ec"
+  },
+  "sber": {
+    "bank": "Сбербанк",
+    "path": "assets/banks/sber.ico",
+    "source": "https://www.sberbank.ru/favicon.ico",
+    "website": "https://www.sberbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "61971884bf8652bd5f6498bd9552b6c0cf2774adf519babfc98877a1980b7243"
+  },
+  "sovcom": {
+    "bank": "Совкомбанк",
+    "path": "assets/banks/sovcom.ico",
+    "source": "https://sovcombank.ru/favicon.ico",
+    "website": "https://sovcombank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "f4f85a38734363e1af06e393d132d5046530cc759e13e00450ca03311abf46a2"
+  },
+  "rosbank": {
+    "bank": "Росбанк",
+    "path": "assets/banks/rosbank.svg",
+    "source": "https://cdn.tbank.ru/static/pfa-multimedia/images/015d74d1-5b47-46e7-9a0f-b1c67bfb80c8.svg",
+    "website": "https://www.rosbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "0109a09d67766408e70b94276ef2aaa6304b80b957dcce7427c54b84471921f6"
+  },
+  "tbank": {
+    "bank": "Т-Банк",
+    "path": "assets/banks/tbank.svg",
+    "source": "https://cdn.tbank.ru/static/pfa-multimedia/images/33447f85-5b92-42f9-8d88-509bd152b47c.svg",
+    "website": "https://www.tbank.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "b19f8d69f3f3c6852615e2089d231a16e3702c67d4d5d51baab720ec0798097c"
+  },
+  "tochka": {
+    "bank": "Точка Банк",
+    "path": "assets/banks/tochka.svg",
+    "source": "https://tochka.com/images/favicon/favicon.svg",
+    "website": "https://tochka.com/",
+    "checkedAt": "2026-12-06",
+    "sha256": "e63e5392e5b22f82f6ba5bc6baeb334a68eb64bc24ac1ac62a2d58573863cd52"
+  },
+  "uralsib": {
+    "bank": "Уралсиб",
+    "path": "assets/banks/uralsib.png",
+    "source": "https://uralsib.ru/apple-touch-icon-72x72.png",
+    "website": "https://www.uralsib.ru/",
+    "checkedAt": "2026-12-06",
+    "sha256": "53a55a3127e0e2de32049c921e2c17e205db3c96baa09b69e5997b4defa094c8"
+  },
+  "gpb": {
+    "bank": "Газпромбанк",
+    "path": "assets/banks/gpb.svg",
+    "source": "https://dezigma.com/files/logos/gazprom-bank/s-nadpisyu.svg",
+    "website": "https://www.gazprombank.ru/",
+    "sourcePage": "https://dezigma.com/en/logos/gazprom-bank/",
+    "checkedAt": "2026-12-06",
+    "sha256": "1ab54ce7beae238acfe89bfedd724fd88f932455b0b7d766f55347d620c50ee8"
+  }
+}

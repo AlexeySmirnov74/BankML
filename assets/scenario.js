@@ -1,9 +1,9 @@
 import{normalizeSettings}from'./model.js';
 const MAX=24000;
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
-export function scenarioFor(idea,settings,readiness=[]){return{type:'SpecAI-scenario',version:1,id:idea.id,settings:normalizeSettings(settings,idea),readiness:readiness.slice(0,6).map(v=>['yes','no','unknown'].includes(v)?v:'unknown')};}
+export function scenarioFor(idea,settings,readiness=[]){return{type:'BankML-scenario',version:1,id:idea.id,settings:normalizeSettings(settings,idea),readiness:readiness.slice(0,6).map(v=>['yes','no','unknown'].includes(v)?v:'unknown')};}
 export function validateScenario(value,idea){
- if(!object(value)||value.type!=='SpecAI-scenario'||value.version!==1)throw Error('Неизвестный формат или версия сценария. Нужен экспорт SpecAI версии 1.');
+ if(!object(value)||!['BankML-scenario','SpecAI-scenario'].includes(value.type)||value.version!==1)throw Error('Неизвестный формат или версия сценария. Нужен экспорт BankML версии 1.');
  if(value.id!==idea.id||!object(value.settings))throw Error('Идентификатор проекта или параметры сценария не совпадают.');
  const defaults=normalizeSettings({},idea),raw={};
  for(const [key,v]of Object.entries(value.settings)){
