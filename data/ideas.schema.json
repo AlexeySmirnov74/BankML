@@ -1,0 +1,809 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specai.alexeysmirnov.ru/data/ideas.schema.json",
+  "title": "SpecAI: 100 банковских Business Case и ADR",
+  "type": "array",
+  "minItems": 100,
+  "maxItems": 100,
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "category",
+      "problem",
+      "solution",
+      "workload",
+      "attribution",
+      "economics",
+      "discovery_nogo",
+      "architecture_ru",
+      "compliance_bank_ru",
+      "action_plan_6w",
+      "adr"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "attribution": {
+        "$ref": "#/$defs/attribution"
+      },
+      "economics": {
+        "$ref": "#/$defs/economics"
+      },
+      "discovery_nogo": {
+        "$ref": "#/$defs/discovery"
+      },
+      "architecture_ru": {
+        "$ref": "#/$defs/architecture"
+      },
+      "compliance_bank_ru": {
+        "$ref": "#/$defs/compliance"
+      },
+      "action_plan_6w": {
+        "type": "array",
+        "minItems": 6,
+        "items": {
+          "$ref": "#/$defs/week"
+        },
+        "maxItems": 6
+      },
+      "adr": {
+        "$ref": "#/$defs/adr"
+      }
+    }
+  },
+  "$defs": {
+    "attribution": {
+      "type": "object",
+      "properties": {
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public_source": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "bank-publication",
+                "industry-pattern"
+              ]
+            },
+            "year": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "kind",
+            "year"
+          ],
+          "additionalProperties": false
+        },
+        "maturity": {
+          "type": "object",
+          "properties": {
+            "as_is": {
+              "enum": [
+                "L0",
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5"
+              ]
+            },
+            "to_be": {
+              "enum": [
+                "L0",
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "as_is",
+            "to_be",
+            "basis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "disclaimer",
+        "public_source",
+        "maturity"
+      ],
+      "additionalProperties": false
+    },
+    "economics": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "people_fot": {
+          "type": "object",
+          "properties": {
+            "default_employees": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "salary_role_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseline_minutes": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "assisted_minutes": {
+              "type": "number",
+              "minimum": 0
+            },
+            "adoption": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "productive_hours_month": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "realization_rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "eligible_share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "default_employees",
+            "salary_role_id",
+            "baseline_minutes",
+            "assisted_minutes",
+            "adoption",
+            "productive_hours_month",
+            "realization_rate",
+            "eligible_share"
+          ],
+          "additionalProperties": false
+        },
+        "time_sla": {
+          "type": "object",
+          "properties": {
+            "metric": {
+              "type": "string",
+              "minLength": 1
+            },
+            "before_minutes": {
+              "type": "number",
+              "minimum": 0
+            },
+            "after_minutes": {
+              "type": "number",
+              "minimum": 0
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "metric",
+            "before_minutes",
+            "after_minutes",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "money_impact": {
+          "type": "object",
+          "properties": {
+            "driver": {
+              "type": "string",
+              "minLength": 1
+            },
+            "monthly_baseline_rub": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reduction_rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "attribution_rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "default_enabled": {
+              "type": "boolean"
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "driver",
+            "monthly_baseline_rub",
+            "reduction_rate",
+            "attribution_rate",
+            "default_enabled",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "build_cost": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "team_mode": {
+              "enum": [
+                "min",
+                "recommended"
+              ]
+            },
+            "employer_factor": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.5
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "months",
+            "team_mode",
+            "employer_factor",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "infra_cost": {
+          "type": "object",
+          "properties": {
+            "cpu_server_rub": {
+              "type": "number",
+              "minimum": 0
+            },
+            "gpu_unit_rub": {
+              "type": "number",
+              "minimum": 0
+            },
+            "monthly_operations_per_server_rub": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cloud_base_monthly_rub": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cloud_unit_rub": {
+              "type": "number",
+              "minimum": 0
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "cpu_server_rub",
+            "gpu_unit_rub",
+            "monthly_operations_per_server_rub",
+            "cloud_base_monthly_rub",
+            "cloud_unit_rub",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "run_cost": {
+          "type": "object",
+          "properties": {
+            "roles": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fte": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "role_id",
+                  "fte"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "licenses_monthly_rub": {
+              "type": "number",
+              "minimum": 0
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "roles",
+            "licenses_monthly_rub",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "payback_months": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "basis",
+        "people_fot",
+        "time_sla",
+        "money_impact",
+        "build_cost",
+        "infra_cost",
+        "run_cost",
+        "payback_months"
+      ],
+      "additionalProperties": false
+    },
+    "discovery": {
+      "type": "object",
+      "properties": {
+        "why_ai_needed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_alternative": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum_monthly": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stop_factors": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "condition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "code",
+              "condition",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "decision_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "why_ai_needed",
+        "baseline_alternative",
+        "minimum_monthly",
+        "stop_factors",
+        "decision_rule"
+      ],
+      "additionalProperties": false
+    },
+    "preset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "minimal",
+            "standard",
+            "enterprise"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpu": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ram_gb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gpu_min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gpu_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gpu_description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "models": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suitable_for": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "cpu",
+        "ram_gb",
+        "gpu_min",
+        "gpu_max",
+        "gpu_description",
+        "models",
+        "engine",
+        "suitable_for",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "architecture": {
+      "type": "object",
+      "properties": {
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "integrations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "layer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "examples": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "direction": {
+                "type": "string",
+                "minLength": 1
+              },
+              "controls": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "layer",
+              "examples",
+              "direction",
+              "controls"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hardware_presets": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/preset"
+          },
+          "maxItems": 3
+        },
+        "sizing_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "boundary",
+        "pattern",
+        "integrations",
+        "hardware_presets",
+        "sizing_note"
+      ],
+      "additionalProperties": false
+    },
+    "compliance": {
+      "type": "object",
+      "properties": {
+        "perimeter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "personal_data": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bank_secrecy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aml_applicability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pii_controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rbac": {
+          "type": "string",
+          "minLength": 1
+        },
+        "autonomy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_injection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "metric": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "metric",
+              "target",
+              "method"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "legal_review": {
+          "type": "string",
+          "minLength": 1
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "checked_at": {
+                "const": "2026-12-06"
+              }
+            },
+            "required": [
+              "title",
+              "url",
+              "checked_at"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "perimeter",
+        "personal_data",
+        "bank_secrecy",
+        "aml_applicability",
+        "pii_controls",
+        "rbac",
+        "autonomy",
+        "evidence",
+        "prompt_injection",
+        "evals",
+        "legal_review",
+        "references"
+      ],
+      "additionalProperties": false
+    },
+    "week": {
+      "type": "object",
+      "properties": {
+        "week": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owners": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "deliverables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "week",
+        "title",
+        "owners",
+        "deliverables",
+        "gate"
+      ],
+      "additionalProperties": false
+    },
+    "adr": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "proposed"
+        },
+        "context": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alternatives": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "consequences": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rollback": {
+          "type": "string",
+          "minLength": 1
+        },
+        "open_questions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "status",
+        "context",
+        "decision",
+        "alternatives",
+        "consequences",
+        "rollback",
+        "open_questions"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

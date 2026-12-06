@@ -5,6 +5,10 @@
   "type": "module",
   "description": "Каталог и планировщик банковских AI-проектов",
   "scripts": {
+    "generate:schema": "node scripts/generate-schema.mjs",
+    "migrate:bank": "node scripts/migrate-bank-cases.mjs",
+    "pretest": "npm run build",
+    "predev": "npm run build",
     "generate:demos": "node scripts/generate-demos.mjs",
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
@@ -12,6 +16,7 @@
     "test:browser": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2"
+    "@playwright/test": "^1.65.2",
+    "ajv": "^8.20.0"
   }
 }

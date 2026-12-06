@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://specai.alexeysmirnov.ru/sitemap.xml

@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {core} from './demo-core.mjs';import {major} from './demo-banks-major.mjs';import {other} from './demo-banks-other.mjs';
 import {refine} from './demo-refinements.mjs';import {technicalFor} from './demo-technical.mjs';import {diagramSVG} from './demo-diagram.mjs';
 import {artifactSchema} from '../assets/demo.js';
+import {enrichIdeas}from'./bank-profiles.mjs';
 const ideas=JSON.parse(await readFile('data/ideas.json','utf8')),demos=[...core,...major,...other];
 if(demos.length!==100||new Set(demos.map(d=>d.id)).size!==100)throw Error('100 unique demos required');
 refine(demos);
@@ -16,5 +17,6 @@ for(const idea of ideas){
  await writeFile(d.diagram.desktop,diagramSVG(d));await writeFile(d.diagram.mobile,diagramSVG(d,true));
 }
 await writeFile('data/demos.json',JSON.stringify(demos,null,2)+'\n');
+enrichIdeas(ideas,demos);
 await writeFile('data/ideas.json',JSON.stringify(ideas,null,2)+'\n');
 console.log(`100 синтетических проектов; ${demos.reduce((s,d)=>s+d.stages.length,0)} этапов; 200 SVG; ${demos.reduce((s,d)=>s+d.artifacts.length,0)} наборов данных.`);

@@ -3,11 +3,11 @@ import {readFile,stat} from 'node:fs/promises';
 import {resolve,relative,extname,sep} from 'node:path';
 const base=resolve(process.argv.includes('--dist')?'dist':'.');
 const port=Number(process.env.PORT||4173);
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2','.md':'text/plain; charset=utf-8'};
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');
-    const path=resolve(base,`.${decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname)}`);
+    const path=resolve(base,`.${decodeURIComponent(url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname)}`);
     const rel=relative(base,path);
     if(rel==='..'||rel.startsWith(`..${sep}`)||rel.split(sep).some(x=>x.startsWith('.'))){res.writeHead(403);res.end();return;}
     if(!(await stat(path)).isFile())throw new Error('not file');

@@ -1,7 +1,10 @@
 import{readFile,access}from'node:fs/promises';import{artifactSchema}from'../assets/demo.js';
+import Ajv2020 from'ajv/dist/2020.js';
 const require=(value,message)=>{if(!value)throw Error(message)};
+export async function validateIdeasSchema(ideas){const schema=JSON.parse(await readFile('data/ideas.schema.json','utf8')),ajv=new Ajv2020({allErrors:true,strict:false}),check=ajv.compile(schema);if(!check(ideas))throw Error('ideas.schema.json: '+ajv.errorsText(check.errors,{separator:'; '}));for(const i of ideas){require(new Set(i.action_plan_6w.map(w=>w.week)).size===6,'Missing launch week '+i.id);require(new Set(i.architecture_ru.hardware_presets.map(p=>p.id)).size===3,'Missing hardware level '+i.id);require(i.architecture_ru.hardware_presets.every(p=>p.gpu_min<=p.gpu_max),'Invalid GPU range '+i.id);require(i.architecture_ru.hardware_presets.find(p=>p.id==='minimal').gpu_max===0,'CPU-only preset has GPU '+i.id);if(i.implementation)require(i.attribution.public_source.url===i.implementation.sourceUrl,'Publication attribution changed '+i.id)}return true}
 export async function validateContent(){
  const ideas=JSON.parse(await readFile('data/ideas.json','utf8')),demos=JSON.parse(await readFile('data/demos.json','utf8'));
+ await validateIdeasSchema(ideas);
  require(ideas.length===100&&demos.length===100,'Expected 100 projects');require(new Set(demos.map(d=>d.id)).size===100,'Duplicate demo');
  for(const i of ideas){const d=demos.find(d=>d.id===i.id);require(d,'Missing '+i.id);require(d.provenance==='synthetic','Missing provenance '+i.id);require(JSON.stringify(i.architecture)===JSON.stringify(d.stages.map(s=>s.description)),'Architecture mismatch '+i.id);
   const ids=d.artifacts.map(a=>a.id);require(new Set(ids).size===ids.length,'Duplicate dataset '+i.id);

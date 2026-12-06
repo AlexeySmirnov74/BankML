@@ -23,7 +23,7 @@ export function staffing(profile, salaries, salaryFactor=1) {
   const list=[...rows.values()].filter(r=>r.min>0||r.recommended>0).map(r=>{
     const salary=salaries.roles.find(s=>s.id===r.role);
     if(!salary) throw new Error(`Нет зарплатной модели роли ${r.role}`);
-    return {...r,...salary,base:Math.round(salary.base*salaryFactor),low:Math.round(salary.low*salaryFactor),high:Math.round(salary.high*salaryFactor)};
+    return {...r,...salary,base:Math.round(grossSalary(salary,salaries)*salaryFactor),low:Math.round(grossSalary(salary,salaries,'low')*salaryFactor),high:Math.round(grossSalary(salary,salaries,'high')*salaryFactor)};
   });
   function summary(mode) {
     const active=list.filter(r=>r[mode]>0);
@@ -42,12 +42,12 @@ function number(value,fallback,min,max) {
 }
 export function normalizeSettings(raw={},idea={workload:{defaultMonthly:10000,avgPages:3,retentionMonths:12,peakFactor:3}}) {
   const w=idea.workload;
-  return {monthly:number(raw.monthly,w.defaultMonthly,100,1000000000),pages:number(raw.pages,w.avgPages||1,1,1000),
+  return {...normalizeEconomics(raw,idea),monthly:number(raw.monthly,w.defaultMonthly,0,1000000000),pages:number(raw.pages,w.avgPages||1,1,1000),
     corpusDocs:number(raw.corpusDocs,idea.teamProfile==='knowledge'?10000:0,0,100000000),
     hours:number(raw.hours,ASSUMPTIONS.hours,1,24),prefill:number(raw.prefill,ASSUMPTIONS.prefillTokensSec,50,100000),
     decode:number(raw.decode,ASSUMPTIONS.decodeTokensSec,5,10000),utilization:number(raw.utilization,ASSUMPTIONS.utilization,.1,.9),
     retention:number(raw.retention,w.retentionMonths||12,1,120),peak:number(raw.peak,w.peakFactor||3,1,30),
-    salaryFactor:number(raw.salaryFactor,1,.5,2.5),employerFactor:number(raw.employerFactor,1.35,1,2.5)};
+    salaryFactor:number(raw.salaryFactor,1,.5,2.5),employerFactor:number(raw.employerFactor,idea.economics?.build_cost.employer_factor??1.3,1,2.5)};
 }
 
 export function capacity(idea,settings) {
@@ -58,10 +58,15 @@ export function capacity(idea,settings) {
   const inputTokens=s.monthly*w.llmShare*w.inputTokens*pageFactor*a.inputOutputOverhead;
   const outputTokens=s.monthly*w.llmShare*w.outputTokens*a.inputOutputOverhead;
   const llmLoad=(inputTokens/s.prefill+outputTokens/s.decode)*s.peak/(seconds*s.utilization);
-  const llmGpu=w.llmShare>0?Math.max(1,Math.ceil(llmLoad)):0;
+  const equivalentLlmGpu=w.llmShare>0?Math.max(1,Math.ceil(llmLoad)):0;
+  const llmGpu=s.environment==='onprem'?equivalentLlmGpu:0;
   const ocrPages=w.kind==='documents'?s.monthly*s.pages*w.ocrShare:0;
   const ocrWorkers=ocrPages>0?Math.max(1,Math.ceil(ocrPages*s.peak/(seconds*a.ocrPagesSec*s.utilization))):0;
-  const asrGpu=w.kind==='audio'?Math.max(1,Math.ceil(s.monthly*60*s.peak/(seconds*a.transcriptionRealtime*s.utilization))):0;
+  const equivalentAsrGpu=w.kind==='audio'?Math.max(1,Math.ceil(s.monthly*60*s.peak/(seconds*a.transcriptionRealtime*s.utilization))):0;
+  const asrGpu=s.environment==='onprem'?equivalentAsrGpu:0;
+  const cpuModelWorkers=s.environment==='cpu'&&w.llmShare>0?Math.max(1,Math.ceil((inputTokens/s.cpuPrefill+outputTokens/s.cpuDecode)*s.peak/(seconds*s.utilization))):0;
+  const cpuAsrWorkers=s.environment==='cpu'&&w.kind==='audio'?Math.max(1,Math.ceil(s.monthly*60*s.peak/(seconds*s.cpuAsrRealtime*s.utilization))):0;
+  const inferenceCpu=cpuModelWorkers*32+cpuAsrWorkers*16,inferenceRam=cpuModelWorkers*64+cpuAsrWorkers*32;
   const transactions=w.kind==='transactions';
   const appNodes=Math.max(1,Math.ceil(itemsSec/(transactions?80:8)));
   const dataNodes=Math.max(1,Math.ceil(s.monthly/(transactions?5000000:250000)));
@@ -75,8 +80,9 @@ export function capacity(idea,settings) {
   const gpu=llmGpu+asrGpu;
   const productionGpu=gpu+(llmGpu?1:0)+(asrGpu?1:0);
   return {settings:s,itemsSec,inputTokens,outputTokens,ocrPages,rawGb,logicalGb,physicalGb:logicalGb*a.copies,
-    min:{cpu:cpu+gpu*8,ram:ram+gpu*32,gpu,gpuHosts:gpu,llmGpu,asrGpu,ocrWorkers,appNodes,storageGb:logicalGb},
-    recommended:{cpu:cpu*2+productionGpu*8,ram:ram*2+productionGpu*32,gpu:productionGpu,gpuHosts:productionGpu,llmGpu:llmGpu?llmGpu+1:0,asrGpu:asrGpu?asrGpu+1:0,storageGb:logicalGb*a.copies,appNodes:appNodes*2},
+    managedGpuEstimate:s.environment==='cloud'?equivalentLlmGpu+equivalentAsrGpu:0,cpuModelWorkers,cpuAsrWorkers,
+    min:{cpu:cpu+gpu*8+inferenceCpu,ram:ram+gpu*32+inferenceRam,gpu,gpuHosts:gpu,llmGpu,asrGpu,ocrWorkers,appNodes,storageGb:logicalGb},
+    recommended:{cpu:cpu*2+productionGpu*8+inferenceCpu*2,ram:ram*2+productionGpu*32+inferenceRam*2,gpu:productionGpu,gpuHosts:productionGpu,llmGpu:llmGpu?llmGpu+1:0,asrGpu:asrGpu?asrGpu+1:0,storageGb:logicalGb*a.copies,appNodes:appNodes*2},
     bottleneck:llmLoad>1?'Генерация и пиковая нагрузка':ocrWorkers>1?'Распознавание страниц':transactions?'Доставка и качество признаков':w.kind==='audio'?'ASR и длительность записей':'Качество данных и доступ к источникам'};
 }
 
@@ -84,7 +90,7 @@ export function estimate(idea,salaries,settings={}) {
   const normalized=normalizeSettings(settings,idea);
   const resources=capacity(idea,normalized);
   const team=staffing(idea.teamProfile,salaries,normalized.salaryFactor);
-  return {resources,team,settings:normalized,employerMonthly:{min:team.min.monthly*normalized.employerFactor,recommended:team.recommended.monthly*normalized.employerFactor}};
+  return {resources,team,settings:normalized,economics:businessEconomics(idea,salaries,normalized,team,resources),employerMonthly:{min:team.min.monthly*normalized.employerFactor,recommended:team.recommended.monthly*normalized.employerFactor}};
 }
 
 export const money=value=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value);
@@ -120,3 +126,4 @@ export function createBrief(idea,result,{title=idea.title,context='',goal=''}={}
     '- Какие решения остаются за человеком?','- Каковы реальные SLA, RTO/RPO и предел допустимой ошибки?','- Как выглядит один самостоятельный результат первой итерации?'];
   return lines.join('\n');
 }
+import{normalizeEconomics,businessEconomics,grossSalary}from'./economics.js';
