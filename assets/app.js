@@ -63,7 +63,8 @@ window.addEventListener('hashchange',()=>{if(state.ideas.some(x=>x.id===location
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();render()}});
 theme();
 try{
- const responses=await Promise.all([fetch(new URL('../data/ideas.json',import.meta.url)),fetch(new URL('../data/salaries.json',import.meta.url))]);
+ const signal=AbortSignal.timeout(20000);
+ const responses=await Promise.all([fetch(new URL('../data/ideas.json',import.meta.url),{signal}),fetch(new URL('../data/salaries.json',import.meta.url),{signal})]);
  if(responses.some(r=>!r.ok))throw new Error('Не удалось загрузить данные');
  [state.ideas,state.salary]=await Promise.all(responses.map(r=>r.json()));
  state.compare=state.compare.filter(id=>state.ideas.some(x=>x.id===id));

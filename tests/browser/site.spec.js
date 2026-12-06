@@ -39,3 +39,9 @@ test('Мобильный каталог, схема и форма без гор�
  await page.locator('#catalog-tree [data-idea="employee-knowledge"]').click();await expect(page.locator('#sidebar')).not.toHaveClass(/mobile-open/);
  await page.locator('#planner [data-brief]').click();await expect(page.locator('#brief-dialog')).toBeVisible();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
 });
+test('Ошибка загрузки данных объясняется и повторная попытка восстанавливает каталог',async({page})=>{
+ await page.route('**/data/ideas.json',route=>route.abort());await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Не удалось открыть каталог'})).toBeVisible();
+ await page.unroute('**/data/ideas.json');await page.locator('#retry-load').click();
+ await expect(page.getByRole('heading',{name:'База знаний для сотрудников',exact:true})).toBeVisible();
+});

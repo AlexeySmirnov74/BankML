@@ -27,6 +27,9 @@ test('RAG-корпус влияет на хранение, а не умножа�
  const i=ideas[0],small=capacity(i,{monthly:1000,corpusDocs:1000}),big=capacity(i,{monthly:1000,corpusDocs:1000000});
  assert.ok(big.logicalGb>small.logicalGb);assert.equal(big.inputTokens,small.inputTokens);assert.equal(big.outputTokens,small.outputTokens);
 });
+test('Узлы GPU имеют CPU и RAM; резерв размещается в отдельном домене отказа',()=>{
+ const r=capacity(ideas[0],{monthly:100000});assert.equal(r.min.gpuHosts,r.min.gpu);assert.ok(r.min.cpu>=r.min.gpu*8);assert.ok(r.min.ram>=r.min.gpu*32);assert.equal(r.recommended.gpuHosts,r.recommended.gpu);assert.ok(r.recommended.cpu>=r.min.cpu);assert.ok(r.recommended.ram>=r.min.ram);
+});
 test('Аудио независимо загружает ASR и не трактуется как документы',()=>{
  const i=ideas.find(i=>i.workload.kind==='audio'),r=capacity(i,{monthly:1000000});assert.equal(i.workload.unit,'минут аудио');assert.ok(r.min.asrGpu>0);assert.equal(r.ocrPages,0);assert.equal(r.recommended.asrGpu,r.min.asrGpu+1);
 });

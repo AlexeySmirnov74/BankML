@@ -73,9 +73,10 @@ export function capacity(idea,settings) {
   const rawGb=s.monthly*s.retention*itemMb/1024+corpusGb;
   const logicalGb=Math.max(100,Math.ceil(rawGb*1.6));
   const gpu=llmGpu+asrGpu;
+  const productionGpu=gpu+(llmGpu?1:0)+(asrGpu?1:0);
   return {settings:s,itemsSec,inputTokens,outputTokens,ocrPages,rawGb,logicalGb,physicalGb:logicalGb*a.copies,
-    min:{cpu,ram,gpu,llmGpu,asrGpu,ocrWorkers,appNodes,storageGb:logicalGb},
-    recommended:{cpu:cpu*2,ram:ram*2,gpu:gpu+(llmGpu?1:0)+(asrGpu?1:0),llmGpu:llmGpu?llmGpu+1:0,asrGpu:asrGpu?asrGpu+1:0,storageGb:logicalGb*a.copies,appNodes:appNodes*2},
+    min:{cpu:cpu+gpu*8,ram:ram+gpu*32,gpu,gpuHosts:gpu,llmGpu,asrGpu,ocrWorkers,appNodes,storageGb:logicalGb},
+    recommended:{cpu:cpu*2+productionGpu*8,ram:ram*2+productionGpu*32,gpu:productionGpu,gpuHosts:productionGpu,llmGpu:llmGpu?llmGpu+1:0,asrGpu:asrGpu?asrGpu+1:0,storageGb:logicalGb*a.copies,appNodes:appNodes*2},
     bottleneck:llmLoad>1?'Генерация и пиковая нагрузка':ocrWorkers>1?'Распознавание страниц':transactions?'Доставка и качество признаков':w.kind==='audio'?'ASR и длительность записей':'Качество данных и доступ к источникам'};
 }
 
