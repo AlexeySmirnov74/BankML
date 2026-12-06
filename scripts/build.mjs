@@ -1,8 +1,14 @@
-import {mkdir,cp,writeFile,readFile} from 'node:fs/promises';
+import {mkdir,cp,writeFile,readFile,rm} from 'node:fs/promises';
+import {resolve,dirname,basename} from 'node:path';import {fileURLToPath} from 'node:url';
+import {validateContent} from './validate-content.mjs';
 const ideas=JSON.parse(await readFile('data/ideas.json','utf8'));
 if(ideas.length!==100||new Set(ideas.map(x=>x.id)).size!==100)throw new Error('Нужно ровно 100 уникальных карточек');
 if(ideas.filter(x=>x.implementation?.status==='production').length!==70)throw new Error('Нужно 70 подтверждённых банковских кейсов');
-await mkdir('dist',{recursive:true});
+const report=await validateContent();
+const root=resolve(fileURLToPath(new URL('../',import.meta.url))),dist=resolve(root,'dist');
+if(dirname(dist)!==root||basename(dist)!=='dist')throw Error('Unsafe build output');
+await rm(dist,{recursive:true,force:true});
+await mkdir(dist,{recursive:true});
 for(const file of ['index.html','CNAME','.nojekyll','assets','data'])await cp(file,`dist/${file}`,{recursive:true});
 await writeFile('dist/404.html',await readFile('index.html'));
-console.log(`Собран статический сайт: 100 сценариев, 70 банковских кейсов, dist/`);
+console.log(`Собран статический сайт: ${report.projects} проектов, ${report.stages} этапов, ${report.datasets} наборов данных, ${report.diagrams} SVG. 70 банковских публикаций. dist/`);

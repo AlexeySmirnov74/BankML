@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10213b">
-  <meta name="description" content="100 банковских AI-сценариев: 70 кейсов российских банков, анимации процессов, данные, мощности, команда и ФОТ. Сформируйте основу требований.">
+  <meta name="description" content="100 банковских AI-проектов на конкретных примерах: данные по этапам, схемы процессов, метрики, контроль и риски, мощности и команда. 70 опубликованных кейсов банков.">
   <link rel="canonical" href="https://specai.alexeysmirnov.ru/">
   <title>SpecAI — от идеи до требований</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./assets/style.css">
   <link rel="stylesheet" href="./assets/brand.css">
+  <link rel="stylesheet" href="./assets/demo.css">
+  <link rel="stylesheet" href="./assets/layout.css">
   <link rel="preload" href="./assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="./assets/app.js"></script>
 </head>
@@ -31,7 +33,6 @@
       <div class="sidebar-bottom"><span class="status-pill">Планирование</span><span class="micro">срез 06.12.2026</span></div>
     </aside>
     <main id="workspace" class="workspace" tabindex="-1"><div class="loading">Подготавливаем рабочее пространство…</div></main>
-    <aside class="planner" id="planner" aria-label="Параметры и оценка проекта"></aside>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="brief-dialog" aria-labelledby="brief-title"><div class="dialog-header"><div><span class="eyebrow">ПОДГОТОВКА ТРЕБОВАНИЙ</span><h2 id="brief-title">Ваш проектный brief</h2></div><button class="icon-button" id="close-brief" aria-label="Закрыть">✕</button></div><p>Добавьте контекст вашей организации. Расчёты и состав команды войдут в документ вместе с допущениями.</p><label for="project-name">Название проекта</label><input id="project-name" maxlength="160"><label for="project-context">Что происходит сейчас и что хотите изменить?</label><textarea id="project-context" rows="4" placeholder="Например: сотрудники тратят время на поиск актуальных инструкций в нескольких системах."></textarea><label for="project-goal">Как поймёте, что проект полезен?</label><textarea id="project-goal" rows="2" placeholder="Метрика, исходное значение, целевое значение и срок проверки."></textarea><div class="dialog-actions"><button class="button secondary" id="copy-brief">Скопировать</button><button class="button primary" id="download-brief">Скачать .md</button></div></dialog>
