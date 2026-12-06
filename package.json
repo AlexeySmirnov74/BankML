@@ -16,7 +16,7 @@
     "test:browser": "playwright test",
     "validate": "node scripts/check-content.mjs",
     "test:unit": "node --test tests/*.test.mjs",
-    "check:sources": "node scripts/check-sources.mjs"
+    "check:sources": "node --use-system-ca scripts/check-sources.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

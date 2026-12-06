@@ -5,3 +5,13 @@ playwright-report/
 .env
 *.log
 .local/
+
+# Static build output is published from dist only.
+/index.html
+/projects/
+/data/demos/
+/data/catalog.json
+/data/social-manifest.json
+/assets/social/
+/robots.txt
+/sitemap.xml
