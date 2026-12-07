@@ -4,10 +4,17 @@ import{catalogView,methodView}from'../assets/views.js';import{homeView,changesVi
 import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView}from'../assets/hardware.js';
 import{projectPictograms}from'./project-pictograms.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
-const sourceIdeas=await read('data/ideas.json'),demos=await read('data/demos.json'),salary=await read('data/salaries.json');
+const sourceIdeas=await read('data/ideas.json'),sourceDemos=await read('data/demos.json'),salary=await read('data/salaries.json');
 const bankCases=sourceIdeas.filter(i=>i.implementation?.status==='production').length;
 const report=await validateContent();
 const {sprite,version:spriteVersion,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
+const demos=[];
+for(const demo of sourceDemos){
+ const {desktop,mobile}=demo.diagram;
+ const files=await Promise.all([readFile(desktop),readFile(mobile)]);
+ const version=createHash('sha256').update(files[0]).update(files[1]).digest('hex').slice(0,12);
+ demos.push({...demo,diagram:{...demo.diagram,version}});
+}
 let health={};try{health=await read('.local/source-health.json')}catch{}
 const ideas=sourceIdeas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id)),thumbnail:thumbnails.get(i.id),...(health.results?.find(s=>s.url===i.implementation?.sourceUrl)?{sourceHealth:health.results.find(s=>s.url===i.implementation.sourceUrl)}:{})}));
 const searchIndex=ideas.map(i=>searchEntry(i,demos.find(d=>d.id===i.id),i.guide));

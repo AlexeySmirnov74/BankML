@@ -45,6 +45,8 @@ test('После публикации вся страница используе
  expect((await index).ok()).toBe(true);
  await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();
  await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');
+ await expect(page.locator('.process-image-wide')).toHaveAttribute('src',/employee-knowledge\.svg\?v=[0-9a-f]{12}$/);
+ await expect(page.locator('.process-image-mobile')).toHaveAttribute('src',/employee-knowledge-mobile\.svg\?v=[0-9a-f]{12}$/);
  const symbol=page.locator('.project-lead svg.project-thumbnail use');
  await expect.poll(()=>symbol.evaluate(use=>use.getBBox().width)).toBeGreaterThan(0);
 
