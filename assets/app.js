@@ -9,6 +9,7 @@ import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}
 import{llmView}from'./llm-view.js';
 import{llmFit,normalizeLlmOptions}from'./llm-fit.js';
 import{buildPilotPreparation}from'./pilot-preparation.js';
+import{projectPageMetadata,publicPageMetadata,socialMetadata,structuredPageData}from'./page-metadata.js';
 const $=s=>document.querySelector(s),root=new URL('/',document.baseURI);
 const version=$('meta[name=bankml-version]')?.content;
 const loader=createDemoLoader(root,fetch,version);
@@ -50,7 +51,17 @@ async function ensureModelCatalog(){
   if(state.view==='models'||state.view==='hardware'&&llm.linked)render();
  }
 }
-function publicMeta(page){document.title=pageTitles[page]+(page==='home'?'':' · BankML');const url=new URL(page==='home'?'':page+'/',root).href;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':document.title,'og:url':url}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);}
+function setMetadata(metadata, content) {
+ document.title=metadata.title;
+ $('link[rel="canonical"]')?.setAttribute('href',metadata.url);
+ $('meta[name="description"]')?.setAttribute('content',metadata.description);
+ const {graph,twitter}=socialMetadata(metadata);
+ for(const [attribute,tags] of [['property',graph],['name',twitter]]) {
+  for(const [key,value] of Object.entries(tags)) $(`meta[${attribute}="${key}"]`)?.setAttribute('content',value);
+ }
+ const schema=$('script[type="application/ld+json"]');
+ if(schema)schema.textContent=structuredPageData(metadata,content);
+}
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
  if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal=false;
  if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
@@ -66,7 +77,7 @@ function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
   llm.selected=modelSlug(params.get('model'));
   ensureModelCatalog();
  }
- publicMeta(page);tree();render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');document.body.dataset.ready='true';if(page==='scenarios'&&state.search)ensureIndex();
+ setMetadata(publicPageMetadata(page,version),{page,ideas:state.ideas});tree();render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');document.body.dataset.ready='true';if(page==='scenarios'&&state.search)ensureIndex();
  const anchor=new URL(url,root).hash.slice(1);
  if(anchor.startsWith('term-')||anchor==='use-materials')document.getElementById(anchor)?.scrollIntoView({block:'start'});
 }
@@ -77,7 +88,6 @@ const projectURL=id=>new URL(`projects/${id}/`,root).href;
 function save(){try{localStorage.setItem('bankml-v1',JSON.stringify({settings:state.settings,compare:state.compare,theme:state.theme,...(hardwareChosen?{hardware:state.hardware}:{}),palette:state.palette,llmOptions:llm.options,transferredBenchmark}))}catch{}}
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('visible');setTimeout(()=>$('#toast').classList.remove('visible'),4200)}
 function theme(){document.documentElement.dataset.theme=state.theme;$('#theme-toggle').textContent=state.theme==='dark'?'☀':'☾';$('#theme-toggle').setAttribute('aria-label',state.theme==='dark'?'Включить светлую тему':'Включить тёмную тему')}
-function meta(i){const title=i?i.title+' · BankML':'BankML — от идеи с ИИ к понятному проекту',url=i?projectURL(i.id):root.href;document.title=title;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':title,'og:url':url,'og:description':i?.summary||'Практический справочник банковских ИИ-проектов: данные, ресурсы, команда и стоимость.'}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);if(i)document.querySelector('meta[property="og:image"]')?.setAttribute('content',new URL(`assets/social/${i.id}.png`,root).href)}
 function filtered(){return searchCatalog(state.ideas,state.search,state,searchIndex)}
 function tree(){
  const rows=filtered().map(r=>r.idea),query=state.search.trim();$('#idea-count').textContent=`${rows.length} / ${state.ideas.length}`;
@@ -92,7 +102,7 @@ function render(){
  if(!state.ideas.length)return;const workspace=$('#workspace'),scroll=workspace.scrollTop,focus=document.activeElement?.id,selection=document.activeElement?.selectionStart,open=[...workspace.querySelectorAll('details[open]')].map(x=>[...x.classList].map(CSS.escape).join('.')).filter(Boolean);
  closeTerm(false);document.body.classList.toggle('home-mode',[...publicPages,'print'].includes(state.view));
  document.querySelectorAll('.topnav [data-page],.topnav [data-view]').forEach(x=>{const active=x.dataset.page===state.view||x.dataset.page==='home'&&state.view==='catalog'||x.dataset.view===state.view;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
- if(state.view==='home')workspace.innerHTML=homeView(state.ideas,state,searchIndex);
+ if(state.view==='home')workspace.innerHTML=homeView(state.ideas,state,searchIndex,version);
  else if(state.view==='scenarios')workspace.innerHTML=directoryView(state.ideas,state,searchIndex);
  else if(state.view==='banks')workspace.innerHTML=banksView(state.ideas);
  else if(state.view==='start')workspace.innerHTML=startView();
@@ -113,7 +123,9 @@ function render(){
 function home(push=true){showPage('home',root.href,push)}
 async function select(id,historyMode='push',tab='overview'){
  if(!state.ideas.some(x=>x.id===id))return;const sequence=++state.selection;state.id=id;state.view='catalog';state.tab=canonicalTab(tab);state.reveal=tab==='controls';state.demoError='';state.scenarioError='';state.open.add(current().category);
- if(historyMode!=='none'){if(historyMode==='push')rememberLocation();const url=new URL(projectURL(id));if(state.tab!=='overview')url.searchParams.set('tab',state.tab);history[historyMode==='replace'?'replaceState':'pushState'](null,'',url);}meta(current());tree();render();$('#workspace').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');
+ if(historyMode!=='none'){if(historyMode==='push')rememberLocation();const url=new URL(projectURL(id));if(state.tab!=='overview')url.searchParams.set('tab',state.tab);history[historyMode==='replace'?'replaceState':'pushState'](null,'',url);}
+ const project=current();
+ setMetadata(projectPageMetadata(project,version),{project});tree();render();$('#workspace').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');
  try{await loader.load(id);if(sequence!==state.selection)return;render();document.body.dataset.ready='true'}catch(e){if(sequence!==state.selection)return;state.demoError=e.message;render();document.body.dataset.ready='true'}
 }
 async function route(){
