@@ -83,8 +83,8 @@ test('Сквозной футер ведёт к текстовому списк�
  for(const item of await footer.getByRole('link').all())await expect(item).toHaveCSS('text-decoration-line','none');
  await compare.press('Enter');
  await expect(page.getByRole('heading',{name:'Сравните варианты'})).toBeVisible();
- await expect(footer.locator('a[data-page=hardware]')).toHaveAttribute('href','./hardware/');
- await footer.locator('a[href="./method/#use-materials"]').click();
+ await expect(footer.locator('a[data-page=hardware]')).toHaveAttribute('href','/hardware/');
+ await footer.locator('a[href="/method/#use-materials"]').click();
  await expect(page).toHaveURL(/\/method\/#use-materials$/);
  await expect(page.locator('#use-materials')).toBeVisible();
  await footer.locator('[data-page=banks]').click();
@@ -95,7 +95,7 @@ test('Сквозной футер ведёт к текстовому списк�
 });
 test('Ссылки внизу банковских карточек открывают все кейсы банка',async({page})=>{
  const bank='ПСБ',id='ru-psb-payment-scan';
- const bankHref='./scenarios/?type=production&bank='+encodeURIComponent(bank);
+ const bankHref='/scenarios/?type=production&bank='+encodeURIComponent(bank);
  const projectSelector=`[data-project=${id}]`;
  async function openBank(link){
   await expect(link).toHaveAttribute('href',bankHref);

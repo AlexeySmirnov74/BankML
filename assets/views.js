@@ -96,7 +96,7 @@ export function catalogView(idea,e,state,demo){
  const compared=state.compare.includes(idea.id);
  const staffing=staffingStrip(e);
  return `<div class="workspace-heading project-heading">
-   <a class="project-back" href="./scenarios/" data-page="scenarios">Все сценарии</a>
+   <a class="project-back" href="/scenarios/" data-page="scenarios">Все сценарии</a>
    <div class="project-lead">
      <h1>${esc(idea.title)}</h1>
      ${projectThumbnail(idea,true)}
@@ -138,7 +138,7 @@ function projectTab(idea,e,state,demo){
   case 'data': return dataView(idea,demo);
   case 'quality': return demoQuality(idea,demo)+`<details class="quality-controls content-card"><summary>Контроль, риски, контракты и ИБ</summary>${complianceBankView(idea)}${demoControls(idea,demo)}</details>`;
   case 'controls': return complianceBankView(idea)+demoControls(idea,demo);
-  case 'resources': return `<div class="resource-entry content-card"><h2>Проверить своё оборудование</h2><p>Для подбора достаточно указать видеокарты и их количество.</p><div class="resource-entry-links"><a href="./hardware/?q=${encodeURIComponent(idea.title)}" data-page="hardware">Проверить этот проект на моих ресурсах</a>${idea.workload.llmShare>0?`<a href="./models/?project=${encodeURIComponent(idea.id)}" data-page="models">Посмотреть модели для этого проекта</a>`:''}</div></div>`+resourceReasoning(idea,demo,e)+(state.salary?card('Сравнение контуров при одинаковом потоке',environmentComparison(idea,state.salary,e.settings)):'')+architectureBankView(idea,e)+calculationSettings(idea,e)+resourceView(idea,e.resources);
+  case 'resources': return `<div class="resource-entry content-card"><h2>Проверить своё оборудование</h2><p>Для подбора достаточно указать видеокарты и их количество.</p><div class="resource-entry-links"><a href="/hardware/?q=${encodeURIComponent(idea.title)}" data-page="hardware">Проверить этот проект на моих ресурсах</a>${idea.workload.llmShare>0?`<a href="/models/?project=${encodeURIComponent(idea.id)}" data-page="models">Посмотреть модели для этого проекта</a>`:''}</div></div>`+resourceReasoning(idea,demo,e)+(state.salary?card('Сравнение контуров при одинаковом потоке',environmentComparison(idea,state.salary,e.settings)):'')+architectureBankView(idea,e)+calculationSettings(idea,e)+resourceView(idea,e.resources);
   case 'team': return staffingView(e)+economicsView(idea,e)+calculationSettings(idea,e);
   default: return discoveryPlanView(idea,demo,e.staffing)+requirementsView(idea);
  }

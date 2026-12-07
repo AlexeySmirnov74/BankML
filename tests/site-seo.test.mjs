@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { pageTitles } from '../assets/pages.js';
 import { notFoundMetadata, projectPageMetadata, projectPageUrl, publicPageMetadata, publicPageUrl, socialMetadata } from '../assets/page-metadata.js';
 import { renderPageHead, sitemapXml } from '../scripts/site-seo.mjs';
@@ -12,6 +13,16 @@ const robotsText = await read('hosting/robots.txt');
 const ideas = JSON.parse(await read('data/ideas.json'));
 const pages = Object.keys(pageTitles);
 const jsonLd = html => JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+
+test('Сборка разрешает точный фрагмент Метрики одной политикой в заголовке Apache', async () => {
+  const html = await read('dist/index.html');
+  const script = html.match(/<!-- Yandex\.Metrika counter -->\s*<script type="text\/javascript">([\s\S]*?)<\/script>/)[1];
+  const hash = createHash('sha256').update(script).digest('base64');
+  const config = await read('dist/.htaccess');
+  assert.equal((config.match(/Header always set Content-Security-Policy/g) || []).length, 1);
+  assert.ok(config.includes(`'sha256-${hash}'`));
+  assert.doesNotMatch(html, /http-equiv="Content-Security-Policy"|<base\b/);
+});
 
 test('У всех индексируемых страниц своё описание, заголовок и канонический URL', () => {
   const all = [...pages.map(page => publicPageMetadata(page, version)), ...ideas.map(idea => projectPageMetadata(idea, version))];

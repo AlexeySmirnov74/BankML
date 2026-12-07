@@ -1,6 +1,6 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
-import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';import{safe}from'../assets/demo.js';
+import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';
 import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
 import{projectPictograms}from'./project-pictograms.mjs';
 import{llmView}from'../assets/llm-view.js';
@@ -26,9 +26,9 @@ const sourceTemplate=(await readFile('templates/index.html','utf8')).replace(/\r
 const metrikaScript=sourceTemplate.match(/<!-- Yandex\.Metrika counter -->\s*<script type="text\/javascript">([\s\S]*?)<\/script>/)?.[1];
 if(!metrikaScript)throw new Error('Missing inline Yandex.Metrika counter');
 const metrikaHash=`'sha256-${createHash('sha256').update(metrikaScript).digest('base64')}'`;
-const frontendFiles=(await readdir('assets')).filter(f=>/\.(js|css|svg)$/.test(f)).sort();
-const fontFiles=(await readdir('assets/fonts')).sort().map(f=>'fonts/'+f);
 const publicIcons=['favicon.svg','favicon.ico','apple-touch-icon.png'];
+const frontendFiles=(await readdir('assets')).filter(f=>/\.(js|css|svg)$/.test(f)&&!publicIcons.includes(f)).sort();
+const fontFiles=(await readdir('assets/fonts')).sort().map(f=>'fonts/'+f);
 const hash=createHash('sha256');hash.update(JSON.stringify([ideas,demos,salary,searchIndex,sourceTemplate,llmCatalog]));
 for(const file of new Set([...frontendFiles,...fontFiles,...publicIcons])){
  hash.update(file);
@@ -38,8 +38,7 @@ hash.update(await readFile('scripts/social-previews.mjs'));
 const contentVersion=hash.digest('hex').slice(0,16);
 const releasePath=`assets/releases/${contentVersion}`;
 const template=sourceTemplate
- .replace('__METRIKA_SCRIPT_HASH__',metrikaHash)
- .replaceAll(/((?:src|href)=")\.\/assets\//g,(_,attribute)=>attribute+`/${releasePath}/`)
+ .replaceAll(/((?:src|href)=")\/assets\//g,(_,attribute)=>attribute+`/${releasePath}/`)
  .replace('<head>',`<head>\n<meta name="bankml-version" content="${contentVersion}">`);
 const root=resolve(fileURLToPath(new URL('../',import.meta.url))),dist=resolve(root,'dist');if(dirname(dist)!==root||basename(dist)!=='dist')throw Error('Unsafe output');
 // dist is the only publishable output. Source files are never mutated by a build.
@@ -64,7 +63,6 @@ await writeFile('dist/data/catalog.json',JSON.stringify(catalog)+'\n');
 await writeFile('dist/data/search-index.json',JSON.stringify(searchIndex)+'\n');
 await writeFile('dist/data/source-health.json',JSON.stringify(health)+'\n');
 await ensureSocialPreviews(ideas,'dist',{version:contentVersion,pageTitles});
-const links=ideas.map(i=>`<a class="seo-project-link" href="/projects/${i.id}/">${safe(i.title)}</a>`).join('');
 const publicNames=Object.keys(pageTitles);
 const publicBody={
  home:()=>homeView(catalog,{limit:24},[],contentVersion),
@@ -81,13 +79,14 @@ const publicBody={
 function htmlFor(i,page=i?'project':'home'){
  const unavailable=page==='notFound';
  const metadata=i?projectPageMetadata(i,contentVersion):unavailable?notFoundMetadata:publicPageMetadata(page,contentVersion);
- let html=renderPageHead(template,metadata,{page,project:i,ideas});
+ let html=renderPageHead(template,metadata,{page,project:i,ideas})
+  .replaceAll(/<!-- app-only -->([\s\S]*?)<!-- \/app-only -->/g,(_,controls)=>unavailable?'':controls)
+  .replaceAll(/<a class="nav-button" ([^>]*data-page="([^"]+)")>/g,(_,attrs,navPage)=>
+   navPage===(i?'home':page)?`<a class="nav-button active" aria-current="page" ${attrs}>`:`<a class="nav-button" ${attrs}>`);
  if(!i)html=html.replace('<body>','<body class="home-mode">');
- if(unavailable)html=html.replace(/\s*<script type="module" src="[^\"]*\/app\.js"><\/script>/,'');
  const demo=i&&demos.find(d=>d.id===i.id);
  const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary},demo):publicBody[page]();
- html=html.replace(/<main id="workspace"[^>]*>[\s\S]*?<\/main>/,()=>`<main id="workspace" class="workspace" tabindex="-1">${body}${siteFooter()}</main>`);
- html=html.replace(/<div id="catalog-tree"[^>]*>[\s\S]*?<\/div>/,()=>`<div id="catalog-tree" class="catalog-tree">${unavailable?'':links}</div>`);
+ html=html.replace(/<main id="workspace"[^>]*>[\s\S]*?<\/main>/,()=>`<main id="workspace" class="workspace" tabindex="-1">${body}${siteFooter({interactive:!unavailable})}</main>`);
  html=html.replace(/(<span id="idea-count" class="micro">)\d*(<\/span>)/,(_,start,end)=>start+catalog.length+end);
  return html;
 }

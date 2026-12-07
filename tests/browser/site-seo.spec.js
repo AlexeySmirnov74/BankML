@@ -2,6 +2,44 @@ import { expect, test } from '@playwright/test';
 
 const origin = 'https://bankml.ru';
 
+test('Клавиатура сохраняет фокус и адрес карточки при переходе к содержанию и смене вкладки', async ({ page }) => {
+  const path = '/projects/collateral-document-review/?tab=data';
+  const response = await page.goto(path);
+  expect(response.headers()['content-security-policy']).toContain('script-src');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  const skipLink = page.locator('.skip-link');
+  await page.keyboard.press('Tab');
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(url => url.pathname + url.search === path);
+  await expect(page.locator('#workspace')).toBeFocused();
+  const resources = page.locator('.content-tabs [data-tab="resources"]');
+  await resources.focus();
+  await page.keyboard.press('Enter');
+  await expect(resources).toBeFocused();
+  await expect(page).toHaveURL(/\?tab=resources$/);
+});
+
+test('На странице 404 работают ссылки, а элементы приложения отсутствуют', async ({ page }) => {
+  const response = await page.goto('/projects/unknown-html-audit-route/');
+  expect(response.status()).toBe(404);
+  expect(response.headers()['content-security-policy']).toContain('script-src');
+  await expect(page.locator('h1')).toHaveText('Страница не найдена');
+  await expect(page.locator('#search,#theme-toggle,#palette-toggle,[data-view="compare"]')).toHaveCount(0);
+  await page.getByRole('link',{name:'Открыть все сценарии'}).click();
+  await expect(page).toHaveURL(/\/scenarios\/$/);
+});
+
+test('Закрытый каталог пропускается клавиатурой, а поиск на узком экране доступен', async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/projects/collateral-document-review/');
+  await expect(page.locator('body')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('#implementation-filter')).toBeHidden();
+  await page.keyboard.press('Control+k');
+  await expect(page).toHaveURL(/\/scenarios\/$/);
+  await expect(page.locator('#directory-search')).toBeFocused();
+});
+
 async function expectMetadata(page, path, imageName) {
   const { pathname, search } = new URL(path, origin);
   const canonical = origin + pathname;

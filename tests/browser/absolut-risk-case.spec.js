@@ -32,7 +32,7 @@ test('В карточке Абсолют Банка все представле�
   await expect(preparation).toContainText('feature_available_at');
   await expect(preparation).toContainText('bad_90d_6m');
 
-  const base = await page.evaluate(() => document.baseURI);
+  const base = new URL('/', page.url());
   for (const path of [demo.diagram.desktop, demo.diagram.mobile]) {
     const diagram = await request.get(new URL(path, base).href);
     expect(diagram.ok()).toBe(true);

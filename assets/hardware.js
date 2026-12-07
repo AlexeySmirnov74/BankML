@@ -282,7 +282,7 @@ function projectRow(r, h) {
   const memory = h.mode === 'prototype' ? r.protoMem : r.mem;
   const pipeline = r.idea.guide?.aiRole?.component || (r.llm && r.asr ? 'ASR и LLM' : r.llm ? 'LLM' : r.asr ? 'ASR' : 'Обработка на CPU');
   return `<article class="hardware-project">
-    <h4><a href="./projects/${r.id}/" data-project="${r.id}">${safe(r.idea.title)}</a></h4>
+    <h4><a href="/projects/${r.id}/" data-project="${r.id}">${safe(r.idea.title)}</a></h4>
     <p class="hardware-project-meta">${safe(pipeline)} · ${h.mode === 'prototype' ? `Пробная выборка до ${sample}` : flow}</p>
     <p>${safe(r.reason)}</p>
     <details>
@@ -298,7 +298,7 @@ function projectRow(r, h) {
       </dl>
       ${r.llm ? `<p>${r.reference ? 'Память пробного профиля 7B INT4' : 'Память выбранной модели'}: ${num(memory.weights, 1)} GB на веса, ${num(memory.kv, 1)} GB на кеш контекста, ${memory.runtimePerGpu} GB на среду исполнения каждой карты. Контекст: ${num(memory.context)} токенов.</p>` : ''}
       <p>Хранилище для расчётного потока: от ${num(r.storage)} GB без резервных копий. ${safe(r.idea.guide?.blocker || 'Согласуйте доступ к данным и владельца процесса.')}</p>
-      <a href="./projects/${r.id}/?tab=resources" data-project="${r.id}" data-open-tab="resources">Ресурсы и допущения проекта</a>
+      <a href="/projects/${r.id}/?tab=resources" data-project="${r.id}" data-open-tab="resources">Ресурсы и допущения проекта</a>
     </details>
   </article>`;
 }
@@ -377,10 +377,10 @@ export function hardwareView(ideas, raw = {}, view = {}) {
     <h1>Подбор проектов по оборудованию</h1>
     <p class="idea-summary">Выберите оборудование и режим запуска. Подбор покажет, какие проекты подходят и чего не хватает.</p>
     <div class="hardware-models-entry">
-      <a class="button secondary" href="./models/${view.linkedModel ? '?model='+encodeURIComponent(view.linkedModel.key) : ''}" data-page="models">Проверить модели на этом оборудовании</a>
+      <a class="button secondary" href="/models/${view.linkedModel ? '?model='+encodeURIComponent(view.linkedModel.key) : ''}" data-page="models">Проверить модели на этом оборудовании</a>
       ${view.linkedModel ? `<p>Выбрана карточка <strong>${safe(view.linkedModel.name)}</strong>. Память и токены в секунду можно сверить в справочнике моделей.</p>` : ''}
     </div>
-    ${view.transferredBenchmark ? `<p class="artifact-note" data-model-benchmark-note>Скорости в расчёте перенесены из карточки <a href="./models/?model=${encodeURIComponent(view.transferredBenchmark.key)}" data-page="models">${safe(view.transferredBenchmark.modelName)}</a>. ${safe(view.transferredBenchmark.conditions)}</p>` : ''}
+    ${view.transferredBenchmark ? `<p class="artifact-note" data-model-benchmark-note>Скорости в расчёте перенесены из карточки <a href="/models/?model=${encodeURIComponent(view.transferredBenchmark.key)}" data-page="models">${safe(view.transferredBenchmark.modelName)}</a>. ${safe(view.transferredBenchmark.conditions)}</p>` : ''}
     ${hardwareForm(h, result)}
     ${result ? hardwareResults(ideas, result, view) : ''}
     ${hardwareMethod(result)}

@@ -29,7 +29,7 @@ const resultPageSize = 18;
 const fold = value => String(value ?? '').toLocaleLowerCase('ru').replace(/ё/g, 'е');
 const gib = value => Number.isFinite(value) ? `${num(value, 1)} GiB` : '—';
 const tokensPerSecond = value => Number.isFinite(value) ? `${num(value, 1)} ток./с` : 'Нет замера';
-const hardwareLink = (label, primary = false) => `<a class="button ${primary ? 'primary' : 'secondary'}" href="./hardware/" data-page="hardware">${label}</a>`;
+const hardwareLink = (label, primary = false) => `<a class="button ${primary ? 'primary' : 'secondary'}" href="/hardware/" data-page="hardware">${label}</a>`;
 
 function sourceLink(url, label) {
   if (!url) return '';
@@ -90,7 +90,7 @@ function projectView(project) {
   if (!project?.id) return '';
   const id = encodeURIComponent(project.id);
   return `<p class="llm-project-context"><strong>Подбор для этого проекта.</strong>
-    <a href="./projects/${id}/?tab=resources" data-project="${id}" data-open-tab="resources">${safe(project.title)}</a>
+    <a href="/projects/${id}/?tab=resources" data-project="${id}" data-open-tab="resources">${safe(project.title)}</a>
     ${Number.isFinite(project.contextTokens) && project.contextTokens > 0 ? ` · Ориентир по контексту ${num(project.contextTokens)} токенов` : ''}
   </p>`;
 }
@@ -215,7 +215,7 @@ function resultCard(result) {
     <div class="llm-source-notes">
       <p>${safe(performance.label || 'Нет сопоставимого замера')}${(measured || estimated) && performance.conditions ? `. ${safe(performance.conditions)}` : ''}</p>
       <div class="llm-links">${modelSource}${quantSource}${speedSource}
-        <a href="./hardware/?model=${encodeURIComponent(model.key)}" data-page="hardware">К подбору проектов</a>
+        <a href="/hardware/?model=${encodeURIComponent(model.key)}" data-page="hardware">К подбору проектов</a>
       </div>
       ${canTransfer ? `<button class="button secondary llm-transfer" type="button" data-llm-benchmark="${safe(model.key)}">Перенести замер в подбор проектов</button>` : ''}
     </div>

@@ -2,32 +2,28 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' __METRIKA_SCRIPT_HASH__ https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org wss://mc.yandex.ru wss://mc.yandex.com wss://mc.webvisor.com wss://mc.webvisor.org; child-src 'self' blob: https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org; frame-src 'self' blob: https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10213b">
-  <meta name="description" content="Банковские проекты: экономика, данные, архитектура РФ, риски, Discovery и план MVP.">
-  <link rel="canonical" href="https://bankml.ru/">
-  <title>BankML — банковские Business Case и ADR</title>
   <link rel="icon" sizes="any" href="/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="./assets/style.css">
-  <link rel="stylesheet" href="./assets/brand.css">
-  <link rel="stylesheet" href="./assets/demo.css">
-  <link rel="stylesheet" href="./assets/layout.css">
-  <link rel="stylesheet" href="./assets/bank.css">
-  <link rel="stylesheet" href="./assets/handbook.css">
-  <link rel="stylesheet" href="./assets/navigation.css">
-  <link rel="stylesheet" href="./assets/appearance.css">
-  <link rel="stylesheet" href="./assets/editorial.css">
-  <link rel="stylesheet" href="./assets/project.css">
-  <link rel="stylesheet" href="./assets/project-thumbnails.css">
-  <link rel="stylesheet" href="./assets/hardware.css">
-  <link rel="stylesheet" href="./assets/staffing.css">
-  <link rel="stylesheet" href="./assets/launch.css">
-  <link rel="stylesheet" href="./assets/llm.css">
-  <link rel="preload" href="./assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="./assets/app.js"></script>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+  <link rel="stylesheet" href="/assets/demo.css">
+  <link rel="stylesheet" href="/assets/layout.css">
+  <link rel="stylesheet" href="/assets/bank.css">
+  <link rel="stylesheet" href="/assets/handbook.css">
+  <link rel="stylesheet" href="/assets/navigation.css">
+  <link rel="stylesheet" href="/assets/appearance.css">
+  <link rel="stylesheet" href="/assets/editorial.css">
+  <link rel="stylesheet" href="/assets/project.css">
+  <link rel="stylesheet" href="/assets/project-thumbnails.css">
+  <link rel="stylesheet" href="/assets/hardware.css">
+  <link rel="stylesheet" href="/assets/staffing.css">
+  <link rel="stylesheet" href="/assets/launch.css">
+  <link rel="stylesheet" href="/assets/llm.css">
+  <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<!-- app-only -->  <script type="module" src="/assets/app.js"></script><!-- /app-only -->
 </head>
 <body>
 <!-- Yandex.Metrika counter -->
@@ -45,28 +41,28 @@
 <!-- /Yandex.Metrika counter -->
   <a class="skip-link" href="#workspace">К содержанию</a>
   <header class="topbar">
-    <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Открыть каталог" aria-expanded="false">☰</button>
+<!-- app-only -->    <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Открыть каталог" aria-expanded="false">☰</button><!-- /app-only -->
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">B</span><span>Bank<span class="brand-highlight">ML</span><small>Справочник ИИ-проектов</small></span></a>
-    <nav class="topnav" aria-label="Основная навигация"><a class="nav-button active" href="./" data-page="home">Справочник</a><a class="nav-button" href="./hardware/" data-page="hardware">Мои ресурсы</a><a class="nav-button" href="./models/" data-page="models">Модели</a><a class="nav-button" href="./glossary/" data-page="glossary">Термины</a><a class="nav-button" href="./start/" data-page="start">С чего начать</a><button class="nav-button compare-nav" data-view="compare">Сравнить <span id="compare-badge">0</span></button></nav>
-    <div class="search-wrap"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input id="search" type="search" aria-label="Поиск сценариев" placeholder="Найти идею или процесс…" autocomplete="off"><kbd>Ctrl K</kbd></div>
+    <nav class="topnav" aria-label="Основная навигация"><a class="nav-button" href="/" data-page="home">Справочник</a><a class="nav-button" href="/hardware/" data-page="hardware">Мои ресурсы</a><a class="nav-button" href="/models/" data-page="models">Модели</a><a class="nav-button" href="/glossary/" data-page="glossary">Термины</a><a class="nav-button" href="/start/" data-page="start">С чего начать</a><!-- app-only --><button class="nav-button compare-nav" data-view="compare">Сравнить <span id="compare-badge">0</span></button><!-- /app-only --></nav>
+<!-- app-only -->    <div class="search-wrap"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input id="search" type="search" aria-label="Поиск сценариев" placeholder="Найти идею или процесс…" autocomplete="off"><kbd>Ctrl K</kbd></div>
     <button id="palette-toggle" class="icon-button palette-toggle" popovertarget="palette-panel" aria-label="Выбрать цветовую палитру"><span class="palette-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-    <button id="theme-toggle" class="icon-button" aria-label="Включить тёмную тему">☾</button>
+    <button id="theme-toggle" class="icon-button" aria-label="Включить тёмную тему">☾</button><!-- /app-only -->
   </header>
   <div class="app-layout">
-    <aside class="sidebar" id="sidebar" aria-label="Каталог банковских идей">
+<!-- app-only -->    <aside class="sidebar" id="sidebar" aria-label="Каталог банковских идей">
       <div class="sidebar-heading"><span>Каталог процессов</span><span id="idea-count" class="micro"></span></div>
       <p class="sidebar-intro">Выберите процесс, который хотите изменить.</p>
       <div class="catalog-filters"><label for="implementation-filter">Тип сценария<select id="implementation-filter"><option value="all">Все сценарии</option><option value="production">Кейсы российских банков</option><option value="idea">Проектные идеи</option></select></label><label for="bank-filter">Банк<select id="bank-filter"><option value="all">Все банки</option></select></label></div>
-      <div id="catalog-tree" class="catalog-tree"><p>Загружаем сценарии…</p></div>
+      <div id="catalog-tree" class="catalog-tree"><a class="seo-project-link" href="/scenarios/">Все сценарии</a></div>
       <div class="sidebar-bottom"><span class="status-pill">Планирование</span><span class="micro">срез 06.12.2026</span></div>
-    </aside>
+    </aside><!-- /app-only -->
     <main id="workspace" class="workspace" tabindex="-1"><div class="loading">Открываем справочник…</div></main>
   </div>
-  <input type="file" id="scenario-file" accept="application/json,.json" hidden>
+<!-- app-only -->  <input type="file" id="scenario-file" accept="application/json,.json" hidden>
   <div id="palette-panel" class="palette-panel" popover="auto" aria-label="Цветовая палитра"><h2>Палитра справочника</h2><p>Выбор сохранится в вашем браузере.</p><button class="palette-option" data-palette-choice="blue" aria-pressed="true"><span class="palette-colors" aria-hidden="true"><i style="--swatch:#285fe8"></i><i style="--swatch:#087f77"></i><i style="--swatch:#10213b"></i><i style="--swatch:#edf2ff"></i></span>Синяя</button><button class="palette-option" data-palette-choice="emerald" aria-pressed="false"><span class="palette-colors" aria-hidden="true"><i style="--swatch:#087863"></i><i style="--swatch:#2368a0"></i><i style="--swatch:#10362e"></i><i style="--swatch:#e7f3ed"></i></span>Изумрудная</button><button class="palette-option" data-palette-choice="indigo" aria-pressed="false"><span class="palette-colors" aria-hidden="true"><i style="--swatch:#6346c5"></i><i style="--swatch:#347481"></i><i style="--swatch:#211c41"></i><i style="--swatch:#efecfb"></i></span>Индиго</button><button class="palette-option" data-palette-choice="graphite" aria-pressed="false"><span class="palette-colors" aria-hidden="true"><i style="--swatch:#785125"></i><i style="--swatch:#3e6872"></i><i style="--swatch:#282c33"></i><i style="--swatch:#f4eee5"></i></span>Графитовая</button></div>
   <div id="term-popover" class="term-popover" popover="auto" role="dialog" aria-labelledby="term-popover-title"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="brief-dialog" aria-labelledby="brief-title"><div class="dialog-header"><div><span class="eyebrow">ПОДГОТОВКА ТРЕБОВАНИЙ</span><h2 id="brief-title">Основа требований к проекту</h2></div><button class="icon-button" id="close-brief" aria-label="Закрыть">✕</button></div><p>Добавьте контекст вашей организации. Расчёты и состав команды войдут в документ вместе с допущениями.</p><label for="project-name">Название проекта</label><input id="project-name" class="ym-disable-keys" maxlength="160"><label for="project-context">Что происходит сейчас и что хотите изменить?</label><textarea id="project-context" class="ym-disable-keys" rows="4" placeholder="Например: сотрудники тратят время на поиск актуальных инструкций в нескольких системах."></textarea><label for="project-goal">Как поймёте, что проект полезен?</label><textarea id="project-goal" class="ym-disable-keys" rows="2" placeholder="Метрика, исходное значение, целевое значение и срок проверки."></textarea><div class="dialog-actions"><button class="button secondary" id="copy-brief">Скопировать</button><button class="button primary" id="download-brief">Скачать .md</button></div></dialog>
   <noscript><p class="noscript">Для каталога и расчётов включите JavaScript. Вводные расчёта не отправляются сайтом на сервер; технические запросы к bankml.ru обрабатывает хостинг.</p></noscript>
-</body>
+<!-- /app-only --></body>
 </html>

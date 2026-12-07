@@ -2,12 +2,7 @@ import { safe } from '../assets/demo.js';
 import { projectPageUrl, publicPageUrl, socialMetadata, structuredPageData } from '../assets/page-metadata.js';
 
 export function renderPageHead(template, metadata, content = {}) {
-  return template.replace(/<head>([\s\S]*?)<\/head>/i, (_, head) => {
-    const kept = head
-      .replace(/\s*<title>[\s\S]*?<\/title>/gi, '')
-      .replace(/\s*<meta (?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi, '')
-      .replace(/\s*<link rel="canonical"[^>]*>|\s*<base [^>]+>/gi, '')
-      .trimEnd();
+  return template.replace('</head>', () => {
     const common = [
       `<title>${safe(metadata.title)}</title>`,
       `<meta name="description" content="${safe(metadata.description)}">`,
@@ -21,7 +16,7 @@ export function renderPageHead(template, metadata, content = {}) {
       }
       common.push(`<script type="application/ld+json">${structuredPageData(metadata, content)}</script>`);
     }
-    return `<head>\n  <base href="/">${kept}\n  ${common.join('\n  ')}\n</head>`;
+    return `  ${common.join('\n  ')}\n</head>`;
   });
 }
 
