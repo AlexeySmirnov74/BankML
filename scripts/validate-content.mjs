@@ -1,5 +1,6 @@
 import{readFile,access}from'node:fs/promises';import{artifactSchema}from'../assets/demo.js';
 import Ajv2020 from'ajv/dist/2020.js';
+import {isVideoSource} from '../assets/source-video.js';
 const require=(value,message)=>{if(!value)throw Error(message)};
 
 function isDate(value){
@@ -14,7 +15,7 @@ function isSourceLink(value){
 }
 
 function validatePublication({id,implementation,attribution}){
- const {bank,sourceTitle,sourcePublisher,sourceUrl,evidence,checkedAt,publishedAt,conference}=implementation;
+ const {bank,sourceTitle,sourcePublisher,sourceUrl,evidence,checkedAt,publishedAt,conference,videoUrl}=implementation;
  require(bank.trim().length>1&&evidence.trim().length>35,'Missing evidence of use '+id);
  require(sourceTitle?.trim().length>8&&sourcePublisher?.trim().length>1,'Missing publication metadata '+id);
  const url=isSourceLink(sourceUrl);
@@ -23,6 +24,7 @@ function validatePublication({id,implementation,attribution}){
  if(publishedAt!=null)require(isDate(publishedAt)&&publishedAt<=checkedAt,'Invalid publication date '+id);
  if(conference)require(conference.name.trim().length>1&&conference.year<=Number(checkedAt.slice(0,4)),'Invalid conference details '+id);
  if(conference?.url)require(isSourceLink(conference.url),'Invalid HTTPS conference link '+id);
+ if(videoUrl)require(isVideoSource(videoUrl),'Invalid recording link '+id);
  require(attribution.public_source.url===sourceUrl&&attribution.public_source.title===sourceTitle&&
   attribution.public_source.kind==='bank-publication','Publication attribution changed '+id);
 }

@@ -9,7 +9,7 @@ import{renderPageHead,sitemapXml}from'./site-seo.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const sourceIdeas=await read('data/ideas.json'),sourceDemos=await read('data/demos.json'),salary=await read('data/salaries.json');
 const llmCatalog=await read('data/llm-catalog.json');
-const {caseCount:bankCases,conferenceCount:conferenceCases}=catalogStats(sourceIdeas);
+const {caseCount:bankCases,conferenceCount:conferenceCases,videoCount:videoCases}=catalogStats(sourceIdeas);
 const report=await validateContent();
 const {sprite,version:spriteVersion,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
 const demos=[];
@@ -95,5 +95,5 @@ await writeFile('dist/index.html',htmlFor());
 for(const page of publicNames.filter(page=>page!=='home')){await mkdir(`dist/${page}`,{recursive:true});await writeFile(`dist/${page}/index.html`,htmlFor(null,page));}
 await writeFile('dist/404.html',htmlFor(null,'notFound'));
 await writeFile('dist/sitemap.xml',sitemapXml(publicNames,ideas));
-await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,conferenceCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
-console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases (${conferenceCases} from conferences), lazy full-text index and PNG previews.`);
+await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,conferenceCases,videoCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
+console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases (${conferenceCases} from conferences, ${videoCases} with recordings), lazy full-text index and PNG previews.`);

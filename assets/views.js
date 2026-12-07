@@ -4,6 +4,7 @@ import {demoData,demoQuality,demoControls} from './demo.js';
 import {money,compactMoney,num,ASSUMPTIONS} from './model.js';
 import {projectThumbnail} from './project-thumbnails.js';
 import {bankCasesLink} from './pages.js';
+import {additionalVideoUrl} from './source-video.js';
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const pill=(text,cls='')=>`<span class="pill ${cls}">${esc(text)}</span>`;
 export const list=items=>`<ul class="detail-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -164,11 +165,16 @@ function implementationView(publication){
   ? `<time datetime="${esc(publishedAt)}">${publicationDate.format(new Date(publishedAt+'T00:00:00Z'))}</time>`
   : conference?'':'Дата публикации не указана';
  const metadata=[conference&&`${esc(conference.name)} ${conference.year}`,esc(publisher),date].filter(Boolean).join(' · ');
+ const programUrl=conference?.url!==sourceUrl?conference?.url:null;
+ const videoUrl=additionalVideoUrl(publication);
+ const relatedLinks=[
+  [programUrl,'Программа / запись'],[videoUrl,'Запись доклада']
+ ].filter(([url])=>url).map(([url,label])=>` · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('');
  const heading=status==='pilot'?'Проведённый пилот':'Публичный пример';
  return `<section class="implementation-card" aria-labelledby="publication-heading">
    <h2 id="publication-heading">${heading} · ${esc(bank)}</h2>
    <a class="source-button" href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(sourceTitle)}</a>
-   <p class="publication-meta">${metadata}${conference?.url&&conference.url!==sourceUrl?` · <a href="${esc(conference.url)}" target="_blank" rel="noopener noreferrer">Программа / запись</a>`:''}</p>
+   <p class="publication-meta">${metadata}${relatedLinks}</p>
    <p><strong>Что сообщается в публикации.</strong> ${esc(evidence)}</p>
    <p class="evidence-boundary"><strong>Разбор BankML.</strong> Примеры данных, архитектура и расчёты подготовлены для аналогичного проекта.</p>
  </section>`;

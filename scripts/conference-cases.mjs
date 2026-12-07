@@ -2,7 +2,8 @@ import {readFile} from 'node:fs/promises';
 import {conferenceCaseExample} from './conference-case-examples.mjs';
 import {cues, shapes} from './pictogram-shapes.mjs';
 
-const sourceFile = new URL('../data/conference-cases.json', import.meta.url);
+const sourceFiles = ['conference-cases', 'documented-cases'].map(name =>
+  new URL(`../data/${name}.json`, import.meta.url));
 const treatments = {
   language: [['chat', 'document', 'briefcase', 'code'], ['answer', 'rewrite', 'source', 'check']],
   retrieval: [['book', 'folder', 'database', 'globe'], ['search', 'source', 'link', 'filter']],
@@ -52,23 +53,37 @@ function pictogramFor(seed, taken) {
   throw Error('No unused pictogram combination for ' + seed.id);
 }
 
-export async function readConferenceCases(ideas, designs) {
-  const seeds = JSON.parse(await readFile(sourceFile, 'utf8'));
-  if (!Array.isArray(seeds)) throw Error('Expected conference case array');
-  const seen = new Set(ideas.filter(idea => !idea.implementation?.conference).map(idea => idea.id));
+export async function readPublishedBankCases(ideas, designs) {
+  const batches = await Promise.all(sourceFiles.map(async file => {
+    const seeds = JSON.parse(await readFile(file, 'utf8'));
+    if (!Array.isArray(seeds)) throw Error('Expected case array in ' + file.pathname);
+    return seeds;
+  }));
+  const previous = new Map(ideas.map(idea => [idea.id, idea]));
+  const seen = new Set();
   const taken = new Set(Object.values(designs).map(({shape, cue}) => `${shape}/${cue}`));
-  return seeds.map(seed => {
-    if (seen.has(seed.id)) throw Error('Conference case would replace another project: ' + seed.id);
+  return batches.flat().map(seed => {
+    const existing = previous.get(seed.id);
+    if (seen.has(seed.id) || existing && (
+      existing.implementation?.bank !== seed.bank ||
+      !existing.implementation.conference && existing.title !== seed.title &&
+        existing.implementation.sourceUrl !== seed.sourceUrl
+    )) throw Error('Published case would replace another project: ' + seed.id);
     seen.add(seed.id);
-    if (!Object.hasOwn(treatments, seed.approach)) throw Error('Invalid conference case approach for ' + seed.id);
+    if (!Object.hasOwn(treatments, seed.approach) || !['production', 'pilot'].includes(seed.status)) {
+      throw Error('Incomplete method or application status for ' + seed.id);
+    }
+    if (!seed.conference && (seed.year != null || seed.conferenceUrl)) {
+      throw Error('Conference details without named event for ' + seed.id);
+    }
     return {
       ...seed,
       ...conferenceCaseExample(seed),
-      conference: {
+      conference: seed.conference ? {
         name: seed.conference,
         year: seed.year,
         ...(seed.conferenceUrl ? {url: seed.conferenceUrl} : {})
-      },
+      } : undefined,
       pictogram: designs[seed.id] || pictogramFor(seed, taken)
     };
   });

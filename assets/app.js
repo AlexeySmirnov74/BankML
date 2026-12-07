@@ -66,7 +66,7 @@ function setMetadata(metadata, content) {
 }
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
  if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal=false;
- if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production','conference'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
+ if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production','conference','video'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
  if(page==='glossary'){state.glossaryQuery=params.get('q')?.slice(0,160)||'';state.glossaryCategory=params.get('category')||'all';}
  if(page==='hardware'){
   state.hardwareQuery=params.get('q')?.slice(0,160)||'';

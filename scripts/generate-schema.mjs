@@ -9,7 +9,7 @@ const schema={
   implementation:obj({
    bank:text,status:{enum:['production','pilot']},sourceTitle:text,sourcePublisher:text,
    sourceUrl:{type:'string',pattern:'^https://'},evidence:text,checkedAt:text,publishedAt:{type:['string','null']},
-   historical:{type:'boolean'},sourceOriginalUrl:{type:'string',pattern:'^https://'},
+   historical:{type:'boolean'},sourceOriginalUrl:{type:'string',pattern:'^https://'},videoUrl:{type:'string',pattern:'^https://'},
    conference:obj({name:text,year:{type:'integer',minimum:1900},url:{type:'string',pattern:'^https://'}},['name','year'])
   },['bank','status','sourceTitle','sourcePublisher','sourceUrl','evidence','checkedAt']),
   attribution:obj({disclaimer:text,public_source:obj({title:text,url:{type:['string','null']},kind:{enum:['bank-publication','industry-pattern']},year:{type:['integer','null']}}),maturity:obj({as_is:{enum:['L0','L1','L2','L3','L4','L5']},to_be:{enum:['L0','L1','L2','L3','L4','L5']},basis:text})}),

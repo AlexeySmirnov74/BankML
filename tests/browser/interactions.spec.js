@@ -97,6 +97,45 @@ test('Доклад находится по мероприятию, а прове
  await page.goBack();
  await expect(page.locator('#directory-type')).toHaveValue('conference');
 });
+test('Видеодоклады фильтруются по адресу записи и не дублируют ссылку на неё',async({page})=>{
+ const id='ru-psb-payment-scan';
+ const videoUrl='https://youtu.be/Vi_xK_GaAlE?t=30';
+ const watchUrl='https://www.youtube.com/watch?v=Vi_xK_GaAlE';
+ let conferenceUrl='https://example.test/conference/program';
+ const withVideo=project=>({...project,implementation:{...project.implementation,videoUrl,
+  conference:{name:'Инженерный Практикум',year:2025,url:conferenceUrl}}});
+ await page.route(/\/data\/catalog\.json\?v=/,async route=>{
+  const response=await route.fetch();
+  const catalog=await response.json();
+  await route.fulfill({response,json:catalog.map(project=>project.id===id?withVideo(project):project)});
+ });
+ await page.route(/\/data\/demos\/ru-psb-payment-scan\.json\?v=/,async route=>{
+  const response=await route.fetch();
+  const demo=await response.json();
+  await route.fulfill({response,json:{...demo,project:withVideo(demo.project)}});
+ });
+ await open(page,'/scenarios/');
+ const type=page.locator('#directory-type');
+ await type.focus();
+ await type.selectOption('video');
+ await expect(type).toBeFocused();
+ await expect(page).toHaveURL(/\/scenarios\/\?type=video$/);
+ await expect(page.getByRole('heading',{name:'Кейсы с видеодокладами'})).toBeVisible();
+ await expect(page.locator('.scenario-row h2 a[data-project=ru-alfa-employee-course-tts]')).toBeVisible();
+ await expect(page.locator('.scenario-row h2 a[data-project=ru-vtb-sme-request-automation]')).toBeVisible();
+ await expect(page.locator('.scenario-row h2 a[data-project=employee-knowledge]')).toHaveCount(0);
+ const caseLink=page.locator(`.scenario-row h2 a[data-project=${id}]`);
+ await caseLink.click();
+ const source=page.locator('.implementation-card');
+ await expect(source.getByRole('link',{name:'Запись доклада'})).toHaveAttribute('href',videoUrl);
+ await page.goBack();
+ await expect(type).toHaveValue('video');
+ conferenceUrl=watchUrl;
+ await caseLink.click();
+ await page.reload();
+ await expect(source.getByRole('link',{name:'Программа / запись'})).toHaveAttribute('href',watchUrl);
+ await expect(source.getByRole('link',{name:'Запись доклада'})).toHaveCount(0);
+});
 test('CSV содержит полный набор, JSON — этапы и техническую спецификацию',async({page})=>{
  await open(page,'/#transaction-fraud-scoring');await page.locator('.content-tabs [data-tab=data]').click();await page.locator('.demo-stage').nth(3).locator('.stage-input summary').click();const pending=page.waitForEvent('download');await page.locator('[data-csv=holdout]').first().click();const csv=await downloadText(await pending);expect(csv).toContain('TEST-26-20');expect(csv.trim().split(/\r?\n/)).toHaveLength(21);const jsonPending=page.waitForEvent('download');await page.locator('[data-demo-json]').click();const data=JSON.parse(await downloadText(await jsonPending));expect(data.id).toBe('transaction-fraud-scoring');expect(data.stages.length).toBe(6);expect(data.technical.controls.map(c=>c.id)).toContain('C-09');
 });

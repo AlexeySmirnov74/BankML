@@ -4,9 +4,9 @@
 [![Сайт](https://img.shields.io/badge/site-bankml.ru-2563eb)](https://bankml.ru/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-static-f7df1e?logo=javascript&logoColor=171717)
 
-BankML помогает разобраться, как банки используют искусственный интеллект, и спланировать похожий проект. В справочнике 600 сценариев, включая 570 банковских кейсов со ссылками на источники. Для 300 кейсов указаны конференция или отраслевой форум и год выступления. Примеры данных учебные, оценки ресурсов и затрат ориентировочные.
+BankML помогает разобраться, как банки используют искусственный интеллект, и спланировать похожий проект. В справочнике 1 000 сценариев, включая 970 банковских кейсов со ссылками на источники. В карточках указано, что банк внедрил или проверил в пилоте. Примеры данных учебные, оценки ресурсов и затрат ориентировочные.
 
-[Каталог сценариев](https://bankml.ru/scenarios/) · [Конференции и форумы](https://bankml.ru/scenarios/?type=conference) · [Банки и кейсы](https://bankml.ru/banks/) · [Подбор по оборудованию](https://bankml.ru/hardware/)
+[Каталог сценариев](https://bankml.ru/scenarios/) · [Конференции и форумы](https://bankml.ru/scenarios/?type=conference) · [Видеодоклады](https://bankml.ru/scenarios/?type=video) · [Банки и кейсы](https://bankml.ru/banks/) · [Подбор по оборудованию](https://bankml.ru/hardware/)
 
 ![Страница справочника BankML](docs/bankml-preview.png)
 

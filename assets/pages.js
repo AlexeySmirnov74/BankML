@@ -1,5 +1,6 @@
 import{safe}from'./demo.js';import{searchCatalog}from'./search.js';
 import{projectThumbnail}from'./project-thumbnails.js';
+import{hasVideoSource}from'./source-video.js';
 const back='<a class="back-link" href="/" data-page="home">На главную справочника</a>';
 export const pageTitles={home:'BankML — практический справочник для банков',scenarios:'Сценарии ИИ для банков',banks:'Российские банки и опубликованные кейсы',glossary:'Термины простыми словами',hardware:'Подбор проектов по имеющимся ресурсам',models:'Модели на вашем оборудовании',start:'С чего начать ИИ-проект',method:'Как устроены оценки',changes:'Что изменилось'};
 
@@ -8,10 +9,15 @@ export function quantityForm(count,one,few,many){
  return {one,few,many}[pluralRules.select(count)]??many;
 }
 
+export function bankQuantityForm(count){
+ return quantityForm(count,'банк или банковский бренд','банка и банковских бренда','банков и банковских брендов');
+}
+
 export function catalogStats(ideas){
  const cases=ideas.filter(i=>i.implementation);
  const banks=[...new Set(cases.map(i=>i.implementation.bank).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
- return {caseCount:cases.length,conferenceCount:cases.filter(i=>i.implementation.conference).length,ideaCount:ideas.length-cases.length,banks};
+ return {caseCount:cases.length,conferenceCount:cases.filter(i=>i.implementation.conference).length,
+  videoCount:cases.filter(i=>hasVideoSource(i.implementation)).length,ideaCount:ideas.length-cases.length,banks};
 }
 
 export function bankCasesLink(bank,label=`Кейсы · ${bank}`){
@@ -35,7 +41,7 @@ export function directoryView(ideas,state={},index=[]){
  const {bank,search,type='all'}=state;
  const heading={
   all:'Сценарии ИИ для банков',production:'Опубликованные банковские кейсы',
-  conference:'Кейсы из материалов конференций и форумов',idea:'Проектные идеи'
+  conference:'Кейсы из материалов конференций и форумов',video:'Кейсы с видеодокладами',idea:'Проектные идеи'
  };
  if(type==='production'&&!search?.trim())rows.sort((a,b)=>(b.idea.implementation?.checkedAt||'').localeCompare(a.idea.implementation?.checkedAt||''));
  if(type==='conference'&&!search?.trim())rows.sort((a,b)=>b.idea.implementation.conference.year-a.idea.implementation.conference.year);
@@ -48,6 +54,7 @@ export function directoryView(ideas,state={},index=[]){
     ${option('all','Все сценарии',type)}
     ${option('production','Опубликованные кейсы',type)}
     ${option('conference','Конференции и форумы',type)}
+    ${option('video','Видеодоклады',type)}
     ${option('idea','Проектные идеи',type)}
    </select></label>
    <label>Банк<select id="directory-bank" data-filter="bank">${option('all','Все банки',bank||'all')}${banks.map(b=>option(b,b,bank)).join('')}</select></label>
@@ -80,8 +87,9 @@ function directoryRow(i,match){
   </div>
  </article>`;
 }
-export function banksView(ideas){const {banks,caseCount}=catalogStats(ideas);
- return `<div class="banks-view">${back}<span class="eyebrow">ПЕРВИЧНЫЕ ПУБЛИКАЦИИ</span><h1>Российские банки и их кейсы</h1><p class="idea-summary">${banks.length} ${quantityForm(banks.length,'банк','банка','банков')}, ${caseCount} ${quantityForm(caseCount,'кейс','кейса','кейсов')}. Факт применения относится к моменту публикации. Предлагаемые архитектура, данные и бюджет аналогичного проекта описаны отдельно.</p><div class="bank-directory">${banks.map(bank=>{const cases=ideas.filter(i=>i.implementation?.bank===bank);return `<article class="content-card bank-directory-card"><span class="bank-case-count">${cases.length}</span><h2>${safe(bank)}</h2><p>${[...new Set(cases.map(i=>i.guide?.task||i.category))].map(safe).join(' · ')}</p><ul>${cases.slice(0,3).map(i=>`<li><a href="/projects/${i.id}/" data-project="${i.id}">${safe(i.title.replace(bank+': ',''))}</a></li>`).join('')}</ul>${bankCasesLink(bank,`Все кейсы банка · ${cases.length}`)}</article>`;}).join('')}</div><div class="next-step"><h2>Посмотреть все опубликованные кейсы</h2><a href="/scenarios/?type=production" data-page="scenarios">Открыть список кейсов с источниками</a></div></div>`;
+export function banksView(ideas){const {banks,caseCount,videoCount}=catalogStats(ideas);
+ const video=`<a href="/scenarios/?type=video" data-page="scenarios">${videoCount} ${quantityForm(videoCount,'кейс с видеодокладом','кейса с видеодокладами','кейсов с видеодокладами')}</a>`;
+ return `<div class="banks-view">${back}<span class="eyebrow">ПЕРВИЧНЫЕ ПУБЛИКАЦИИ</span><h1>Российские банки и их кейсы</h1><p class="idea-summary">${banks.length} ${bankQuantityForm(banks.length)}, ${caseCount} ${quantityForm(caseCount,'кейс','кейса','кейсов')}. Названия и статус внедрений относятся к моменту публикации. Предлагаемые архитектура, данные и бюджет аналогичного проекта описаны отдельно.</p>${videoCount?`<p>${video}</p>`:''}<div class="bank-directory">${banks.map(bank=>{const cases=ideas.filter(i=>i.implementation?.bank===bank);return `<article class="content-card bank-directory-card"><span class="bank-case-count">${cases.length}</span><h2>${safe(bank)}</h2><p>${[...new Set(cases.map(i=>i.guide?.task||i.category))].map(safe).join(' · ')}</p><ul>${cases.slice(0,3).map(i=>`<li><a href="/projects/${i.id}/" data-project="${i.id}">${safe(i.title.replace(bank+': ',''))}</a></li>`).join('')}</ul>${bankCasesLink(bank,`Все кейсы банка · ${cases.length}`)}</article>`;}).join('')}</div><div class="next-step"><h2>Посмотреть все опубликованные кейсы</h2><a href="/scenarios/?type=production" data-page="scenarios">Открыть список кейсов с источниками</a></div></div>`;
 }
 export function startView(){return `<div class="start-view reading-page">${back}<span class="eyebrow">ПРАКТИЧЕСКИЙ МАРШРУТ</span><h1>С чего начать ИИ-проект</h1><p class="idea-summary">Выберите удобную отправную точку. После каждого шага есть переход к конкретному материалу.</p><div class="start-choices"><article class="content-card"><span class="eyebrow">ЕСТЬ ЗАДАЧА</span><h2>Выбрать процесс</h2><p>Найдите сценарий с похожими данными и результатом. Сначала сравните подход с простыми правилами и текущим процессом.</p><a href="/scenarios/" data-page="scenarios">Открыть все сценарии</a></article><article class="content-card"><span class="eyebrow">ЕСТЬ ОБОРУДОВАНИЕ</span><h2>Начать с ресурсов</h2><p>Выберите GPU и количество серверов. Если знаете CPU и RAM, добавьте их. Подбор покажет, что можно проверить на прототипе.</p><a href="/hardware/" data-page="hardware">Подобрать по моим ресурсам</a></article></div><ol class="start-route">${[
  ['Сформулируйте результат','Что именно должен получить сотрудник или система? Где сегодня теряются время, деньги или качество?','/scenarios/','Выбрать сценарий','scenarios'],

@@ -108,6 +108,10 @@
           "type": "string",
           "pattern": "^https://"
         },
+        "videoUrl": {
+          "type": "string",
+          "pattern": "^https://"
+        },
         "conference": {
           "type": "object",
           "properties": {

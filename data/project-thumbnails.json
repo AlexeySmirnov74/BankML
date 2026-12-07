@@ -2998,5 +2998,2005 @@
     "shape": "chart",
     "cue": "source",
     "description": "Пиктограмма: Сбербанк: рекомендация подходящих контрагентов бизнесу"
+  },
+  "ru-atb-income-certificate-monthly-income-agent": {
+    "shape": "passport",
+    "cue": "answer",
+    "description": "Пиктограмма: АТБ: извлечение дохода из справок для розничных рисков"
+  },
+  "ru-atb-business-loan-dossier-completeness-agent": {
+    "shape": "house",
+    "cue": "rewrite",
+    "description": "Пиктограмма: АТБ: проверка пакета документов юридического лица"
+  },
+  "ru-atb-mobile-card-requisites-camera": {
+    "shape": "building",
+    "cue": "scan",
+    "description": "Пиктограмма: АТБ: сканирование платёжной карты для перевода"
+  },
+  "ru-atb-operational-media-transcript-and-summary": {
+    "shape": "headset",
+    "cue": "percent",
+    "description": "Пиктограмма: АТБ: транскрибация рабочих аудио и видео"
+  },
+  "ru-atb-hr-policy-employee-assistant": {
+    "shape": "resume",
+    "cue": "source",
+    "description": "Пиктограмма: АТБ: чат для внутренних кадровых вопросов"
+  },
+  "ru-akbars-face2-workstation-auth": {
+    "shape": "card",
+    "cue": "mask",
+    "description": "Пиктограмма: Ак Барс Банк: биометрическая проверка сотрудника на рабочем месте"
+  },
+  "ru-akbars-face2-education-pass": {
+    "shape": "phone",
+    "cue": "search",
+    "description": "Пиктограмма: Ак Барс Банк: биометрический пропуск на базе образовательной карты"
+  },
+  "ru-akbars-kibo-junior-bank-assistant": {
+    "shape": "headset",
+    "cue": "priority",
+    "description": "Пиктограмма: Ак Барс Банк: голосовой ИИ-помощник «Кибо» в детском банке"
+  },
+  "ru-akbars-credit-application-voice-outreach": {
+    "shape": "house",
+    "cue": "transcript",
+    "description": "Пиктограмма: Ак Барс Банк: голосовой контакт по онлайн-заявке на кредит"
+  },
+  "ru-akbars-pdlc-ai-platform": {
+    "shape": "briefcase",
+    "cue": "shield",
+    "description": "Пиктограмма: Ак Барс Банк: ИИ-агенты в цикле разработки банковских продуктов"
+  },
+  "ru-akbars-face2-metro-fare": {
+    "shape": "phone",
+    "cue": "clock",
+    "description": "Пиктограмма: Ак Барс Банк: оплата проезда по лицу в Казанском метро"
+  },
+  "ru-akbars-behavioral-biometrics-mobile": {
+    "shape": "table",
+    "cue": "arrow",
+    "description": "Пиктограмма: Ак Барс Банк: поведенческая проверка сессии мобильного банка"
+  },
+  "ru-akbars-aimee-public-payment-support": {
+    "shape": "coins",
+    "cue": "search",
+    "description": "Пиктограмма: Ак Барс Банк: подсказки операторам по оплате услуг на портале Татарстана"
+  },
+  "ru-akbars-factoring-contract-verification": {
+    "shape": "house",
+    "cue": "source",
+    "description": "Пиктограмма: Ак Барс Банк: проверка контрактов для факторинга"
+  },
+  "ru-akbars-face2-shopping-loyalty": {
+    "shape": "storefront",
+    "cue": "mask",
+    "description": "Пиктограмма: Ак Барс Банк: распознавание участника программы лояльности на кассе"
+  },
+  "ru-akbars-biometric-remote-onboarding": {
+    "shape": "phone",
+    "cue": "chart",
+    "description": "Пиктограмма: Ак Барс Банк: удалённая биометрическая регистрация в приложении"
+  },
+  "ru-akibank-naumen-phone-voice": {
+    "shape": "headset",
+    "cue": "history",
+    "description": "Пиктограмма: Голосовой помощник на банковской горячей линии"
+  },
+  "ru-aksonbank-retail-credit-learned-score": {
+    "shape": "house",
+    "cue": "priority",
+    "description": "Пиктограмма: Аксонбанк: скоринг по истории выданных кредитов"
+  },
+  "ru-alfa-ml-service-functional-load-gate": {
+    "shape": "server",
+    "cue": "chart",
+    "description": "Пиктограмма: Альфа-Банк: автоматическая проверка API и нагрузки ML-сервисов"
+  },
+  "ru-alfa-qa-agent-rest-test-generation": {
+    "shape": "briefcase",
+    "cue": "mask",
+    "description": "Пиктограмма: Альфа-Банк: агенты проектирования и генерации банковских автотестов"
+  },
+  "ru-alfa-candidate-screening-feedback": {
+    "shape": "briefcase",
+    "cue": "coin",
+    "description": "Пиктограмма: Альфа-Банк: анализ отзывов кандидатов о техническом отборе"
+  },
+  "ru-alfa-collections-call-dialogue-quality": {
+    "shape": "headset",
+    "cue": "code",
+    "description": "Пиктограмма: Альфа-Банк: анализ разговоров при урегулировании задолженности"
+  },
+  "ru-alfa-auf-uplift-modelling-framework": {
+    "shape": "server",
+    "cue": "split",
+    "description": "Пиктограмма: Альфа-Банк: выпуск uplift-моделей в AutoUplift Framework"
+  },
+  "ru-alfa-geo-feature-store-bank-models": {
+    "shape": "building",
+    "cue": "sync",
+    "description": "Пиктограмма: Альфа-Банк: географические признаки для обучения банковских моделей"
+  },
+  "ru-alfa-rag-quality-eval-driven": {
+    "shape": "server",
+    "cue": "lock",
+    "description": "Пиктограмма: Альфа-Банк: контроль качества RAG перед выпуском"
+  },
+  "ru-alfa-argo-ml-workflow-orchestration": {
+    "shape": "server",
+    "cue": "fields",
+    "description": "Пиктограмма: Альфа-Банк: перенос банковских ML-конвейеров на Argo Workflows"
+  },
+  "ru-alfa-collection-client-relief-option-ranking": {
+    "shape": "chart",
+    "cue": "tag",
+    "description": "Пиктограмма: Альфа-Банк: подбор варианта урегулирования для клиента"
+  },
+  "ru-alfa-collection-agent-precall-brief": {
+    "shape": "briefcase",
+    "cue": "tag",
+    "description": "Пиктограмма: Альфа-Банк: подготовка оператора к разговору о просрочке"
+  },
+  "ru-alfa-architecture-graph-consultant": {
+    "shape": "book",
+    "cue": "meeting",
+    "description": "Пиктограмма: Альфа-Банк: поиск зависимостей между банковскими системами"
+  },
+  "ru-alfa-pos-partner-credit-bundle-completeness": {
+    "shape": "contract",
+    "cue": "route",
+    "description": "Пиктограмма: Альфа-Банк: проверка полноты кредитных документов от магазинов-партнёров"
+  },
+  "ru-alfa-product-insight-discovery": {
+    "shape": "book",
+    "cue": "coin",
+    "description": "Пиктограмма: Альфа-Банк: проверка продуктовых гипотез для бизнеса в AI Product Insight"
+  },
+  "ru-alfa-branch-demand-staff-scheduling": {
+    "shape": "map",
+    "cue": "chart",
+    "description": "Пиктограмма: Альфа-Банк: прогноз посетителей и смены сотрудников отделений"
+  },
+  "ru-alfa-employee-recruiting-resume-ranking": {
+    "shape": "resume",
+    "cue": "priority",
+    "description": "Пиктограмма: Альфа-Банк: ранжирование откликов для рекрутеров"
+  },
+  "ru-alfa-corporate-legal-dossier-indexing-ocr": {
+    "shape": "passport",
+    "cue": "transcript",
+    "description": "Пиктограмма: Альфа-Банк: распознавание и индексация юридических досье организаций"
+  },
+  "ru-alfa-confluence-document-review-agent": {
+    "shape": "book",
+    "cue": "tag",
+    "description": "Пиктограмма: Альфа-Банк: ревью проектной документации в Confluence"
+  },
+  "ru-alfa-game-mission-recommendations": {
+    "shape": "storefront",
+    "cue": "alert",
+    "description": "Пиктограмма: Альфа-Банк: рекомендации игровых заданий в приложении"
+  },
+  "ru-alfa-product-ux-interview-analysis": {
+    "shape": "headset",
+    "cue": "shield",
+    "description": "Пиктограмма: Альфа-Банк: транскрибация и разбор интервью в исследованиях продуктов"
+  },
+  "ru-alfa-investment-sales-roleplay-simulator": {
+    "shape": "code",
+    "cue": "search",
+    "description": "Пиктограмма: Альфа-Банк: тренажёр диалогов по инвестиционным продуктам"
+  },
+  "ru-alfa-golden-eval-dialog-chunks": {
+    "shape": "server",
+    "cue": "compare",
+    "description": "Пиктограмма: Альфа-Банк: эталонная разметка фрагментов для оценки агентов поддержки"
+  },
+  "ru-baltinvestbank-used-car-loan-risk-4score": {
+    "shape": "house",
+    "cue": "alert",
+    "description": "Пиктограмма: Балтинвестбанк: скоринг при покупке подержанного автомобиля"
+  },
+  "ru-blank-self-employed-document-intake": {
+    "shape": "passport",
+    "cue": "route",
+    "description": "Пиктограмма: Бланк: приём документов самозанятых с распознаванием"
+  },
+  "ru-vozrozhdenie-field-account-opening-ocr": {
+    "shape": "passport",
+    "cue": "alert",
+    "description": "Пиктограмма: Паспорт и пакет на открытие счёта при выездном обслуживании"
+  },
+  "ru-vostochny-bureau-scoring-retail-expansion": {
+    "shape": "shield",
+    "cue": "clock",
+    "description": "Пиктограмма: Банк «Восточный»: расширение скоринга на все розничные кредиты"
+  },
+  "ru-vostochny-mobile-agent-loan-ocr": {
+    "shape": "contract",
+    "cue": "clock",
+    "description": "Пиктограмма: Сканирование паспорта в заявке выездного кредитного агента"
+  },
+  "ru-kuban-bank-teller-payer-passport-ocr": {
+    "shape": "passport",
+    "cue": "clock",
+    "description": "Пиктограмма: Кубань Кредит: заполнение карточки плательщика в кассе"
+  },
+  "ru-kuban-bank-qr-payment-from-document": {
+    "shape": "coins",
+    "cue": "route",
+    "description": "Пиктограмма: Кубань Кредит: оплата электронной квитанции по коду из галереи"
+  },
+  "ru-kuban-bank-business-account-passport-ocr": {
+    "shape": "passport",
+    "cue": "chart",
+    "description": "Пиктограмма: Кубань Кредит: паспорт представителя в заявке на счёт компании"
+  },
+  "ru-kuban-bank-archive-passport-reconciliation": {
+    "shape": "passport",
+    "cue": "split",
+    "description": "Пиктограмма: Кубань Кредит: сверка реквизитов из архива документов компаний"
+  },
+  "ru-levoberezhny-business-account-biometric": {
+    "shape": "phone",
+    "cue": "lock",
+    "description": "Пиктограмма: Мультимодальная биометрия для открытия счёта ИП"
+  },
+  "ru-orangebank-speech-call-quality-pilot": {
+    "shape": "waveform",
+    "cue": "link",
+    "description": "Пиктограмма: Банк «Оранжевый»: разбор записей колл-центра"
+  },
+  "ru-otkritie-mobile-offer-ml-uplift": {
+    "shape": "storefront",
+    "cue": "clock",
+    "description": "Пиктограмма: Банк «Открытие»: выбор предложений в мобильном банке на базе ML"
+  },
+  "ru-otkritie-skillaz-bulk-recruiting-pilot": {
+    "shape": "code",
+    "cue": "transcript",
+    "description": "Пиктограмма: Банк «Открытие»: пилот робота для первичного подбора операторов"
+  },
+  "ru-otkritie-sme-support-topic-before-contact": {
+    "shape": "storefront",
+    "cue": "chart",
+    "description": "Пиктограмма: Банк «Открытие»: прогноз вопросов предпринимателей до обращения"
+  },
+  "ru-otkritie-branch-queue-face-matching-pilot": {
+    "shape": "building",
+    "cue": "mask",
+    "description": "Пиктограмма: Банк «Открытие»: распознавание клиента при взятии талона"
+  },
+  "ru-otkritie-equifax-custom-credit-bureau-score": {
+    "shape": "shield",
+    "cue": "chart",
+    "description": "Пиктограмма: Банк «Открытие»: скоринг входящего потока на данных бюро"
+  },
+  "ru-otkritie-service-desk-ticket-linguistic-routing": {
+    "shape": "table",
+    "cue": "percent",
+    "description": "Пиктограмма: Банк «Открытие»: ML-маршрутизация заявок внутреннего Service Desk"
+  },
+  "ru-otkritie-clearing-document-ocr-four-eyes": {
+    "shape": "passport",
+    "cue": "lock",
+    "description": "Пиктограмма: Банк «Открытие»: OCR расчётных документов с двойным контролем"
+  },
+  "ru-rossiya-abr-web-payment-qr": {
+    "shape": "coins",
+    "cue": "split",
+    "description": "Пиктограмма: QR с фото и квитанции в браузерном банке ABR DIRECT"
+  },
+  "ru-bspb-biometric-remote-new-account": {
+    "shape": "phone",
+    "cue": "fields",
+    "description": "Пиктограмма: БСПБ: биометрическая идентификация клиента при первом обращении"
+  },
+  "ru-bspb-mlops-model-release-dvc": {
+    "shape": "server",
+    "cue": "category",
+    "description": "Пиктограмма: БСПБ: версионирование данных и выпуск ML-моделей"
+  },
+  "ru-bspb-rl-mobile-banner-ranking": {
+    "shape": "storefront",
+    "cue": "split",
+    "description": "Пиктограмма: БСПБ: выбор баннеров мобильного банка обучением с подкреплением"
+  },
+  "ru-bspb-fraud-ml-detection": {
+    "shape": "shield",
+    "cue": "split",
+    "description": "Пиктограмма: БСПБ: машинное обучение в обнаружении мошенничества"
+  },
+  "ru-centrinvest-agent-experiment-reproducibility": {
+    "shape": "code",
+    "cue": "route",
+    "description": "Пиктограмма: Центр-инвест: агентный запуск аналитических экспериментов"
+  },
+  "ru-centrinvest-embedded-ai-workplace-training": {
+    "shape": "code",
+    "cue": "scan",
+    "description": "Пиктограмма: Центр-инвест: интерактивное обучение сотрудников работе с ИИ"
+  },
+  "ru-centrinvest-model-gateway-personal-data-masking": {
+    "shape": "server",
+    "cue": "forecast",
+    "description": "Пиктограмма: Центр-инвест: обезличивание запросов на шлюзе доступа к моделям"
+  },
+  "ru-centrinvest-compare-sme-credit-friction-surveys": {
+    "shape": "contract",
+    "cue": "split",
+    "description": "Пиктограмма: Центр-инвест: сопоставление опросов банков и бизнеса о кредитовании"
+  },
+  "ru-centrinvest-fint-financial-education-assistant": {
+    "shape": "code",
+    "cue": "alert",
+    "description": "Пиктограмма: Центр-инвест: учебный ИИ-ассистент «Финт»"
+  },
+  "ru-avangard-payment-device-biometric-confirmation": {
+    "shape": "coins",
+    "cue": "lock",
+    "description": "Пиктограмма: Банк Авангард: подтверждение платежа по биометрии устройства"
+  },
+  "ru-vesta-elma-sme-passport-ocr": {
+    "shape": "passport",
+    "cue": "sync",
+    "description": "Пиктограмма: Поиск карточки предпринимателя по паспорту в ELMA"
+  },
+  "ru-domrf-remote-mortgage-account-biometric": {
+    "shape": "phone",
+    "cue": "sync",
+    "description": "Пиктограмма: Банк ДОМ.РФ: биометрическая идентификация при удалённой ипотеке"
+  },
+  "ru-domrf-construction-acceptance-act-extraction": {
+    "shape": "passport",
+    "cue": "compare",
+    "description": "Пиктограмма: Банк ДОМ.РФ: извлечение полей из актов строительных работ"
+  },
+  "ru-domrf-mortgage-applicant-risk-forecast": {
+    "shape": "shield",
+    "cue": "lock",
+    "description": "Пиктограмма: Банк ДОМ.РФ: оценка риска клиента при цифровой ипотеке"
+  },
+  "ru-domrf-mortgage-product-offer-personalization": {
+    "shape": "storefront",
+    "cue": "lock",
+    "description": "Пиктограмма: Банк ДОМ.РФ: персональный подбор ипотечного предложения"
+  },
+  "ru-domrf-developer-public-news-risk-pilot": {
+    "shape": "shield",
+    "cue": "fields",
+    "description": "Пиктограмма: Банк ДОМ.РФ: пилот анализа новостей о застройщиках"
+  },
+  "ru-domrf-soc-defensive-alert-review": {
+    "shape": "folder",
+    "cue": "route",
+    "description": "Пиктограмма: Банк ДОМ.РФ: предварительный анализ сигналов ИБ"
+  },
+  "ru-domrf-client-chat-tone-review": {
+    "shape": "table",
+    "cue": "plus",
+    "description": "Пиктограмма: Банк ДОМ.РФ: проверка тона и полезности письменных ответов"
+  },
+  "ru-bankmoscow-credit-collateral-archive-ocr": {
+    "shape": "contract",
+    "cue": "lock",
+    "description": "Пиктограмма: Банк Москвы: потоковый ввод документов залога в «ЭХО КОД»"
+  },
+  "ru-rsb-payment-confirmation-with-face-match": {
+    "shape": "coins",
+    "cue": "fields",
+    "description": "Пиктограмма: Русский Стандарт: оплата покупки в кофейне по лицу"
+  },
+  "ru-sinara-mobile-qr-payment-capture": {
+    "shape": "coins",
+    "cue": "sync",
+    "description": "Пиктограмма: Синара: чтение QR-кода для оплаты в мобильном банке"
+  },
+  "ru-finam-naumen-inbound-voice-assistant": {
+    "shape": "headset",
+    "cue": "mask",
+    "description": "Пиктограмма: Голосовой помощник входящей линии"
+  },
+  "ru-wbbank-genai-offer-campaign-copy": {
+    "shape": "code",
+    "cue": "clock",
+    "description": "Пиктограмма: ВБ Банк: генерация текста для адресных банковских рассылок"
+  },
+  "ru-wbbank-electronic-guarantee-decision-factory": {
+    "shape": "table",
+    "cue": "history",
+    "description": "Пиктограмма: ВБ Банк: оценка и выдача электронных гарантий для бизнеса"
+  },
+  "ru-wbbank-seller-finance-marketplace-scoring": {
+    "shape": "shield",
+    "cue": "forecast",
+    "description": "Пиктограмма: ВБ Банк: скоринг кредитных заявок продавцов маркетплейса"
+  },
+  "ru-wbbank-consumer-credit-checkout-scoring": {
+    "shape": "shield",
+    "cue": "link",
+    "description": "Пиктограмма: ВБ Банк: скоринг покупателей для кредитов на маркетплейсе"
+  },
+  "ru-vbrr-qr-bill-payment-intake": {
+    "shape": "coins",
+    "cue": "pin",
+    "description": "Пиктограмма: Банк ВБРР: заполнение оплаты услуг по QR-коду"
+  },
+  "ru-vbrr-handwritten-phone-transfer-ocr": {
+    "shape": "passport",
+    "cue": "category",
+    "description": "Пиктограмма: Перевод по номеру телефона, считанному с бумаги"
+  },
+  "ru-vtb-sokol-cash-demand-forecast": {
+    "shape": "atm",
+    "cue": "chart",
+    "description": "Пиктограмма: ВТБ: «Сокол» — прогноз остатков наличных в банкоматах"
+  },
+  "ru-vtb-contact-dialogue-ai-controller": {
+    "shape": "headset",
+    "cue": "meeting",
+    "description": "Пиктограмма: ВТБ: «AI-контролёр» качества консультаций"
+  },
+  "ru-vtb-vtb24-currency-control-scan-index": {
+    "shape": "passport",
+    "cue": "forecast",
+    "description": "Пиктограмма: ВТБ: автоподшивка сканов к валютной сделке"
+  },
+  "ru-vtb-et-roboadviser-market-model": {
+    "shape": "storefront",
+    "cue": "fields",
+    "description": "Пиктограмма: ВТБ: алгоритмическая стратегия «Искусственный интеллект» в роботе-советнике"
+  },
+  "ru-vtb-sme-public-feedback-analysis": {
+    "shape": "table",
+    "cue": "code",
+    "description": "Пиктограмма: ВТБ: анализ жалоб бизнеса в открытых публикациях"
+  },
+  "ru-vtb-brokerage-ai-influencer": {
+    "shape": "code",
+    "cue": "chart",
+    "description": "Пиктограмма: ВТБ: видеопубликации цифрового персонажа об инвестициях"
+  },
+  "ru-vtb-credit-application-social-engineering": {
+    "shape": "contract",
+    "cue": "forecast",
+    "description": "Пиктограмма: ВТБ: выявление кредита под влиянием мошенника"
+  },
+  "ru-vtb-coding-assistant-on-prem": {
+    "shape": "code",
+    "cue": "split",
+    "description": "Пиктограмма: ВТБ: генерация тестов и кода во внутренней IDE"
+  },
+  "ru-vtb-tamara-branch-kiosk": {
+    "shape": "map",
+    "cue": "transcript",
+    "description": "Пиктограмма: ВТБ: голосовой 3D-консультант у входа в отделение"
+  },
+  "ru-vtb-native-app-voice-assistant": {
+    "shape": "waveform",
+    "cue": "arrow",
+    "description": "Пиктограмма: ВТБ: диалоговый голосовой помощник в приложении"
+  },
+  "ru-vtb-it-support-interactive-onboarding": {
+    "shape": "code",
+    "cue": "lock",
+    "description": "Пиктограмма: ВТБ: интерактивные инструкции для операторов внутреннего Service Desk"
+  },
+  "ru-vtb-chat-typo-normalization": {
+    "shape": "code",
+    "cue": "fields",
+    "description": "Пиктограмма: ВТБ: исправление опечаток в вопросах чат-боту"
+  },
+  "ru-vtb-capital-helpdesk-ticket-routing": {
+    "shape": "table",
+    "cue": "shield",
+    "description": "Пиктограмма: ВТБ: маршрутизация ИТ-заявок в «ВТБ Капитал»"
+  },
+  "ru-vtb-branded-assistant-voice": {
+    "shape": "network",
+    "cue": "route",
+    "description": "Пиктограмма: ВТБ: нейросинтез фирменного голоса виртуального помощника"
+  },
+  "ru-vtb-metro-facepay-acquiring": {
+    "shape": "phone",
+    "cue": "compare",
+    "description": "Пиктограмма: ВТБ: оплата проезда по распознаванию лица в петербургском метро"
+  },
+  "ru-vtb-credit-card-alternative-data-score": {
+    "shape": "shield",
+    "cue": "arrow",
+    "description": "Пиктограмма: ВТБ: оценка заявок на кредитную карту по имеющимся данным"
+  },
+  "ru-vtb-luna-browser-purchase-recommendations": {
+    "shape": "storefront",
+    "cue": "pin",
+    "description": "Пиктограмма: ВТБ: персональные рекомендации покупок в браузере «Луна»"
+  },
+  "ru-vtb-corporate-risk-datalake-sandbox": {
+    "shape": "shield",
+    "cue": "percent",
+    "description": "Пиктограмма: ВТБ: песочница кредитного риска для корпоративного портфеля"
+  },
+  "ru-vtb-contact-voice-biometric-confirmation": {
+    "shape": "network",
+    "cue": "scan",
+    "description": "Пиктограмма: ВТБ: подтверждение личности по голосу на телефонной линии"
+  },
+  "ru-vtb-contact-phonogram-context-search": {
+    "shape": "headset",
+    "cue": "coin",
+    "description": "Пиктограмма: ВТБ: поиск контекста фразы по фонограммам контакт-центра"
+  },
+  "ru-vtb-card-funnel-insight-discovery": {
+    "shape": "network",
+    "cue": "alert",
+    "description": "Пиктограмма: ВТБ: поиск причин провалов в воронке карточных продуктов"
+  },
+  "ru-vtb-prearrears-loan-relief-scoring": {
+    "shape": "shield",
+    "cue": "plus",
+    "description": "Пиктограмма: ВТБ: предложение помощи до просрочки по кредиту"
+  },
+  "ru-vtb-collection-call-time-slot": {
+    "shape": "storefront",
+    "cue": "plus",
+    "description": "Пиктограмма: ВТБ: прогноз подходящего времени для звонка по просрочке"
+  },
+  "ru-vtb-retail-satisfaction-prediction": {
+    "shape": "scales",
+    "cue": "chart",
+    "description": "Пиктограмма: ВТБ: прогноз удовлетворённости клиентов розничного банка"
+  },
+  "ru-vtb-meeting-minutes-qwen-distillation": {
+    "shape": "code",
+    "cue": "compare",
+    "description": "Пиктограмма: ВТБ: протоколы рабочих встреч с компактной Qwen"
+  },
+  "ru-vtb-omnichannel-complaint-reading": {
+    "shape": "table",
+    "cue": "mask",
+    "description": "Пиктограмма: ВТБ: разбор жалоб и претензий в проекте «Голос клиента 2.0»"
+  },
+  "ru-vtb-credit-file-page-boundaries-bert": {
+    "shape": "contract",
+    "cue": "pin",
+    "description": "Пиктограмма: ВТБ: разделение кредитного пакета на документы с помощью BERT"
+  },
+  "ru-vtb-vtb24-corporate-account-document-verification": {
+    "shape": "passport",
+    "cue": "pin",
+    "description": "Пиктограмма: ВТБ: распознавание документов досье РКО для юрлиц и ИП"
+  },
+  "ru-vtb-sme-business-registration-passport-autofill": {
+    "shape": "passport",
+    "cue": "link",
+    "description": "Пиктограмма: ВТБ: распознавание паспорта при онлайн-регистрации ИП и ООО"
+  },
+  "ru-vtb-online-chat-screenshot-triage": {
+    "shape": "phone",
+    "cue": "forecast",
+    "description": "Пиктограмма: ВТБ: распознавание скриншотов в чате мобильного банка"
+  },
+  "ru-vtb-corporate-financial-statement-ocr": {
+    "shape": "passport",
+    "cue": "arrow",
+    "description": "Пиктограмма: ВТБ: распознавание финансовой отчётности корпоративных заёмщиков"
+  },
+  "ru-vtb-vtb24-call-cross-sell-qa": {
+    "shape": "headset",
+    "cue": "tag",
+    "description": "Пиктограмма: ВТБ: речевая аналитика пропущенных предложений ВТБ24"
+  },
+  "ru-vtb-branch-sales-voice-simulations": {
+    "shape": "map",
+    "cue": "rewrite",
+    "description": "Пиктограмма: ВТБ: речевой тренажёр продаж для сотрудников отделений"
+  },
+  "ru-vtb-natural-language-ivr-automation": {
+    "shape": "waveform",
+    "cue": "percent",
+    "description": "Пиктограмма: ВТБ: самообслуживание в телефонной линии на свободной речи"
+  },
+  "ru-vtb-portfolio-credit-loss-stress-testing": {
+    "shape": "house",
+    "cue": "forecast",
+    "description": "Пиктограмма: ВТБ: стресс-тест потерь кредитного портфеля"
+  },
+  "ru-vtb-sign-language-consultation-pilot": {
+    "shape": "code",
+    "cue": "category",
+    "description": "Пиктограмма: ВТБ: чат-консультации на русском жестовом языке"
+  },
+  "ru-vtb-crm-first-data-purchase-propensity": {
+    "shape": "storefront",
+    "cue": "filter",
+    "description": "Пиктограмма: ВТБ: CRM-персонализация по внешним признакам покупки"
+  },
+  "ru-vtb-scorekit-interpretable-credit-models": {
+    "shape": "contract",
+    "cue": "history",
+    "description": "Пиктограмма: ВТБ: ScoreKit для разработки интерпретируемых скоринговых моделей"
+  },
+  "ru-gazprombank-corporate-messenger-assistant": {
+    "shape": "microphone",
+    "cue": "search",
+    "description": "Пиктограмма: Газпромбанк: бизнес-ассистент «Андрей» для консультаций компаний"
+  },
+  "ru-gazprombank-sme-documentary-product-interest": {
+    "shape": "code",
+    "cue": "forecast",
+    "description": "Пиктограмма: Газпромбанк: выявление спроса МСБ на гарантии и документарные продукты"
+  },
+  "ru-gazprombank-adtune-card-ad-creative-experiments": {
+    "shape": "code",
+    "cue": "pin",
+    "description": "Пиктограмма: Газпромбанк: генерация и сравнение рекламных сообщений для дебетовой карты"
+  },
+  "ru-gazprombank-requirements-to-process-notation": {
+    "shape": "code",
+    "cue": "link",
+    "description": "Пиктограмма: Газпромбанк: генерация схем процесса из бизнес-требований"
+  },
+  "ru-gazprombank-atm-location-geo-ranking": {
+    "shape": "atm",
+    "cue": "arrow",
+    "description": "Пиктограмма: Газпромбанк: геомодель для выбора места установки банкомата"
+  },
+  "ru-gazprombank-retail-sales-dialogue-simulator": {
+    "shape": "microphone",
+    "cue": "route",
+    "description": "Пиктограмма: Газпромбанк: голосовой тренажёр розничных продаж"
+  },
+  "ru-gazprombank-sast-finding-triage": {
+    "shape": "table",
+    "cue": "meeting",
+    "description": "Пиктограмма: Газпромбанк: ИИ-сортировка результатов статического анализа кода"
+  },
+  "ru-gazprombank-retail-payment-purpose-multilabel-tags": {
+    "shape": "atm",
+    "cue": "filter",
+    "description": "Пиктограмма: Газпромбанк: категоризация розничных платёжных назначений"
+  },
+  "ru-gazprombank-credit-ad-audience-approved-application-score": {
+    "shape": "shield",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Газпромбанк: модель качества рекламной аудитории по одобрению кредитных заявок"
+  },
+  "ru-gazprombank-credit-model-drift-monitoring": {
+    "shape": "house",
+    "cue": "sync",
+    "description": "Пиктограмма: Газпромбанк: мониторинг кредитного скоринга"
+  },
+  "ru-gazprombank-telecom-private-ml-marketing": {
+    "shape": "storefront",
+    "cue": "history",
+    "description": "Пиктограмма: Газпромбанк: обучение модели коммуникаций на банковских и телеком-данных"
+  },
+  "ru-gazprombank-behavior-anomaly-monitoring": {
+    "shape": "table",
+    "cue": "coin",
+    "description": "Пиктограмма: Газпромбанк: поиск аномалий пользовательского поведения"
+  },
+  "ru-gazprombank-legal-entity-onboarding-document-review": {
+    "shape": "folder",
+    "cue": "clock",
+    "description": "Пиктограмма: Газпромбанк: проверка полномочий в пакете открытия счёта компании"
+  },
+  "ru-gazprombank-deposit-propensity-for-geo-sms": {
+    "shape": "building",
+    "cue": "alert",
+    "description": "Пиктограмма: Газпромбанк: прогноз интереса к депозиту при посещении района офиса"
+  },
+  "ru-gazprombank-digital-lead-to-purchase-prediction": {
+    "shape": "table",
+    "cue": "tag",
+    "description": "Пиктограмма: Газпромбанк: прогноз покупки после онлайн-заявки"
+  },
+  "ru-gazprombank-marketing-meeting-minutes": {
+    "shape": "microphone",
+    "cue": "scan",
+    "description": "Пиктограмма: Газпромбанк: протоколы рабочих встреч по видеозаписям"
+  },
+  "ru-gazprombank-smartengines-retail-loan-ocr": {
+    "shape": "contract",
+    "cue": "link",
+    "description": "Пиктограмма: Газпромбанк: распознавание документов для кредитного конвейера"
+  },
+  "ru-gazprombank-quantum-inspired-text-precompression": {
+    "shape": "code",
+    "cue": "arrow",
+    "description": "Пиктограмма: Газпромбанк: сжатие текстов перед обучением языковой модели"
+  },
+  "ru-gazprombank-collection-vs-adviser-live-prompts": {
+    "shape": "microphone",
+    "cue": "alert",
+    "description": "Пиктограмма: Газпромбанк: суфлёр для оператора во время звонка по задолженности"
+  },
+  "ru-gazprombank-feature-store-retail": {
+    "shape": "server",
+    "cue": "pin",
+    "description": "Пиктограмма: Газпромбанк: хранилище признаков для розничных моделей"
+  },
+  "ru-genbank-office-multicountry-passport-ocr": {
+    "shape": "map",
+    "cue": "check",
+    "description": "Пиктограмма: Генбанк: чтение российских и зарубежных паспортов в офисе"
+  },
+  "ru-deltacredit-mortgage-bureau-score": {
+    "shape": "shield",
+    "cue": "shield",
+    "description": "Пиктограмма: ДельтаКредит: скоринг ипотечной заявки по объединённой кредитной истории"
+  },
+  "ru-investtorgbank-tkb-shared-ebs-collection": {
+    "shape": "phone",
+    "cue": "pin",
+    "description": "Пиктограмма: Инвестторгбанк и ТКБ: передача биометрии через единый контур"
+  },
+  "ru-ingo-omnichannel-answer-assist": {
+    "shape": "folder",
+    "cue": "chart",
+    "description": "Пиктограмма: Инго Банк: поиск ответа для текстовой поддержки"
+  },
+  "ru-ingo-soyuz-bureau-default-score": {
+    "shape": "shield",
+    "cue": "mask",
+    "description": "Пиктограмма: Инго Банк: проверка скоринга бюро для розничных заявок"
+  },
+  "ru-ingosstrah-abanking-mobile-qr": {
+    "shape": "phone",
+    "cue": "link",
+    "description": "Пиктограмма: Сканер QR для платежей на платформе Abanking"
+  },
+  "ru-ceb-retail-credit-bureau-score": {
+    "shape": "shield",
+    "cue": "meeting",
+    "description": "Пиктограмма: Кредит Европа Банк: оценка риска по кредитной истории"
+  },
+  "ru-ceb-mobile-camera-qr-payment": {
+    "shape": "coins",
+    "cue": "link",
+    "description": "Пиктограмма: Оплата счёта по QR через камеру приложения"
+  },
+  "ru-ceb-mobile-nlu-chat": {
+    "shape": "shield",
+    "cue": "coin",
+    "description": "Пиктограмма: Чат-бот с пониманием вопросов в мобильном банке"
+  },
+  "ru-kub-remote-biometric-verification": {
+    "shape": "phone",
+    "cue": "arrow",
+    "description": "Пиктограмма: Удалённая биометрическая верификация клиента"
+  },
+  "ru-loko-sme-tariff-competitive-analysis": {
+    "shape": "code",
+    "cue": "percent",
+    "description": "Пиктограмма: Анализ тарифов конкурентов для расчётного обслуживания"
+  },
+  "ru-loko-rko-video-script-ai": {
+    "shape": "code",
+    "cue": "priority",
+    "description": "Пиктограмма: Подготовка рекламного видео о РКО с ИИ"
+  },
+  "ru-metkombank-fico-credit-score-transition": {
+    "shape": "shield",
+    "cue": "source",
+    "description": "Пиктограмма: Меткомбанк: переход на новую версию модели кредитного бюро"
+  },
+  "ru-mkb-sme-account-document-onboarding-ocr": {
+    "shape": "passport",
+    "cue": "plus",
+    "description": "Пиктограмма: МКБ: обработка пакета документов для открытия счёта компании"
+  },
+  "ru-mkb-predictive-hr-retention": {
+    "shape": "resume",
+    "cue": "filter",
+    "description": "Пиктограмма: МКБ: предиктивная аналитика риска оттока сотрудников"
+  },
+  "ru-mkb-retail-loan-packet-ocr-archive": {
+    "shape": "contract",
+    "cue": "plus",
+    "description": "Пиктограмма: МКБ: сбор и распознавание пакета розничного кредита"
+  },
+  "ru-mkb-mobile-phone-number-ocr": {
+    "shape": "passport",
+    "cue": "priority",
+    "description": "Пиктограмма: МКБ: сканирование номера телефона для перевода по СБП"
+  },
+  "ru-mkb-remote-account-biometric-identification": {
+    "shape": "phone",
+    "cue": "percent",
+    "description": "Пиктограмма: МКБ: удалённая идентификация при открытии счёта через ЕБС"
+  },
+  "ru-modulbank-online-shop-trust-model": {
+    "shape": "shield",
+    "cue": "tag",
+    "description": "Пиктограмма: Модульбанк: оценка надёжности интернет-магазинов"
+  },
+  "ru-modulbank-white-business-transaction-risk": {
+    "shape": "gauge",
+    "cue": "search",
+    "description": "Пиктограмма: Модульбанк: оценка риска по профилю операций компании"
+  },
+  "ru-modulbank-invoice-photo-payment-draft": {
+    "shape": "coins",
+    "cue": "source",
+    "description": "Пиктограмма: Модульбанк: распознавание счёта перед оплатой"
+  },
+  "ru-modulbank-enforcement-payment-ocr": {
+    "shape": "atm",
+    "cue": "fields",
+    "description": "Пиктограмма: Модульбанк: чтение требований ФССП"
+  },
+  "ru-minbank-payment-order-ocr": {
+    "shape": "atm",
+    "cue": "source",
+    "description": "Пиктограмма: Московский Индустриальный Банк: распознавание платёжных поручений"
+  },
+  "ru-mcbankrus-dealer-credit-package-ocr": {
+    "shape": "contract",
+    "cue": "shield",
+    "description": "Пиктограмма: МС Банк Рус: распознавание кредитных пакетов автодилеров"
+  },
+  "ru-mtsbank-precollection-channel-selection": {
+    "shape": "storefront",
+    "cue": "code",
+    "description": "Пиктограмма: МТС Банк: выбор канала напоминания до платежа"
+  },
+  "ru-mtsbank-overdue-next-best-contact-action": {
+    "shape": "storefront",
+    "cue": "shield",
+    "description": "Пиктограмма: МТС Банк: выбор следующего действия по просрочке"
+  },
+  "ru-mtsbank-voice-spoof-detection": {
+    "shape": "folder",
+    "cue": "split",
+    "description": "Пиктограмма: МТС Банк: выявление синтетического голоса на входящей линии"
+  },
+  "ru-mtsbank-overdue-restructuring-offer-ranking": {
+    "shape": "storefront",
+    "cue": "meeting",
+    "description": "Пиктограмма: МТС Банк: подбор спецпредложения для урегулирования долга"
+  },
+  "ru-mtsbank-pos-preapproved-second-product": {
+    "shape": "storefront",
+    "cue": "coin",
+    "description": "Пиктограмма: МТС Банк: предодобренное предложение при POS-кредитовании"
+  },
+  "ru-mtsbank-voice-assistant-self-service-tasks": {
+    "shape": "microphone",
+    "cue": "clock",
+    "description": "Пиктограмма: МТС Банк: самообслуживание в голосовом канале"
+  },
+  "ru-mtsbank-credit-ml-scoring-lifecycle": {
+    "shape": "house",
+    "cue": "code",
+    "description": "Пиктограмма: МТС Банк: управление запуском моделей кредитного скоринга"
+  },
+  "ru-novikom-inbound-voice-service": {
+    "shape": "microphone",
+    "cue": "chart",
+    "description": "Пиктограмма: Голосовое самообслуживание в контакт-центре"
+  },
+  "ru-novikom-contact-center-speech-review": {
+    "shape": "microphone",
+    "cue": "split",
+    "description": "Пиктограмма: Речевая аналитика для контроля качества звонков"
+  },
+  "ru-nomos-retail-credit-form-digitization": {
+    "shape": "contract",
+    "cue": "mask",
+    "description": "Пиктограмма: НОМОС-БАНК: ввод анкет из региональных офисов в кредитный конвейер"
+  },
+  "ru-otp-loan-cooling-period-objection-review": {
+    "shape": "contract",
+    "cue": "meeting",
+    "description": "Пиктограмма: ОТП Банк: анализ отказа от кредита в период охлаждения"
+  },
+  "ru-otp-bi-sql-optimizer-qwen": {
+    "shape": "code",
+    "cue": "filter",
+    "description": "Пиктограмма: ОТП Банк: ИИ-проверка SQL перед выпуском витрин"
+  },
+  "ru-otp-cash-loan-outbound-voice": {
+    "shape": "atm",
+    "cue": "transcript",
+    "description": "Пиктограмма: ОТП Банк: исходящий робот продаж кредитов наличными"
+  },
+  "ru-otp-outbound-sales-objection-taxonomy": {
+    "shape": "microphone",
+    "cue": "lock",
+    "description": "Пиктограмма: ОТП Банк: классификация возражений в телефонных продажах"
+  },
+  "ru-otp-collections-payment-motivation-assessment": {
+    "shape": "atm",
+    "cue": "rewrite",
+    "description": "Пиктограмма: ОТП Банк: оценка мотивации к погашению задолженности"
+  },
+  "ru-otp-genai-employee-onboarding-course": {
+    "shape": "resume",
+    "cue": "check",
+    "description": "Пиктограмма: ОТП Банк: подготовка интерактивного курса для новых сотрудников"
+  },
+  "ru-otp-borrower-liveness-verification": {
+    "shape": "phone",
+    "cue": "plus",
+    "description": "Пиктограмма: ОТП Банк: проверка живого лица при идентификации заёмщика"
+  },
+  "ru-otp-service-recovery-bonus-audit": {
+    "shape": "microphone",
+    "cue": "fields",
+    "description": "Пиктограмма: ОТП Банк: проверка оснований для компенсации клиенту"
+  },
+  "ru-otp-complaint-escalation-audit": {
+    "shape": "microphone",
+    "cue": "sync",
+    "description": "Пиктограмма: ОТП Банк: проверка пропущенных эскалаций клиентских жалоб"
+  },
+  "ru-otp-contact-center-csat-inference": {
+    "shape": "folder",
+    "cue": "lock",
+    "description": "Пиктограмма: ОТП Банк: прогноз оценки клиента после звонка"
+  },
+  "ru-otp-llm-gpu-capacity-planning": {
+    "shape": "server",
+    "cue": "link",
+    "description": "Пиктограмма: ОТП Банк: расчёт GPU для внутренних сервисов на языковых моделях"
+  },
+  "ru-otp-contact-chat-agent-draft-rewrite": {
+    "shape": "code",
+    "cue": "history",
+    "description": "Пиктограмма: ОТП Банк: редактирование ответа оператора в чате"
+  },
+  "ru-postbank-sas-cross-channel-fraud-analytics": {
+    "shape": "gauge",
+    "cue": "transcript",
+    "description": "Пиктограмма: Почта Банк: модель подозрительных операций между каналами"
+  },
+  "ru-postbank-recruitment-voice-prescreen": {
+    "shape": "microphone",
+    "cue": "compare",
+    "description": "Пиктограмма: Почта Банк: первичный отбор массовых кандидатов"
+  },
+  "ru-postbank-mobile-selfie-identity-pilot": {
+    "shape": "phone",
+    "cue": "filter",
+    "description": "Пиктограмма: Почта Банк: пилот подтверждения личности по селфи в мобильном банке"
+  },
+  "ru-postbank-inbound-voice-biometric-auth": {
+    "shape": "waveform",
+    "cue": "plus",
+    "description": "Пиктограмма: Почта Банк: распознавание клиента по голосу на входящей линии"
+  },
+  "ru-postbank-staff-crm-face-second-factor": {
+    "shape": "people",
+    "cue": "mask",
+    "description": "Пиктограмма: Почта Банк: распознавание лица сотрудника при входе в CRM"
+  },
+  "ru-probusinessbank-paper-payment-order-ocr": {
+    "shape": "card",
+    "cue": "fields",
+    "description": "Пиктограмма: Пробизнесбанк: распознавание бумажных платёжных поручений"
+  },
+  "ru-promselhoz-pay-in-russia-passport-kyc": {
+    "shape": "passport",
+    "cue": "filter",
+    "description": "Пиктограмма: Документы иностранных туристов при регистрации в «Плати в России»"
+  },
+  "ru-psb-sales-consultation-assistant-pilot": {
+    "shape": "code",
+    "cue": "code",
+    "description": "Пиктограмма: ПСБ: консультант для сотрудников отделений и выездных продаж"
+  },
+  "ru-raiffeisen-budget-tool-documentation-copilot": {
+    "shape": "folder",
+    "cue": "pin",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): вопросы о планировании бюджета к ассистенту Budget Tool"
+  },
+  "ru-raiffeisen-contact-center-spike-topic-monitoring": {
+    "shape": "folder",
+    "cue": "arrow",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): выявление всплесков тем в обращениях контактного центра"
+  },
+  "ru-raiffeisen-reya-outbound-personalized-call": {
+    "shape": "microphone",
+    "cue": "forecast",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): исходящие сервисные и коммерческие звонки ассистента Рэя"
+  },
+  "ru-raiffeisen-business-retail-appeal-summarization": {
+    "shape": "code",
+    "cue": "shield",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): краткая сводка обращений для контактного центра"
+  },
+  "ru-raiffeisen-retail-account-transaction-aml-triage": {
+    "shape": "gauge",
+    "cue": "route",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): модель последующего контроля операций физлиц"
+  },
+  "ru-raiffeisen-prospective-company-aml-risk-score": {
+    "shape": "gauge",
+    "cue": "clock",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): оценка риска ПОД/ФТ до приёма организации на обслуживание"
+  },
+  "ru-raiffeisen-atm-personalized-offer-pilot": {
+    "shape": "atm",
+    "cue": "compare",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): персональные предложения банковских продуктов в банкоматах"
+  },
+  "ru-raiffeisen-paper-payment-orders-ocr": {
+    "shape": "card",
+    "cue": "source",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): потоковое распознавание бумажных платёжных документов"
+  },
+  "ru-raiffeisen-existing-company-transaction-aml-prioritization": {
+    "shape": "gauge",
+    "cue": "split",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): приоритет проверки операций действующих организаций"
+  },
+  "ru-raiffeisen-react-design-system-agent-validation": {
+    "shape": "code",
+    "cue": "mask",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): проверка ИИ-агента для кода на банковской дизайн-системе"
+  },
+  "ru-raiffeisen-loyalty-purchase-relevance-prediction": {
+    "shape": "storefront",
+    "cue": "tag",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): прогноз интереса к категориям покупок для программы скидок"
+  },
+  "ru-raiffeisen-deposit-inflows-forecast": {
+    "shape": "calendar",
+    "cue": "split",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): прогноз притока денег на депозиты"
+  },
+  "ru-raiffeisen-mobile-banking-product-propensity": {
+    "shape": "card",
+    "cue": "search",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): прогноз склонности к продукту для онлайн-банка"
+  },
+  "ru-raiffeisen-branch-account-opening-passport-ocr": {
+    "shape": "map",
+    "cue": "source",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): распознавание паспорта при открытии счёта в отделении"
+  },
+  "ru-raiffeisen-contact-center-service-speech-qa": {
+    "shape": "microphone",
+    "cue": "pin",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): речевой контроль качества работы контактного центра"
+  },
+  "ru-raiffeisen-signed-corporate-credit-contract-diff": {
+    "shape": "contract",
+    "cue": "coin",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): сверка подписанного кредитного соглашения с согласованным текстом"
+  },
+  "ru-raiffeisen-ebs-remote-biometric-identification": {
+    "shape": "phone",
+    "cue": "history",
+    "description": "Пиктограмма: Райффайзенбанк (Россия): удалённая идентификация для получения банковских услуг через ЕБС"
+  },
+  "ru-rgsbank-frontoffice-retail-scoring": {
+    "shape": "map",
+    "cue": "category",
+    "description": "Пиктограмма: РГС Банк: оценка розничных кредитных заявок"
+  },
+  "ru-rencredit-digital-services-incident-assistant": {
+    "shape": "contract",
+    "cue": "tag",
+    "description": "Пиктограмма: Ренессанс Банк: определение причин инцидентов в цифровых сервисах"
+  },
+  "ru-rencredit-internet-bureau-credit-score-pilot": {
+    "shape": "gauge",
+    "cue": "lock",
+    "description": "Пиктограмма: Ренессанс Банк: пилот кредитного скоринга с внешними интернет-признаками"
+  },
+  "ru-roket-roki-transaction-analysis": {
+    "shape": "code",
+    "cue": "meeting",
+    "description": "Пиктограмма: Диалог с Роки об истории операций"
+  },
+  "ru-roket-android-tax-aztec-reader": {
+    "shape": "phone",
+    "cue": "code",
+    "description": "Пиктограмма: Оплата налоговой квитанции по коду AZTEC"
+  },
+  "ru-rocketbank-mobile-passport-video-ocr": {
+    "shape": "passport",
+    "cue": "history",
+    "description": "Пиктограмма: Рокетбанк: распознавание паспорта в приложении и на сервере"
+  },
+  "ru-rosbank-programmatic-premium-card-audience-ml": {
+    "shape": "card",
+    "cue": "clock",
+    "description": "Пиктограмма: Росбанк: обучаемый подбор аудитории премиальной карты"
+  },
+  "ru-rosbank-contextual-media-credit-card-pilot": {
+    "shape": "house",
+    "cue": "route",
+    "description": "Пиктограмма: Росбанк: пилот тематического отбора рекламы кредитных карт"
+  },
+  "ru-rosbank-fx-control-completion-act-ocr": {
+    "shape": "passport",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Росбанк: распознавание актов оказанных услуг для валютного контроля"
+  },
+  "ru-rosbank-sme-onboarding-aml-score": {
+    "shape": "gauge",
+    "cue": "fields",
+    "description": "Пиктограмма: Росбанк: ML-оценка риска при открытии счёта компании"
+  },
+  "ru-rosbank-bailiff-record-client-matching": {
+    "shape": "passport",
+    "cue": "code",
+    "description": "Пиктограмма: Росбанк: OCR выписок приставов для восстановления связи с делом"
+  },
+  "ru-rosbank-mortgage-applicant-passport-autofill": {
+    "shape": "passport",
+    "cue": "shield",
+    "description": "Пиктограмма: Росбанк: OCR паспорта для ипотечного андеррайтинга"
+  },
+  "ru-rshb-svoe-fermerstvo-calving-video-alert": {
+    "shape": "phone",
+    "cue": "shield",
+    "description": "Пиктограмма: РСХБ: видеомониторинг событий на ферме с уведомлением сотрудников"
+  },
+  "ru-rshb-corporate-contact-number": {
+    "shape": "card",
+    "cue": "chart",
+    "description": "Пиктограмма: РСХБ: выбор контактного номера для работы с компанией"
+  },
+  "ru-rshb-adviser-long-document-summary": {
+    "shape": "code",
+    "cue": "coin",
+    "description": "Пиктограмма: РСХБ: выжимки из объёмных документов для сотрудников"
+  },
+  "ru-rshb-svoe-service-listing-copy": {
+    "shape": "code",
+    "cue": "tag",
+    "description": "Пиктограмма: РСХБ: генерация описаний услуг поставщиков на агромаркетплейсе"
+  },
+  "ru-rshb-svoe-packaging-label-design": {
+    "shape": "waveform",
+    "cue": "source",
+    "description": "Пиктограмма: РСХБ: генерация этикетки и логотипа для выпуска фермерской продукции"
+  },
+  "ru-rshb-svoe-rodnoe-voice-store-support": {
+    "shape": "microphone",
+    "cue": "link",
+    "description": "Пиктограмма: РСХБ: голосовая поддержка покупателей «Своё Родное»"
+  },
+  "ru-rshb-retail-inbound-phone-self-service": {
+    "shape": "microphone",
+    "cue": "arrow",
+    "description": "Пиктограмма: РСХБ: голосовое самообслуживание в розничном контакт-центре"
+  },
+  "ru-rshb-new-employee-mobile-start": {
+    "shape": "people",
+    "cue": "route",
+    "description": "Пиктограмма: РСХБ: ИИ-сопровождение адаптации сотрудников в приложении"
+  },
+  "ru-rshb-preferentum-it-ticket-routing": {
+    "shape": "folder",
+    "cue": "percent",
+    "description": "Пиктограмма: РСХБ: классификация очереди внутренних заявок в Service Desk"
+  },
+  "ru-rshb-spark-ml-dataset-pipeline": {
+    "shape": "server",
+    "cue": "arrow",
+    "description": "Пиктограмма: РСХБ: конвейер Spark для сборки витрин обучения и прогнозов"
+  },
+  "ru-rshb-in-app-contextual-help": {
+    "shape": "folder",
+    "cue": "plus",
+    "description": "Пиктограмма: РСХБ: контекстные подсказки в интерфейсе банковских систем"
+  },
+  "ru-rshb-farm-campaign-multilingual-copy": {
+    "shape": "card",
+    "cue": "rewrite",
+    "description": "Пиктограмма: РСХБ: локализация рекламы фермерской продукции для регионов"
+  },
+  "ru-rshb-regulatory-internal-credit-rating": {
+    "shape": "house",
+    "cue": "split",
+    "description": "Пиктограмма: РСХБ: модели внутренних рейтингов для кредитных рисков"
+  },
+  "ru-rshb-svoe-marketplace-text-moderation": {
+    "shape": "folder",
+    "cue": "history",
+    "description": "Пиктограмма: РСХБ: модерация текстов на фермерском маркетплейсе"
+  },
+  "ru-rshb-svoe-listing-image-quality-moderation": {
+    "shape": "phone",
+    "cue": "meeting",
+    "description": "Пиктограмма: РСХБ: нейросетевая обработка и модерация фото товаров"
+  },
+  "ru-rshb-inactive-customer-reactivation-model": {
+    "shape": "card",
+    "cue": "split",
+    "description": "Пиктограмма: РСХБ: отбор неактивных клиентов для кампании возврата"
+  },
+  "ru-rshb-valuation-collateral-from-market-comparables": {
+    "shape": "house",
+    "cue": "percent",
+    "description": "Пиктограмма: РСХБ: оценка стоимости залоговых активов для кредитования"
+  },
+  "ru-rshb-adviser-generate-code-documentation": {
+    "shape": "receipt",
+    "cue": "rewrite",
+    "description": "Пиктограмма: РСХБ: подготовка документации по коду в рабочей среде"
+  },
+  "ru-rshb-analyst-sql-generation": {
+    "shape": "network",
+    "cue": "rewrite",
+    "description": "Пиктограмма: РСХБ: подготовка SQL-запросов в аналитическом контуре"
+  },
+  "ru-rshb-agrotech-startup-financial-model": {
+    "shape": "network",
+    "cue": "clock",
+    "description": "Пиктограмма: РСХБ: проверка финансового плана агротех-стартапа"
+  },
+  "ru-rshb-customer-lifetime-value-and-margin": {
+    "shape": "scales",
+    "cue": "fields",
+    "description": "Пиктограмма: РСХБ: прогноз долгосрочной ценности клиента"
+  },
+  "ru-rshb-svoe-new-customer-search-ranking": {
+    "shape": "folder",
+    "cue": "code",
+    "description": "Пиктограмма: РСХБ: ранжирование поиска для новых клиентов экосистемы"
+  },
+  "ru-rshb-svoe-rodnoe-recipe-recommendations": {
+    "shape": "card",
+    "cue": "lock",
+    "description": "Пиктограмма: РСХБ: рекомендации фермерских продуктов через базу рецептов"
+  },
+  "ru-rshb-it-support-request-intake": {
+    "shape": "network",
+    "cue": "source",
+    "description": "Пиктограмма: РСХБ: формализация заявок во внутреннюю ИТ-поддержку"
+  },
+  "ru-rusfinance-bank-nbki-credit-risk": {
+    "shape": "gauge",
+    "cue": "pin",
+    "description": "Пиктограмма: Русфинанс Банк: скоринг бюро в розничном кредитовании"
+  },
+  "ru-sber-bella-multiagent-frontline": {
+    "shape": "folder",
+    "cue": "shield",
+    "description": "Пиктограмма: Сбербанк: «Белла» — единый помощник сотрудников сервиса"
+  },
+  "ru-sber-collateral-monitoring-agent": {
+    "shape": "house",
+    "cue": "compare",
+    "description": "Пиктограмма: Сбербанк: агент повторного мониторинга залога"
+  },
+  "ru-sber-risk-data-anomaly-investigation": {
+    "shape": "gauge",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Сбербанк: агент разбора аномалий в данных риск-менеджмента"
+  },
+  "ru-sber-social-media-opinion-knowledge-graph": {
+    "shape": "folder",
+    "cue": "mask",
+    "description": "Пиктограмма: Сбербанк: анализ публичных обсуждений банковских продуктов"
+  },
+  "ru-sber-sbertech-platform-documentation": {
+    "shape": "folder",
+    "cue": "meeting",
+    "description": "Пиктограмма: Сбербанк: ассистент для документации Platform V"
+  },
+  "ru-sber-domclick-ocr-training-traceability": {
+    "shape": "server",
+    "cue": "percent",
+    "description": "Пиктограмма: Сбербанк: версионирование обучения OCR в Домклик"
+  },
+  "ru-sber-cyber-soc-feature-store": {
+    "shape": "server",
+    "cue": "plus",
+    "description": "Пиктограмма: Сбербанк: витрины признаков для моделей кибербезопасности"
+  },
+  "ru-sber-pulse-internal-management-search": {
+    "shape": "card",
+    "cue": "sync",
+    "description": "Пиктограмма: Сбербанк: внутренний поиск кандидатов на управленческие роли"
+  },
+  "ru-sber-collections-next-action": {
+    "shape": "card",
+    "cue": "forecast",
+    "description": "Пиктограмма: Сбербанк: выбор следующего действия по задолженности"
+  },
+  "ru-sber-litigation-claim-text-extraction": {
+    "shape": "network",
+    "cue": "split",
+    "description": "Пиктограмма: Сбербанк: выделение реквизитов из исков для подготовки ответа"
+  },
+  "ru-sber-investor-day-live-summary": {
+    "shape": "microphone",
+    "cue": "percent",
+    "description": "Пиктограмма: Сбербанк: выжимка выступлений Дня инвестора в прямом эфире"
+  },
+  "ru-sber-navigator-financial-kpi-anomaly-agent": {
+    "shape": "calendar",
+    "cue": "lock",
+    "description": "Пиктограмма: Сбербанк: выявление аномалий финансовых показателей в «Навигаторе»"
+  },
+  "ru-sber-office-energy-use-anomalies": {
+    "shape": "map",
+    "cue": "clock",
+    "description": "Пиктограмма: Сбербанк: выявление аномалий энергопотребления офисов"
+  },
+  "ru-sber-gigachat-atm-assistant": {
+    "shape": "coins",
+    "cue": "plus",
+    "description": "Пиктограмма: Сбербанк: ГигаЧат для подсказок в банкомате"
+  },
+  "ru-sber-spending-digest-personal-finance": {
+    "shape": "calendar",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Сбербанк: диалоговый дайджест расходов"
+  },
+  "ru-sber-dba-support-agent-observation": {
+    "shape": "calendar",
+    "cue": "source",
+    "description": "Пиктограмма: Сбербанк: ИИ-ассистент второй линии поддержки баз данных"
+  },
+  "ru-sber-goal-statement-coach": {
+    "shape": "phone",
+    "cue": "source",
+    "description": "Пиктограмма: Сбербанк: иИ-коуч постановки управленческих целей"
+  },
+  "ru-sber-personal-savings-goal-assistant": {
+    "shape": "server",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Сбербанк: ИИ-планировщик личных накоплений"
+  },
+  "ru-sber-factoring-contract-review-agent": {
+    "shape": "house",
+    "cue": "link",
+    "description": "Пиктограмма: Сбербанк: ИИ-проверка договорного пакета для факторинга"
+  },
+  "ru-sber-elementary-interactive-segmentation": {
+    "shape": "tablet",
+    "cue": "route",
+    "description": "Пиктограмма: Сбербанк: интерактивная разметка изображений и видео в Elementary"
+  },
+  "ru-sber-climate-risk-loan-stress": {
+    "shape": "gauge",
+    "cue": "percent",
+    "description": "Пиктограмма: Сбербанк: климатический стресс-тест корпоративного кредитного портфеля"
+  },
+  "ru-sber-branch-network-relocation": {
+    "shape": "map",
+    "cue": "percent",
+    "description": "Пиктограмма: Сбербанк: моделирование переноса и закрытия отделений"
+  },
+  "ru-sber-merchant-chatbot-payment-pilot": {
+    "shape": "coins",
+    "cue": "history",
+    "description": "Пиктограмма: Сбербанк: оплата заказа из диалога с ботом"
+  },
+  "ru-sber-large-scale-atm-cash-replenishment": {
+    "shape": "atm",
+    "cue": "clock",
+    "description": "Пиктограмма: Сбербанк: оптимизация инкассации и пополнения банкоматов"
+  },
+  "ru-sber-urban-investment-causal-impact": {
+    "shape": "network",
+    "cue": "lock",
+    "description": "Пиктограмма: Сбербанк: оценка влияния новых городских объектов на спрос"
+  },
+  "ru-sber-sme-preapproved-transaction-pd": {
+    "shape": "folder",
+    "cue": "coin",
+    "description": "Пиктограмма: Сбербанк: оценка дефолта по платежам для предварительного предложения МСБ"
+  },
+  "ru-sber-bank-guarantee-contract-performance": {
+    "shape": "house",
+    "cue": "pin",
+    "description": "Пиктограмма: Сбербанк: оценка исполнения контракта для банковской гарантии"
+  },
+  "ru-sber-agent-benchmark-batch-execution": {
+    "shape": "server",
+    "cue": "priority",
+    "description": "Пиктограмма: Сбербанк: пакетная проверка версий ИИ-агентов"
+  },
+  "ru-sber-b2b-account-closure-dialog-handoff": {
+    "shape": "folder",
+    "cue": "tag",
+    "description": "Пиктограмма: Сбербанк: передача оператору диалога о закрытии расчётного счёта"
+  },
+  "ru-sber-business-online-industry-news-stories": {
+    "shape": "server",
+    "cue": "source",
+    "description": "Пиктограмма: Сбербанк: персональные новости для предпринимателей в СберБизнес"
+  },
+  "ru-sber-branch-expert-matching": {
+    "shape": "map",
+    "cue": "arrow",
+    "description": "Пиктограмма: Сбербанк: подбор консультанта при визите в отделение"
+  },
+  "ru-sber-hr-pulse-support-agent": {
+    "shape": "people",
+    "cue": "clock",
+    "description": "Пиктограмма: Сбербанк: поддержка пользователей HR-платформы «Пульс»"
+  },
+  "ru-sber-trading-deals-anomaly-detector": {
+    "shape": "network",
+    "cue": "fields",
+    "description": "Пиктограмма: Сбербанк: поиск необычных сделок на трейдинговой платформе"
+  },
+  "ru-sber-design-system-knowledge-agent": {
+    "shape": "database",
+    "cue": "route",
+    "description": "Пиктограмма: Сбербанк: поиск правил дизайн-системы"
+  },
+  "ru-sber-small-business-smart-credit": {
+    "shape": "house",
+    "cue": "arrow",
+    "description": "Пиктограмма: Сбербанк: предодобренный СМАРТ-кредит для малого бизнеса"
+  },
+  "ru-sber-operational-defect-document-screening": {
+    "shape": "passport",
+    "cue": "mask",
+    "description": "Пиктограмма: Сбербанк: проверка комплектов документов при подключении услуг юрлицам"
+  },
+  "ru-sber-sbertech-sast-remediation": {
+    "shape": "waveform",
+    "cue": "filter",
+    "description": "Пиктограмма: Сбербанк: проверка результатов SAST в СберТехе"
+  },
+  "ru-sber-technical-writing-terminology-lint": {
+    "shape": "database",
+    "cue": "scan",
+    "description": "Пиктограмма: Сбербанк: проверка терминологии в технических текстах"
+  },
+  "ru-sber-corporate-cash-flow-prediction": {
+    "shape": "atm",
+    "cue": "percent",
+    "description": "Пиктограмма: Сбербанк: прогноз денежных потоков для кредитного анализа"
+  },
+  "ru-sber-mortgage-prepayment-treasury": {
+    "shape": "coins",
+    "cue": "code",
+    "description": "Пиктограмма: Сбербанк: прогноз досрочного погашения ипотеки для казначейства"
+  },
+  "ru-sber-corporate-payment-delay-forecast": {
+    "shape": "card",
+    "cue": "filter",
+    "description": "Пиктограмма: Сбербанк: прогноз задержки платежа по кредиту компании"
+  },
+  "ru-sber-change-release-incident-risk": {
+    "shape": "gauge",
+    "cue": "link",
+    "description": "Пиктограмма: Сбербанк: прогноз инцидентов после выпуска банковского ПО"
+  },
+  "ru-sber-monitoring-metric-prediction": {
+    "shape": "calendar",
+    "cue": "fields",
+    "description": "Пиктограмма: Сбербанк: прогноз операционных метрик в мониторинге"
+  },
+  "ru-sber-corporate-service-churn": {
+    "shape": "waveform",
+    "cue": "priority",
+    "description": "Пиктограмма: Сбербанк: прогноз снижения активности корпоративного клиента"
+  },
+  "ru-sber-sbertech-project-completion-date": {
+    "shape": "calendar",
+    "cue": "sync",
+    "description": "Пиктограмма: Сбербанк: прогноз срока завершения проектов СберТеха"
+  },
+  "ru-sber-cyber-soc-ml-model-execution": {
+    "shape": "server",
+    "cue": "filter",
+    "description": "Пиктограмма: Сбербанк: промышленный запуск ML-моделей кибербезопасности"
+  },
+  "ru-sber-private-banking-complaint-analysis": {
+    "shape": "parcel",
+    "cue": "answer",
+    "description": "Пиктограмма: Сбербанк: разбор жалоб клиентов Private Banking"
+  },
+  "ru-sber-domclick-mobile-test-refactoring": {
+    "shape": "parcel",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Сбербанк: рефакторинг мобильных тестов в Домклик"
+  },
+  "ru-sber-domclick-mortgage-sales-call-insights": {
+    "shape": "microphone",
+    "cue": "plus",
+    "description": "Пиктограмма: Сбербанк: речевая аналитика продаж ипотеки в Домклик"
+  },
+  "ru-sber-debt-dialogue-summaries-for-operators": {
+    "shape": "resume",
+    "cue": "transcript",
+    "description": "Пиктограмма: Сбербанк: сводка прошлых разговоров перед звонком по задолженности"
+  },
+  "ru-sber-retail-next-best-offer": {
+    "shape": "card",
+    "cue": "pin",
+    "description": "Пиктограмма: Сбербанк: следующее лучшее предложение по продукту и каналу"
+  },
+  "ru-sber-personal-finance-advice-timing": {
+    "shape": "card",
+    "cue": "link",
+    "description": "Пиктограмма: Сбербанк: советы по личным финансам"
+  },
+  "ru-sber-agent-to-agent-procurement": {
+    "shape": "parcel",
+    "cue": "source",
+    "description": "Пиктограмма: Сбербанк: согласование закупки двумя ИИ-агентами"
+  },
+  "ru-sber-sbertech-dataspace-lowcode": {
+    "shape": "parcel",
+    "cue": "check",
+    "description": "Пиктограмма: Сбербанк: создание микросервисов из описания в DataSpace"
+  },
+  "ru-sber-text2agent-low-code-workflows": {
+    "shape": "gauge",
+    "cue": "source",
+    "description": "Пиктограмма: Сбербанк: создание рабочих процессов по текстовому заданию в Text2Agent"
+  },
+  "ru-sber-sbertech-api-contract-mapping": {
+    "shape": "house",
+    "cue": "plus",
+    "description": "Пиктограмма: Сбербанк: сопоставление контрактов интеграций в СберТехе"
+  },
+  "ru-sber-trading-desk-news-sentiment": {
+    "shape": "receipt",
+    "cue": "filter",
+    "description": "Пиктограмма: Сбербанк: тональность новостей для торговых подразделений"
+  },
+  "ru-sber-cyberexpert-defense-guidance": {
+    "shape": "database",
+    "cue": "alert",
+    "description": "Пиктограмма: Сбербанк: CyberExpert для внутренних запросов по кибербезопасности"
+  },
+  "ru-sber-corporate-meeting-gigaprotocol": {
+    "shape": "microphone",
+    "cue": "priority",
+    "description": "Пиктограмма: Сбербанк: GigaПротокол — запись договорённостей с корпоративным клиентом"
+  },
+  "ru-sber-domclick-intent-rag-pilot": {
+    "shape": "receipt",
+    "cue": "alert",
+    "description": "Пиктограмма: Сбербанк: RAG-классификация намерений клиента Домклик"
+  },
+  "ru-sviazbank-retail-scorecard-modeling": {
+    "shape": "gauge",
+    "cue": "arrow",
+    "description": "Пиктограмма: Связь-Банк: подготовка скоринговых карт для розничных кредитов"
+  },
+  "ru-sdm-mobile-payment-mixed-barcodes": {
+    "shape": "coins",
+    "cue": "shield",
+    "description": "Пиктограмма: Выбор сценария платежа по QR и AZTEC"
+  },
+  "ru-severgaz-multi-document-office-ocr": {
+    "shape": "building",
+    "cue": "route",
+    "description": "Пиктограмма: Извлечение полей из разных документов в отделении"
+  },
+  "ru-severgaz-branch-id-authenticity": {
+    "shape": "map",
+    "cue": "mask",
+    "description": "Пиктограмма: Триаж подлинности документа в банковском контуре"
+  },
+  "ru-sovcombank-mass-hiring-sourcing-assistant": {
+    "shape": "card",
+    "cue": "plus",
+    "description": "Пиктограмма: Совкомбанк: активный поиск кандидатов на массовые банковские вакансии"
+  },
+  "ru-sovcombank-inbound-applicant-qualification": {
+    "shape": "stamp",
+    "cue": "answer",
+    "description": "Пиктограмма: Совкомбанк: первичное интервью по входящим откликам"
+  },
+  "ru-sovcombank-corporate-loan-incremental-document-review": {
+    "shape": "house",
+    "cue": "history",
+    "description": "Пиктограмма: Совкомбанк: поэтапный анализ входящего кредитного пакета"
+  },
+  "ru-tbank-clubhouse-investor-call-captions": {
+    "shape": "waveform",
+    "cue": "history",
+    "description": "Пиктограмма: Т-Банк: автоматическая расшифровка трансляции для инвесторов"
+  },
+  "ru-tbank-pos-paperless-self-id": {
+    "shape": "tablet",
+    "cue": "clock",
+    "description": "Пиктограмма: Т-Банк: биометрическая проверка для безбумажного оформления рассрочки"
+  },
+  "ru-tbank-pulse-investment-topic-classifier": {
+    "shape": "database",
+    "cue": "category",
+    "description": "Пиктограмма: Т-Банк: выделение инвестиционных постов и технического анализа"
+  },
+  "ru-tbank-cash-loan-social-engineering-screening": {
+    "shape": "coins",
+    "cue": "meeting",
+    "description": "Пиктограмма: Т-Банк: выявление кредитов наличными, оформленных под давлением мошенников"
+  },
+  "ru-tbank-nbki-fico-application-fraud-score": {
+    "shape": "gauge",
+    "cue": "plus",
+    "description": "Пиктограмма: Т-Банк: выявление ложных сведений в кредитных заявках с Fraud Score"
+  },
+  "ru-tbank-phone-call-defender": {
+    "shape": "database",
+    "cue": "priority",
+    "description": "Пиктограмма: Т-Банк: выявление мошеннических звонков в Call Defender"
+  },
+  "ru-tbank-neuroshield-inline-call-analysis": {
+    "shape": "microphone",
+    "cue": "filter",
+    "description": "Пиктограмма: Т-Банк: выявление социальной инженерии по содержанию разговора"
+  },
+  "ru-tbank-tweaver-test-case-drafting": {
+    "shape": "stamp",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Т-Банк: генерация тест-кейсов из требований с T-Weaver"
+  },
+  "ru-tbank-call-center-voice-authentication": {
+    "shape": "waveform",
+    "cue": "code",
+    "description": "Пиктограмма: Т-Банк: голосовая идентификация в контакт-центре"
+  },
+  "ru-tbank-voice-decoy-robot-factory": {
+    "shape": "microphone",
+    "cue": "history",
+    "description": "Пиктограмма: Т-Банк: голосовые роботы для защитной обработки подозрительных звонков"
+  },
+  "ru-tbank-catalog-product-category-classifier": {
+    "shape": "calendar",
+    "cue": "filter",
+    "description": "Пиктограмма: Т-Банк: классификация товарных карточек по каталогу"
+  },
+  "ru-tbank-onefactor-retail-credit-scoring": {
+    "shape": "gauge",
+    "cue": "shield",
+    "description": "Пиктограмма: Т-Банк: кредитный скоринг на объединённых обезличенных данных"
+  },
+  "ru-tbank-insurance-premium-risk-pricing": {
+    "shape": "gauge",
+    "cue": "mask",
+    "description": "Пиктограмма: Т-Банк: модели страхового риска и тарификации полисов"
+  },
+  "ru-tbank-biometric-retail-face-pay": {
+    "shape": "tablet",
+    "cue": "chart",
+    "description": "Пиктограмма: Т-Банк: оплата на кассе по биометрии лица"
+  },
+  "ru-tbank-merchant-acquiring-conversation-lead": {
+    "shape": "calendar",
+    "cue": "priority",
+    "description": "Пиктограмма: Т-Банк: определение потребности бизнеса в торговом эквайринге по разговору"
+  },
+  "ru-tbank-marketing-opt-out-suppression": {
+    "shape": "envelope",
+    "cue": "filter",
+    "description": "Пиктограмма: Т-Банк: отбор клиентов, которым не стоит отправлять рекламу"
+  },
+  "ru-tbank-campaign-uplift-promotion-targeting": {
+    "shape": "envelope",
+    "cue": "priority",
+    "description": "Пиктограмма: Т-Банк: отбор маркетинговых предложений по дополнительному эффекту"
+  },
+  "ru-tbank-lookalike-product-acquisition": {
+    "shape": "card",
+    "cue": "history",
+    "description": "Пиктограмма: Т-Банк: отбор похожей аудитории банковского продукта"
+  },
+  "ru-tbank-assistant-tool-result-utility-evaluator": {
+    "shape": "envelope",
+    "cue": "alert",
+    "description": "Пиктограмма: Т-Банк: оценка пользы ответа инструмента для диалога клиентского бота"
+  },
+  "ru-tbank-oleg-insurance-claim-intake": {
+    "shape": "microphone",
+    "cue": "code",
+    "description": "Пиктограмма: Т-Банк: первичное обращение по страховому случаю через голосового помощника"
+  },
+  "ru-tbank-oleg-voice-money-transfer": {
+    "shape": "coins",
+    "cue": "coin",
+    "description": "Пиктограмма: Т-Банк: перевод денег по голосовой команде"
+  },
+  "ru-tbank-assisted-application-migration": {
+    "shape": "stamp",
+    "cue": "source",
+    "description": "Пиктограмма: Т-Банк: помощник для миграции приложений и зависимостей"
+  },
+  "ru-tbank-preemptive-fraud-education-routing": {
+    "shape": "gauge",
+    "cue": "meeting",
+    "description": "Пиктограмма: Т-Банк: приглашение на антифрод-обучение по раннему сигналу риска"
+  },
+  "ru-tbank-engineering-documentation-quality-check": {
+    "shape": "stamp",
+    "cue": "check",
+    "description": "Пиктограмма: Т-Банк: проверка качества технической документации в изменениях кода"
+  },
+  "ru-tbank-support-resolution-deadline-check": {
+    "shape": "map",
+    "cue": "filter",
+    "description": "Пиктограмма: Т-Банк: проверка обещанного срока решения по переписке поддержки"
+  },
+  "ru-tbank-merchant-recommendation-explanation-pilot": {
+    "shape": "card",
+    "cue": "shield",
+    "description": "Пиктограмма: Т-Банк: проверка понятности объяснений рекомендаций магазинов"
+  },
+  "ru-tbank-retail-pos-application-photo-verification": {
+    "shape": "tablet",
+    "cue": "split",
+    "description": "Пиктограмма: Т-Банк: проверка снимков покупателей в заявках на кредит в магазине"
+  },
+  "ru-tbank-fuel-availability-card-forecast": {
+    "shape": "calendar",
+    "cue": "compare",
+    "description": "Пиктограмма: Т-Банк: прогноз наличия топлива на карте АЗС"
+  },
+  "ru-tbank-soc-phishing-triage": {
+    "shape": "map",
+    "cue": "alert",
+    "description": "Пиктограмма: Т-Банк: разбор сообщений с признаками фишинга в центре безопасности"
+  },
+  "ru-tbank-new-intent-fast-start-support": {
+    "shape": "parcel",
+    "cue": "category",
+    "description": "Пиктограмма: Т-Банк: распознавание новых намерений клиентов без большой разметки"
+  },
+  "ru-tbank-loyalty-personalized-monthly-cashback-rate": {
+    "shape": "coins",
+    "cue": "tag",
+    "description": "Пиктограмма: Т-Банк: расчёт персональной ставки повышенного ежемесячного кешбэка"
+  },
+  "ru-tbank-hotel-offer-impression-training-data": {
+    "shape": "server",
+    "cue": "mask",
+    "description": "Пиктограмма: Т-Банк: сбор обучающих показов для модели цен на отели"
+  },
+  "ru-tbank-city-topical-carousel-composition": {
+    "shape": "card",
+    "cue": "meeting",
+    "description": "Пиктограмма: Т-Банк: сборка цельных тематических каруселей в разделе «Город»"
+  },
+  "ru-tbank-atm-biometric-cash-withdrawal": {
+    "shape": "atm",
+    "cue": "route",
+    "description": "Пиктограмма: Т-Банк: снятие наличных с подтверждением по лицу в банкомате"
+  },
+  "ru-tbank-tts-voice-release-quality-evaluation": {
+    "shape": "server",
+    "cue": "meeting",
+    "description": "Пиктограмма: Т-Банк: сравнительная оценка моделей синтеза речи перед выпуском"
+  },
+  "ru-tbank-investment-portfolio-roboadvisor": {
+    "shape": "card",
+    "cue": "coin",
+    "description": "Пиктограмма: Т-Банк: формирование портфеля по профилю риска"
+  },
+  "ru-tbank-marketplace-seller-review-replies": {
+    "shape": "microphone",
+    "cue": "source",
+    "description": "Пиктограмма: Т-Банк: черновики ответов продавцов на отзывы маркетплейсов"
+  },
+  "ru-tkb-terminal-cash-collection-forecast": {
+    "shape": "atm",
+    "cue": "split",
+    "description": "Пиктограмма: ТКБ Банк: прогноз поступления наличных для инкассации терминалов"
+  },
+  "ru-tkb-fico-retail-credit-assessment": {
+    "shape": "house",
+    "cue": "shield",
+    "description": "Пиктограмма: ТКБ Банк: скоринг на этапе розничной заявки"
+  },
+  "ru-tochka-rko-sales-objection-analysis": {
+    "shape": "microphone",
+    "cue": "shield",
+    "description": "Пиктограмма: Точка Банк: анализ возражений при продаже расчётного счёта"
+  },
+  "ru-tochka-business-site-generator": {
+    "shape": "building",
+    "cue": "split",
+    "description": "Пиктограмма: Точка Банк: генератор сайта по описанию бизнеса"
+  },
+  "ru-tochka-shared-ml-observability": {
+    "shape": "server",
+    "cue": "coin",
+    "description": "Пиктограмма: Точка Банк: единый каталог мониторинга и диагностики ML-моделей"
+  },
+  "ru-tochka-media-business-qa": {
+    "shape": "database",
+    "cue": "clock",
+    "description": "Пиктограмма: Точка Банк: ответы читателям медиа «Справочная»"
+  },
+  "ru-tochka-support-agent-copilot": {
+    "shape": "database",
+    "cue": "chart",
+    "description": "Пиктограмма: Точка Банк: помощник сотрудника поддержки с доступом к данным и регламентам"
+  },
+  "ru-tochka-sme-public-data-prescore": {
+    "shape": "gauge",
+    "cue": "coin",
+    "description": "Пиктограмма: Точка Банк: предварительный скоринг кредитной заявки МСБ"
+  },
+  "ru-tochka-sme-consented-final-score": {
+    "shape": "gauge",
+    "cue": "tag",
+    "description": "Пиктограмма: Точка Банк: финальный кредитный скоринг МСБ с данными по согласию"
+  },
+  "ru-ubrr-borrower-default-neural-factory": {
+    "shape": "parcel",
+    "cue": "filter",
+    "description": "Пиктограмма: УБРиР: нейросетевая оценка дефолта в кредитной фабрике"
+  },
+  "ru-uralsib-shared-ml-experiment-delivery-platform": {
+    "shape": "server",
+    "cue": "tag",
+    "description": "Пиктограмма: Уралсиб: единая среда экспериментов и поставки ML-моделей"
+  },
+  "ru-uralsib-bi-platform-service-assistant": {
+    "shape": "database",
+    "cue": "split",
+    "description": "Пиктограмма: Уралсиб: ИИ-помощник для пользователей BI-платформы"
+  },
+  "ru-uralsib-first-line-support-agent-prompter": {
+    "shape": "database",
+    "cue": "lock",
+    "description": "Пиктограмма: Уралсиб: контекстные подсказки сотруднику первой линии"
+  },
+  "ru-uralsib-live-transaction-website-personalization": {
+    "shape": "map",
+    "cue": "compare",
+    "description": "Пиктограмма: Уралсиб: персонализация сайта по событиям в реальном времени"
+  },
+  "ru-uralsib-spiktor-call-analytics-retrotest": {
+    "shape": "microphone",
+    "cue": "mask",
+    "description": "Пиктограмма: Уралсиб: ретротест речевой аналитики клиентского опыта"
+  },
+  "ru-homecredit-hybrid-consumer-loan-underwriting": {
+    "shape": "house",
+    "cue": "mask",
+    "description": "Пиктограмма: Хоум Кредит: выбор параметров предложения в розничном кредитовании"
+  },
+  "ru-homecredit-voiceprint-client-identification": {
+    "shape": "house",
+    "cue": "meeting",
+    "description": "Пиктограмма: Хоум Кредит: голосовое подтверждение клиента в контакт-центре"
+  },
+  "ru-homecredit-pos-loan-remote-biometrics": {
+    "shape": "house",
+    "cue": "coin",
+    "description": "Пиктограмма: Хоум Кредит: дистанционная идентификация покупателя для POS-кредита"
+  },
+  "ru-homecredit-previous-call-summary-for-operators": {
+    "shape": "house",
+    "cue": "tag",
+    "description": "Пиктограмма: Хоум Кредит: краткая история разговоров для оператора"
+  },
+  "ru-homecredit-chat-intent-training-sample-management": {
+    "shape": "network",
+    "cue": "forecast",
+    "description": "Пиктограмма: Хоум Кредит: переобучение классификатора обращений чат-бота"
+  },
+  "ru-homecredit-profitability-aware-loan-price-pilot": {
+    "shape": "network",
+    "cue": "pin",
+    "description": "Пиктограмма: Хоум Кредит: подбор суммы и ставки кредита с учётом риска"
+  },
+  "ru-homecredit-live-deposit-tariff-hints": {
+    "shape": "microphone",
+    "cue": "meeting",
+    "description": "Пиктограмма: Хоум Кредит: подсказки о продуктах при разговоре"
+  },
+  "ru-homecredit-service-metric-anomaly-triage": {
+    "shape": "parcel",
+    "cue": "priority",
+    "description": "Пиктограмма: Хоум Кредит: поиск аномалий в работе банковских сервисов"
+  },
+  "ru-homecredit-voice-of-customer-app-friction": {
+    "shape": "parcel",
+    "cue": "alert",
+    "description": "Пиктограмма: Хоум Кредит: поиск проблем мобильного банка по обращениям"
+  },
+  "ru-homecredit-payment-card-camera-ocr": {
+    "shape": "atm",
+    "cue": "lock",
+    "description": "Пиктограмма: Хоум Кредит: распознавание карты камерой мобильного банка"
+  },
+  "ru-homecredit-spoken-credit-offer-verification": {
+    "shape": "waveform",
+    "cue": "shield",
+    "description": "Пиктограмма: Хоум Кредит: сверка названной суммы кредитного предложения"
+  },
+  "ru-unicredit-naumen-inbound-voice": {
+    "shape": "microphone",
+    "cue": "coin",
+    "description": "Пиктограмма: Распознавание устных обращений на входящей линии"
+  },
+  "ru-yandexbank-fintech-communication-uplift": {
+    "shape": "card",
+    "cue": "tag",
+    "description": "Пиктограмма: Яндекс Банк: выбор коммуникации по ожидаемому дополнительному эффекту"
+  },
+  "ru-yandexbank-income-behavior-estimation": {
+    "shape": "calculator",
+    "cue": "search",
+    "description": "Пиктограмма: Яндекс Банк: оценка дохода и финансового поведения"
+  },
+  "ru-yandexbank-fintech-customer-churn": {
+    "shape": "resume",
+    "cue": "alert",
+    "description": "Пиктограмма: Яндекс Банк: оценка риска оттока клиентов финтех-продуктов"
+  },
+  "ru-yandexbank-fintech-personal-offer-ranking": {
+    "shape": "people",
+    "cue": "split",
+    "description": "Пиктограмма: Яндекс Банк: персонализация выдачи финансовых предложений"
+  },
+  "ru-yandexbank-ltv-forecast": {
+    "shape": "calendar",
+    "cue": "pin",
+    "description": "Пиктограмма: Яндекс Банк: прогноз долгосрочной ценности клиента"
+  },
+  "ru-yandexbank-retail-credit-score": {
+    "shape": "scales",
+    "cue": "search",
+    "description": "Пиктограмма: Яндекс Банк: ML-оценка розничного кредитного риска"
+  },
+  "ru-yandexbank-pay-checkout-ai-help": {
+    "shape": "globe",
+    "cue": "answer",
+    "description": "Пиктограмма: Яндекс Пэй: помощник по условиям оплаты и Сплита в магазине"
+  },
+  "ru-yandexbank-pay-shopping-review-summary": {
+    "shape": "globe",
+    "cue": "rewrite",
+    "description": "Пиктограмма: Яндекс Пэй: сводка отзывов о товаре в виджете оплаты"
+  },
+  "ru-ozonbank-document-visual-anomaly": {
+    "shape": "tablet",
+    "cue": "lock",
+    "description": "Пиктограмма: Ozon Банк: визуальные аномалии в документах"
+  },
+  "ru-ozonbank-document-field-ocr": {
+    "shape": "passport",
+    "cue": "meeting",
+    "description": "Пиктограмма: Ozon Банк: извлечение текста из договоров, чеков и документов"
+  },
+  "ru-ozonbank-credit-card-widget-copy": {
+    "shape": "people",
+    "cue": "lock",
+    "description": "Пиктограмма: Ozon Банк: персонализация текста баннера кредитной карты"
+  },
+  "ru-tbank-recsys-experiment-configuration": {
+    "shape": "card",
+    "cue": "code",
+    "description": "Пиктограмма: Т-Банк: настройка и A/B-тестирование рекомендательных систем"
+  },
+  "ru-tbank-photo-context-support-bot": {
+    "shape": "tablet",
+    "cue": "link",
+    "description": "Пиктограмма: Т-Банк: определение темы обращения по изображению в чате"
+  },
+  "ru-tbank-graph-feature-analytics-platform": {
+    "shape": "network",
+    "cue": "link",
+    "description": "Пиктограмма: Т-Банк: платформа графовых признаков для моделей"
+  },
+  "ru-tbank-support-reward-judges-evaluation": {
+    "shape": "network",
+    "cue": "arrow",
+    "description": "Пиктограмма: Т-Банк: контроль галлюцинаций при дообучении модели бизнес-поддержки"
+  },
+  "ru-tbank-recsys-reward-ranking-pilot": {
+    "shape": "people",
+    "cue": "sync",
+    "description": "Пиктограмма: Т-Банк: онлайн-эксперименты с обучением по подкреплению для рекомендаций"
+  },
+  "ru-sber-commercial-property-proposal-writing": {
+    "shape": "globe",
+    "cue": "check",
+    "description": "Пиктограмма: Сбербанк: подготовка коммерческого предложения по аренде"
   }
 }

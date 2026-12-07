@@ -87,6 +87,7 @@ function newIdea(row) {
     implementation: {
       bank, status: row.status || 'production', sourceTitle, sourcePublisher, sourceUrl,
       ...(row.conference ? { conference: row.conference } : {}),
+      ...(row.videoUrl ? { videoUrl: row.videoUrl } : {}),
       ...(row.conference && row.historical ? { historical: true } : {}),
       ...(publishedAt ? { publishedAt } : {}), checkedAt: row.checkedAt || checkedOn, evidence
     }
