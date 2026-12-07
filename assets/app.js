@@ -10,6 +10,7 @@ import{llmView}from'./llm-view.js';
 import{llmFit,normalizeLlmOptions}from'./llm-fit.js';
 import{buildPilotPreparation}from'./pilot-preparation.js';
 import{projectPageMetadata,publicPageMetadata,socialMetadata,structuredPageData}from'./page-metadata.js';
+import{trackMetrikaPage}from'./metrika.js';
 const $=s=>document.querySelector(s),root=new URL('/',document.baseURI);
 const version=$('meta[name=bankml-version]')?.content;
 const loader=createDemoLoader(root,fetch,version);
@@ -61,6 +62,7 @@ function setMetadata(metadata, content) {
  }
  const schema=$('script[type="application/ld+json"]');
  if(schema)schema.textContent=structuredPageData(metadata,content);
+ trackMetrikaPage();
 }
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
  if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal=false;
@@ -187,7 +189,7 @@ document.addEventListener('click',async event=>{
  if(b.dataset.idea)await select(b.dataset.idea);
  if(b.dataset.compare)await compare(b.dataset.compare);
  if(b.dataset.view){if(b.dataset.view==='home'||b.dataset.view==='catalog'){home();return}state.view=b.dataset.view;if(state.view==='compare')await Promise.all(state.compare.map(id=>loader.load(id).catch(e=>toast(e.message))));render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#workspace').focus({preventScroll:true})}
- if(b.dataset.tab){state.tab=canonicalTab(b.dataset.tab);state.reveal=b.dataset.tab==='controls';const url=new URL(location.href);if(state.tab==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',state.tab);history.replaceState(history.state,'',url);render();$('#workspace').scrollTop=0}
+ if(b.dataset.tab){state.tab=canonicalTab(b.dataset.tab);state.reveal=b.dataset.tab==='controls';const url=new URL(location.href);if(state.tab==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',state.tab);history.replaceState(history.state,'',url);render();trackMetrikaPage();$('#workspace').scrollTop=0}
  if(b.hasAttribute('data-retry-demo'))await select(state.id,'none');
  if(b.dataset.volume){state.settings[state.id]={...result().settings,monthly:Number(b.dataset.volume)};save();render()}
  if(b.hasAttribute('data-brief'))openBrief();
