@@ -50,7 +50,7 @@ await mkdir('dist/assets/projects-thumbnails',{recursive:true});
 await mkdir('dist/assets/pictograms',{recursive:true});
 await writeFile(`dist/assets/pictograms/${spriteVersion}.svg`,sprite);
 for(const [id,svg] of thumbnailFiles)await writeFile(`dist/assets/projects-thumbnails/${id}.svg`,svg);
-await cp('hosting/.htaccess','dist/.htaccess');
+for (const name of ['.htaccess', 'yandex_f6809faba84c401e.html']) await cp(`hosting/${name}`, `dist/${name}`);
 for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await cp('data/'+name,'dist/data/'+name);
 for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
