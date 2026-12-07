@@ -67,6 +67,10 @@ export function normalizeHardware(raw = {}) {
   };
 }
 
+export function initialHardware(saved) {
+  return normalizeHardware({ cpu: 16, ram: 32, ...saved });
+}
+
 export function modelMemory(raw = {}, prototype = false) {
   const h = normalizeHardware(raw);
   const card = gpuCards.find(g => g.id === h.gpu);
@@ -367,7 +371,7 @@ function hardwareMethod(result) {
 }
 
 export function hardwareView(ideas, raw = {}, view = {}) {
-  const h = normalizeHardware(raw);
+  const h = initialHardware(raw);
   const result = view.result ? normalizeHardware(view.result) : null;
   return `<div class="hardware-view">
     <h1>Подбор проектов по оборудованию</h1>

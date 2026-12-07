@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { artifactSchema } from '../assets/demo.js';
 import { analogApproaches } from './bank-case-approaches.mjs';
+import { absolutRiskFactoryId, absolutRiskFactoryDemo, refineAbsolutRiskFactoryIdea, refineAbsolutRiskFactoryTechnical } from './bank-case-absolut-risk.mjs';
 import { enrichIdeas } from './bank-profiles.mjs';
 import { diagramSVG } from './demo-diagram.mjs';
 import { T } from './demo-families.mjs';
@@ -57,7 +58,7 @@ function newIdea(row) {
     : /corporate|sme|b2b|sberbusiness/.test(id) ? 'Корпоративный банк'
     : kind === 'documents' || kind === 'transactions' ? 'Операции'
     : 'Клиенты';
-  return {
+  const idea = {
     id, title, category, summary, problem: context, solution: summary,
     outcomes: ['Время получения проверенного результата', settings.quality],
     inputs: [
@@ -85,10 +86,13 @@ function newIdea(row) {
       ...(publishedAt ? { publishedAt } : {}), checkedAt: row.checkedAt || checkedOn, evidence
     }
   };
+  if (id === absolutRiskFactoryId) refineAbsolutRiskFactoryIdea(idea);
+  return idea;
 }
 
 function newDemo(row) {
   const { id, title, input, output, example } = row;
+  if (id === absolutRiskFactoryId) return absolutRiskFactoryDemo(row);
   const { context, approach, check, failure, text: excerpt, reply } = example;
   const settings = analogApproaches[approach];
   const demoTitle = title.includes(': ') ? title.split(': ').slice(1).join(': ') : title;
@@ -152,6 +156,7 @@ export function completeDemo(idea, demo) {
     technical.acceptanceMatrix[1].metric = policy.quality;
     if (policy.sizingNote) technical.openDecisions.push(policy.sizingNote);
   }
+  if (demo.id === absolutRiskFactoryId) refineAbsolutRiskFactoryTechnical(technical, demo);
   technical.schemas = {
     input: artifactSchema(demo.artifacts.find(artifact => artifact.id === technical.inputContract)),
     output: artifactSchema(demo.artifacts.find(artifact => artifact.id === technical.outputContract))

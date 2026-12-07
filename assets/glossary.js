@@ -5,7 +5,7 @@ const rows=[
  ['fot','ФОТ','Команда и финансы','Фонд оплаты труда. В этом справочнике — сумма окладов gross, умноженных на доли занятости.','Оклад 200 000 ₽ × 0,5 FTE = 100 000 ₽ ФОТ в месяц.','Расходы работодателя с выбранным коэффициентом показаны отдельно.'],
  ['capex','CapEx','Команда и финансы','Капитальные вложения: например, закупка серверов и GPU для проекта.','Два сервера по 600 000 ₽ дают 1,2 млн ₽ первоначальных вложений.','В модели разработка MVP показана отдельно. Бухгалтерскую классификацию определяет организация. Для капитальных затрат используется CapEx; «apex» — частая опечатка.', ['CAPEX','апекс','apex']],
  ['opex','OpEx','Команда и финансы','Текущие расходы на эксплуатацию: инфраструктура, сопровождение и лицензии.','Облако 100 000 ₽ + сопровождение 200 000 ₽ = 300 000 ₽ OpEx в месяц.','Сопровождение после запуска и команда разработки MVP считаются раздельно.'],
- ['tco','TCO','Команда и финансы','Полная стоимость владения за выбранный период. TCO36 — оценка за 36 месяцев.','В BankML: разработка MVP + CapEx + 36 × месячный OpEx.','Это затраты проекта. Денежный эффект оценивается отдельно.', ['TCO36']],
+ ['tco','TCO','Команда и финансы','Полная стоимость владения за выбранный период. TCO36 — оценка за 36 месяцев.','В BankML в стоимость входят пилот, разовое доведение, закупка и OpEx за месяцы эксплуатации в пределах 36 месяцев от старта.','Это затраты проекта. Денежный эффект оценивается отдельно.', ['TCO36']],
  ['roi','ROI','Команда и финансы','Отношение чистого денежного результата к затратам за один и тот же период.','Эффект 12 млн ₽, затраты 10 млн ₽: ROI = (12 − 10) / 10 = 20%.','Высвобождённое время входит в денежный эффект только при обоснованном превращении в экономию.', ['ROI36']],
  ['npv','NPV','Команда и финансы','Чистая приведённая стоимость: будущие денежные потоки пересчитываются к моменту старта с выбранной ставкой дисконтирования.','При положительной ставке 1 млн ₽ через год имеет меньшую текущую стоимость, чем 1 млн ₽ сегодня.','Ставка в калькуляторе — вводное допущение, а не прогноз рынка.'],
  ['gross','Gross','Команда и финансы','Начисленная зарплата до удержания НДФЛ.','Оклад gross используется при расчёте ФОТ за долю занятости.','Страховые взносы и другие расходы работодателя не включены автоматически в gross.'],
@@ -87,11 +87,23 @@ const pattern=new RegExp(`(?<![\\p{L}\\p{N}_])(${aliases.map(a=>escapeRx(a.text)
 const byAlias=new Map(aliases.map(a=>[a.text.toLocaleLowerCase('ru'),a.id]));
 export function annotateTerms(root){
  if(!root||root.closest('.print-document,.glossary-view'))return;
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){return node.parentElement.closest('button,a,input,select,textarea,option,label,code,pre,svg,h1,.glossary-view,.print-document,.term-popover,[data-no-terms]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}}),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){return node.parentElement.closest('button,a,input,select,textarea,option,label,summary,code,pre,svg,h1,.glossary-view,.print-document,.term-popover,[data-no-terms]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}}),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){pattern.lastIndex=0;const matches=[...node.data.matchAll(pattern)];if(!matches.length)continue;const fragment=document.createDocumentFragment();let at=0;for(const m of matches){fragment.append(document.createTextNode(node.data.slice(at,m.index)));const b=document.createElement('button');b.type='button';b.className='term-help';b.dataset.term=byAlias.get(m[0].toLocaleLowerCase('ru'));b.textContent=m[0];b.setAttribute('aria-label','Пояснение: '+m[0]);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','term-popover');fragment.append(b);at=m.index+m[0].length;}fragment.append(document.createTextNode(node.data.slice(at)));node.replaceWith(fragment);}
 }
 let lastTrigger;
-export function positionTerm(){const box=document.getElementById('term-popover');if(!box?.matches(':popover-open')||!lastTrigger?.isConnected)return;const r=lastTrigger.getBoundingClientRect(),width=Math.min(410,innerWidth-24);box.style.width=width+'px';box.style.left=Math.max(12,Math.min(innerWidth-width-12,r.left))+'px';const h=box.getBoundingClientRect().height;box.style.top=Math.max(12,r.bottom+10+h>innerHeight?r.top-h-10:r.bottom+10)+'px';}
+export function positionTerm(){
+ const box=document.getElementById('term-popover');
+ if(!box?.matches(':popover-open')||!lastTrigger?.isConnected)return;
+ const trigger=lastTrigger.getBoundingClientRect(),margin=12,gap=10;
+ const width=Math.min(410,innerWidth-margin*2);
+ box.style.width=width+'px';
+ box.style.left=Math.max(margin,Math.min(innerWidth-width-margin,trigger.left))+'px';
+ const height=box.getBoundingClientRect().height;
+ const bottom=innerHeight-height-margin;
+ const below=trigger.bottom+gap;
+ const top=below<=bottom?below:trigger.top-height-gap;
+ box.style.top=Math.max(margin,Math.min(bottom,top))+'px';
+}
 export function openTerm(id,trigger,context=''){
  const t=terms.find(t=>t.id===id),box=document.getElementById('term-popover');if(!t||!box)return;
  lastTrigger=trigger;box.innerHTML=`<div class="term-popover-head"><div><span class="eyebrow">${safe(t.category)}</span><h2 id="term-popover-title">${safe(t.title)}</h2></div><button type="button" class="icon-button" data-close-term aria-label="Закрыть пояснение">×</button></div>${termBody(t)}${id==='fte'&&context?`<p class="term-context">${safe(context)}</p>`:''}<a href="./glossary/?q=${encodeURIComponent(t.title)}#term-${t.id}" data-term-page="${t.id}">Открыть в словаре</a>`;

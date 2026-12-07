@@ -38,7 +38,7 @@ test('Подбор запускается по кнопке, учитывает 
  const calculate = page.getByRole('button', {name:'Рассчитать', exact:true});
  const results = page.locator('#hardware-results');
  await expect(results).toHaveCount(0);
- await expect(page.locator('[data-hardware=cpu]')).toHaveValue('');
+ await expect(page.locator('[data-hardware=cpu]')).toHaveValue('16');
  await page.locator('.hardware-advanced > summary').click();
  await expect(page.locator('[data-hardware=model]')).toHaveValue('');
  await page.locator('[data-hardware=model]').selectOption('72b');

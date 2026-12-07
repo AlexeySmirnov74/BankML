@@ -87,6 +87,10 @@
   color: var(--blue-dark);
 }
 
+.case-grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
 #use-materials {
   scroll-margin-top: calc(var(--header-height, 88px) + 18px);
 }

@@ -114,6 +114,17 @@
   outline-color: #fff;
 }
 
+.process-picture figcaption {
+  color: var(--muted);
+}
+
+@media (max-width: 360px) {
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 780px) {
   .project-heading .implementation-card {
     padding: 13px 15px;

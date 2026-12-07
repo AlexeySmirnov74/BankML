@@ -1,0 +1,272 @@
+.staffing-summary {
+  container-type: inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.staffing-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+
+.staffing-section-head h2 {
+  margin: 0;
+}
+
+#budget-calculator {
+  scroll-margin-top: calc(var(--header-height, 88px) + 10px);
+}
+
+.staffing-summary > .section-description {
+  max-width: 79ch;
+  margin: 0 0 16px;
+}
+
+.staffing-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@container (min-width: 720px) {
+  .staffing-stage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.staffing-stage,
+.staffing-transition {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sheet);
+}
+
+.staffing-stage-head {
+  padding: clamp(12px, 2.4vw, 18px);
+  border-bottom: 1px solid var(--line);
+  border-radius: 11px 11px 0 0;
+  background: var(--soft-blue);
+}
+
+.staffing-stage[data-staffing-phase="operations"] .staffing-stage-head {
+  background: var(--teal-soft);
+}
+
+.staffing-stage-head h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.staffing-stage-head p {
+  margin: 4px 0 12px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.staffing-money,
+.staffing-counts,
+.staffing-role-metrics {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.staffing-money {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.staffing-counts,
+.staffing-role-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.staffing-money > div,
+.staffing-counts > div,
+.staffing-role-metrics > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+.staffing-money dt,
+.staffing-counts dt,
+.staffing-role-metrics dt {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.staffing-counts dt,
+.staffing-role-metrics dt {
+  color: var(--muted);
+}
+
+.staffing-money dd,
+.staffing-counts dd,
+.staffing-role-metrics dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.staffing-money dd {
+  font-size: clamp(15px, 2.1vw, 20px);
+}
+
+.staffing-money dd[data-staffing-gross] {
+  color: var(--blue);
+}
+
+.staffing-stage[data-staffing-phase="operations"] [data-staffing-gross] {
+  color: var(--teal);
+}
+
+.staffing-stage-body {
+  padding: clamp(11px, 2.1vw, 16px);
+}
+
+.staffing-counts > div {
+  padding: 7px;
+  border-radius: 7px;
+  background: var(--paper);
+}
+
+.staffing-counts dd {
+  font-size: 15px;
+}
+
+.staffing-assumption {
+  margin: 10px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.staffing-role-group + .staffing-role-group {
+  margin-top: 13px;
+}
+
+.staffing-role-group h4 {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.staffing-role-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staffing-role-list li {
+  padding: 9px 0;
+}
+
+.staffing-role-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.staffing-role-list li:last-child {
+  padding-bottom: 0;
+}
+
+.staffing-role-list li > strong {
+  display: block;
+  font-size: 14px;
+}
+
+.staffing-department {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.staffing-role-list p {
+  margin: 3px 0 7px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.staffing-role-metrics dd {
+  font-size: 13px;
+}
+
+.staffing-transition {
+  margin-top: 14px;
+}
+
+.staffing-transition > summary {
+  padding: 12px 14px;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.staffing-transition > summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: 11px;
+}
+
+.staffing-transition[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.staffing-transition-caption {
+  margin-inline-start: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.staffing-transition-cost {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.print-staffing,
+.print-launch-summary {
+  margin-block: 24px;
+}
+
+.print-staffing article {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.print-staffing article h3 {
+  margin-bottom: 5px;
+}
+
+.print-staffing article p {
+  margin: 4px 0;
+}
+
+.print-staffing .artifact-note {
+  color: var(--muted);
+}
+
+@media print {
+  .print-staffing article h3 {
+    break-after: avoid;
+  }
+}
+
+@container (max-width: 320px) {
+  .staffing-counts,
+  .staffing-role-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

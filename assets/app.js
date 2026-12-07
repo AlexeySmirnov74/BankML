@@ -1,5 +1,5 @@
 import{normalizePalette,applyPalette}from'./appearance.js';
-import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
+import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
 import{esc,icon,catalogView,compareView,methodView}from'./views.js';
 import{demoBrief,csvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
@@ -10,7 +10,7 @@ const $=s=>document.querySelector(s),root=new URL('/',document.baseURI);
 const version=$('meta[name=bankml-version]')?.content;
 const loader=createDemoLoader(root,fetch,version);
 let saved={};try{saved=JSON.parse(localStorage.getItem('bankml-v1')||localStorage.getItem('specai-v1')||'{}')}catch{}
-const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:normalizeHardware(saved.hardware||{}),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:false,palette:normalizePalette(saved.palette)};
+const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:initialHardware(saved.hardware),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:false,palette:normalizePalette(saved.palette)};
 const categories=['Клиенты','Операции','Риски','Корпоративный банк','Внутренние сервисы'];
 let searchIndex=[],indexPromise,searchTimer;
 const canonicalTab=t=>({team:'economics',controls:'quality'}[t]||(['overview','data','resources','economics','quality','requirements'].includes(t)?t:'overview'));
@@ -87,7 +87,7 @@ async function ensureIndex(){
 }
 async function compare(id){if(state.compare.includes(id))state.compare=state.compare.filter(x=>x!==id);else if(state.compare.length<3)state.compare.push(id);else{toast('Можно сравнить до трёх идей');return}save();tree();render()}
 function openBrief(){if(!demo())return;$('#project-name').value=current().title;$('#project-context').value='';$('#project-goal').value='';$('#brief-dialog').showModal()}
-function brief(){return createBrief(current(),result(),{title:$('#project-name').value||current().title,context:$('#project-context').value,goal:$('#project-goal').value})+demoBrief(demo())+bankBrief(current(),result())}
+function brief(){const r=result();return createBrief(current(),r,{title:$('#project-name').value||current().title,context:$('#project-context').value,goal:$('#project-goal').value})+demoBrief(demo())+bankBrief(current(),r,demo())}
 function download(data,type,filename){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function scenario(){return scenarioFor(current(),result().settings,state.readiness[state.id]||[])}
 async function importScenario(value,push=true){
@@ -99,13 +99,23 @@ document.addEventListener('click',async event=>{
  const link=event.target.closest('a[data-project]');if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&event.button===0){event.preventDefault();await select(link.dataset.project,'push',link.dataset.openTab||new URL(link.href).searchParams.get('tab')||'overview');return}
  const brand=event.target.closest('.brand');if(brand){event.preventDefault();home();return}
  const b=event.target.closest('button');if(!b||!state.ideas.length)return;
- if(b.dataset.term){event.preventDefault();let context='';if(state.view==='catalog'&&demo())context=/Потенциал|высвобожд/i.test(b.parentElement.textContent)?`Потенциал времени в вашем расчёте: ${result().economics.releasedFte.toFixed(2)} FTE. Денежная экономия подтверждается отдельно.`:`Минимальная команда в вашем расчёте: ${result().team.min.people} участников, ${result().team.min.fte.toFixed(2)} FTE.`;openTerm(b.dataset.term,b,context);return;}
+ if(b.dataset.term){
+  event.preventDefault();
+  let context='';
+  if(b.dataset.term==='fte'&&state.view==='catalog'&&demo()){
+   const r=result(),text=b.parentElement.textContent;
+   if(/Потенциал|высвобожд/i.test(text))context=`Потенциал времени по вашему расчёту — ${r.economics.releasedFte.toFixed(2)} FTE. Денежная экономия подтверждается отдельно.`;
+   else if(!b.closest('[data-staffing]'))context=`В пилоте ${r.staffing.pilot.dedicatedPeople} выделенных участников и ${r.staffing.pilot.sharedPeople} подключаемых. Общая занятость — ${r.staffing.pilot.fte.toFixed(2)} FTE.`;
+  }
+  openTerm(b.dataset.term,b,context);
+  return;
+ }
  if(b.hasAttribute('data-close-term')){closeTerm();return;}
  if(b.dataset.paletteChoice){state.palette=applyPalette(b.dataset.paletteChoice);save();$('#palette-panel').hidePopover();return;}
  if(b.dataset.category){const c=b.dataset.category;state.open.has(c)?state.open.delete(c):state.open.add(c);tree()}
  if(b.dataset.idea)await select(b.dataset.idea);
  if(b.dataset.compare)await compare(b.dataset.compare);
- if(b.dataset.view){if(b.dataset.view==='home'||b.dataset.view==='catalog'){home();return}state.view=b.dataset.view;if(state.view==='compare')await Promise.all(state.compare.map(id=>loader.load(id).catch(e=>toast(e.message))));render();$('#workspace').scrollTop=0}
+ if(b.dataset.view){if(b.dataset.view==='home'||b.dataset.view==='catalog'){home();return}state.view=b.dataset.view;if(state.view==='compare')await Promise.all(state.compare.map(id=>loader.load(id).catch(e=>toast(e.message))));render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#workspace').focus({preventScroll:true})}
  if(b.dataset.tab){state.tab=canonicalTab(b.dataset.tab);state.reveal=b.dataset.tab==='controls';const url=new URL(location.href);if(state.tab==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',state.tab);history.replaceState(history.state,'',url);render();$('#workspace').scrollTop=0}
  if(b.hasAttribute('data-retry-demo'))await select(state.id,'none');
  if(b.dataset.volume){state.settings[state.id]={...result().settings,monthly:Number(b.dataset.volume)};save();render()}
@@ -115,10 +125,14 @@ document.addEventListener('click',async event=>{
  if(b.hasAttribute('data-share')){const url=projectURL(state.id)+'#s='+encodeScenario(scenario());try{await navigator.clipboard.writeText(url);toast('Ссылка с вашими настройками скопирована. Передавайте её только вместе с разрешёнными вводными.')}catch{download(url,'text/plain;charset=utf-8',`bankml-${state.id}-link.txt`);toast('Ссылка с настройками сохранена в файл.')}}
  if(b.hasAttribute('data-scenario-export'))download(JSON.stringify(scenario(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-scenario.json`);
  if(b.hasAttribute('data-scenario-import'))$('#scenario-file').click();
- if(b.dataset.print){state.printFull=b.dataset.print==='full';state.view='print';render();$('#workspace').scrollTop=0}
+ if(b.dataset.print){state.printFull=b.dataset.print==='full';state.view='print';render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#workspace').focus({preventScroll:true})}
  if(b.hasAttribute('data-browser-print'))window.print();
- if(b.hasAttribute('data-return-project')){state.view='catalog';render();$('#workspace').scrollTop=0}
- if(b.dataset.scroll)document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+ if(b.hasAttribute('data-return-project')){state.view='catalog';render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#workspace').focus({preventScroll:true})}
+ if(b.dataset.scroll){
+  const target=document.getElementById(b.dataset.scroll);
+  target?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  if(target?.hasAttribute('tabindex'))target.focus({preventScroll:true});
+ }
  if(b.dataset.task){state.task=state.task===b.dataset.task?'all':b.dataset.task;state.limit=24;render();document.getElementById('scenario-catalog')?.scrollIntoView({block:'start'})}
  if(b.hasAttribute('data-reset-filters')){Object.assign(state,{search:'',task:'all',data:'all',technology:'all',topic:'all',type:'all',bank:'all',limit:24});$('#search').value='';$('#implementation-filter').value='all';$('#bank-filter').value='all';if(state.view==='scenarios')directoryURL();tree();render()}
  if(b.hasAttribute('data-more')){state.limit+=24;render()}
@@ -151,7 +165,11 @@ document.addEventListener('input',event=>{
  }
  if(['glossary-search','hardware-search','directory-search'].includes(event.target.id)){const id=event.target.id;if(id==='glossary-search')state.glossaryQuery=event.target.value.slice(0,160);else if(id==='hardware-search'){state.hardwareQuery=event.target.value.slice(0,160);state.hardwareLimit=24;}else{state.search=event.target.value.slice(0,160);directoryURL();}clearTimeout(searchTimer);searchTimer=setTimeout(()=>{render();if(id==='directory-search')ensureIndex()},160);return;}
  if(event.target.id==='home-search'){state.search=event.target.value.slice(0,160);state.limit=24;$('#search').value=state.search;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{tree();render();ensureIndex()},160);return}
- if(state.id&&updateEconomy(event,current(),result(),settings=>{state.settings[state.id]=settings;save();return result()}))annotateTerms($('.economic-results'));
+ if(state.id&&updateEconomy(event,current(),result(),settings=>{state.settings[state.id]=settings;save();return result()})){
+  annotateTerms($('.economic-results'));
+  const staffing=$('[data-staffing]');
+  if(staffing)annotateTerms(staffing);
+ }
 });
 document.addEventListener('change',event=>{
  const field=event.target,key=field.dataset.param;if(key&&state.id){state.settings[state.id]=normalizeSettings({...result().settings,[key]:field.value},current());save();render()}

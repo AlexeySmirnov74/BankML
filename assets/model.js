@@ -1,3 +1,5 @@
+import { estimateStaffing } from './staffing.js';
+
 export const ASSUMPTIONS = Object.freeze({days:22, hours:8, utilization:0.55, prefillTokensSec:2000, decodeTokensSec:100, ocrPagesSec:0.7, transcriptionRealtime:8, copies:3, storagePerPageMb:0.35, inputOutputOverhead:1.15});
 
 // FTE is project allocation. Equal group names mean one person may combine those roles.
@@ -90,7 +92,8 @@ export function estimate(idea,salaries,settings={}) {
   const normalized=normalizeSettings(settings,idea);
   const resources=capacity(idea,normalized);
   const team=staffing(idea.teamProfile,salaries,normalized.salaryFactor);
-  return {resources,team,settings:normalized,economics:businessEconomics(idea,salaries,normalized,team,resources),employerMonthly:{min:team.min.monthly*normalized.employerFactor,recommended:team.recommended.monthly*normalized.employerFactor}};
+  const projectStaffing=estimateStaffing(idea,salaries,normalized);
+  return {resources,team,staffing:projectStaffing,settings:normalized,economics:businessEconomics(idea,salaries,normalized,projectStaffing,resources),employerMonthly:{min:team.min.monthly*normalized.employerFactor,recommended:team.recommended.monthly*normalized.employerFactor}};
 }
 
 export const money=value=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value);
@@ -98,7 +101,7 @@ export const compactMoney=value=>value>=1000000?`${new Intl.NumberFormat('ru-RU'
 export const num=(value,digits=0)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:digits}).format(value);
 
 export function createBrief(idea,result,{title=idea.title,context='',goal=''}={}) {
-  const {team,resources:r,settings:s}=result;
+  const {staffing:{pilot,transition,operations},resources:r,settings:s}=result;
   const source=idea.implementation;
   const publication=source&&[
     `[${source.sourceTitle}](${source.sourceUrl})`,
@@ -117,17 +120,16 @@ export function createBrief(idea,result,{title=idea.title,context='',goal=''}={}
     `- GPU для LLM: ${r.min.llmGpu}; GPU для ASR: ${r.min.asrGpu}; класс карты — от 24 GB VRAM, пригодность проверяется нагрузочным тестом.`,
     '','## Рекомендуемый контур',`- ${r.recommended.cpu} vCPU, ${r.recommended.ram} GB RAM, ${num(r.physicalGb)} GB с индексами и тремя копиями.`,
     `- ${r.recommended.gpu} GPU, разнесение резервных экземпляров по узлам; сеть, HA БД, мониторинг, SSO и резервное копирование.`,
-    '','## Команда и ФОТ','| Роль | Минимум FTE | Рекомендуется FTE | Оклад gross/мес |','| --- | --- | --- | --- |',
-    ...team.rows.map(x=>`| ${x.name} | ${num(x.min,2)} | ${num(x.recommended,2)} | ${money(x.base)} |`),'',
-    `Минимум: ${team.min.people} участников с частичной загрузкой, ${num(team.min.fte,2)} FTE; начисленный ФОТ ${money(team.min.monthly)}/мес.`,
-    `Рекомендуется: ${team.recommended.people} участников, ${num(team.recommended.fte,2)} FTE; начисленный ФОТ ${money(team.recommended.monthly)}/мес.`,
-    `Бюджет работодателя с выбранным коэффициентом ${s.employerFactor}: ${money(result.employerMonthly.min)}–${money(result.employerMonthly.recommended)}/мес. Это не расчёт налогов.`,
+    '','## Команда и ФОТ',
+    `- Пилот (${num(pilot.months,2)} мес.) — ${pilot.dedicatedPeople} выдел. и ${pilot.sharedPeople} подключаемых специалистов, ${num(pilot.fte,2)} FTE. За этап ${money(pilot.gross)} gross, бюджет работодателя ${money(pilot.budget)}.`,
+    `- Переход к эксплуатации (${num(transition.months,2)} мес.) — ${money(transition.gross)} gross, бюджет работодателя ${money(transition.budget)} за этап.`,
+    `- Промышленная эксплуатация — ${num(operations.fte,2)} FTE. В месяц ${money(operations.monthlyGross)} gross, бюджет работодателя ${money(operations.monthlyEmployer)}.`,
     '','## Первичные требования',...idea.acceptance.map((x,i)=>`- FR-${String(i+1).padStart(3,'0')}: ${x}`),
     '','## Подготовка данных',...idea.readiness.map(x=>`- ${x}`),'','## План пилота',...idea.pilot.map(x=>`- ${x}`),
     '','## Ограничения и риски',...idea.risks.map(x=>`- ${x}`),'','## Допущения расчёта',
     `22 рабочих дня × ${s.hours} часов; утилизация ${num(s.utilization*100)}%; плановые prefill ${s.prefill} ток/с, decode ${s.decode} ток/с, OCR ${ASSUMPTIONS.ocrPagesSec} стр/с.`,
     'Мощности — предварительный sizing, а не бенчмарк. Контекст, KV-cache, модель, параллелизм, качество OCR и инфраструктуру нужно проверить на своей выборке.',
-    'ФОТ — модельный ориентир gross для крупных банков РФ. Включает только доли участия проектной команды; линейный бизнес-персонал и оборудование не включены.',
+    'ФОТ — модельный ориентир gross для крупных банков РФ. Учтены доли занятости на пилоте, при переходе и при сопровождении. ФОТ линейного бизнес-процесса и оборудование оцениваются отдельно.',
     '','## Вопросы к обсуждению', '- Кто владелец процесса и результата?','- Доступны ли данные и разрешено ли их использование?','- Какое наблюдение заставит отказаться от выбранного подхода?',
     '- Какие решения остаются за человеком?','- Каковы реальные SLA, RTO/RPO и предел допустимой ошибки?','- Как выглядит один самостоятельный результат первой итерации?'];
   return lines.join('\n');

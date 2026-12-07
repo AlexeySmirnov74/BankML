@@ -5,7 +5,15 @@ test('Калькулятор: ползунок, денежный эффект и
  await open(page);await page.locator('.content-tabs [data-tab=economics]').click();await expect(page.locator('.economic-results')).toContainText('TCO за 36 месяцев');
  const field=page.locator('input[type=number][data-econ=employees]');await field.fill('2');await expect(field).toBeFocused();await page.locator('[data-econ=effectMode]').selectOption('cash');await expect(page.locator('[data-econ=realizationRate]')).toHaveValue('50');
  const before=await page.locator('.economic-results').innerText();await page.locator('input[type=range][data-econ=employees]').evaluate(el=>{el.value='30';el.dispatchEvent(new Event('input',{bubbles:true}))});await expect(page.locator('.economic-results')).not.toHaveText(before);await expect(field).toHaveValue('30');
- await page.locator('[data-econ=environment]').selectOption('cpu');await expect(page.locator('.economic-results')).toContainText('своих GPU: 0 шт.');await expect(page.locator('.estimate-strip')).toContainText('Без GPU');await page.locator('[data-econ=environment]').selectOption('cloud');await expect(page.locator('.economic-results')).toContainText('Корпоративное облако РФ');await page.reload();await page.locator('body[data-ready=true]').waitFor();await page.locator('.content-tabs [data-tab=economics]').click();await expect(page.locator('[data-econ=environment]')).toHaveValue('cloud');
+ const purchase=page.locator('.economic-kpis article').filter({hasText:'Закупка для эксплуатации'});
+ await page.locator('[data-econ=environment]').selectOption('cpu');
+ await expect(purchase).toContainText('CPU-only');
+ await expect(purchase).toContainText(/своих GPU\s*:?\s*0\s+шт\./);
+ await expect(page.locator('.estimate-strip')).toContainText('Без GPU');
+ await page.locator('[data-econ=environment]').selectOption('cloud');
+ await expect(purchase).toContainText('Корпоративное облако РФ');
+ await expect(purchase).toContainText(/своих GPU\s*:?\s*0\s+шт\./);
+ await page.reload();await page.locator('body[data-ready=true]').waitFor();await page.locator('.content-tabs [data-tab=economics]').click();await expect(page.locator('[data-econ=environment]')).toHaveValue('cloud');
 });
 test('Первый визит загружает одно демо; повторное открытие использует кеш',async({page})=>{
  const requests=[],json=[];page.on('request',r=>{const path=new URL(r.url()).pathname;if(path.endsWith('.json'))json.push(path);if(/\/data\/demos(?:\/|\.json)/.test(path))requests.push(path)});await open(page);expect(requests).toEqual(['/data/demos/employee-knowledge.json']);expect(json.sort()).toEqual(['/data/catalog.json','/data/demos/employee-knowledge.json','/data/salaries.json']);await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});await expect(page.locator('.demo-intro')).toContainText('Приоритет платёжного сигнала');await page.evaluate(()=>{location.hash='employee-knowledge'});await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');expect(requests).toEqual(['/data/demos/employee-knowledge.json','/data/demos/transaction-fraud-scoring.json']);
@@ -20,5 +28,12 @@ test('Страница проекта работает без JS и содерж
  const context=await browser.newContext({javaScriptEnabled:false}),p=await context.newPage();await p.goto('/projects/ru-domrf-project-finance-payment-control/');await expect(p.locator('h1')).toHaveText('Банк ДОМ.РФ: контроль платежей застройщиков');await expect(p.locator('meta[property="og:title"]')).toHaveAttribute('content',/контроль платежей застройщиков/);await expect(p.locator('meta[property="og:image"]')).toHaveAttribute('content',/ru-domrf-project-finance-payment-control\.png$/);await expect(p.locator('link[rel=canonical]')).toHaveAttribute('href','https://bankml.ru/projects/ru-domrf-project-finance-payment-control/');expect((await request.get('/assets/social/ru-domrf-project-finance-payment-control.png')).headers()['content-type']).toContain('image/png');await context.close();
 });
 test('Банковские разделы и понятные единицы GPU на телефоне',async({page})=>{
- await page.setViewportSize({width:390,height:844});await open(page,'/projects/ru-psb-payment-scan/');await page.locator('.content-tabs [data-tab=economics]').click();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('[data-tab=resources]').click();await expect(page.locator('.hardware-presets>article')).toHaveCount(3);await expect(page.locator('#workspace')).not.toContainText('репл.');expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('[data-tab=requirements]').click();await expect(page.locator('.six-week-plan>article')).toHaveCount(6);await page.locator('[data-tab=quality]').click();await page.locator('.quality-controls>summary').click();await expect(page.locator('#workspace')).toContainText('УЗ-1/УЗ-2 не назначаются автоматически');
+ await page.setViewportSize({width:390,height:844});await open(page,'/projects/ru-psb-payment-scan/');await page.locator('.content-tabs [data-tab=economics]').click();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('[data-tab=resources]').click();await expect(page.locator('.hardware-presets>article')).toHaveCount(3);await expect(page.locator('#workspace')).not.toContainText('репл.');expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
+ await page.locator('[data-tab=requirements]').click();
+ const stages=page.locator('.launch-steps > li .launch-step');
+ await expect(stages).toHaveCount(6);
+ await expect(stages.first().locator('.launch-actions')).toBeVisible();
+ await stages.last().locator('summary').click();
+ await expect(stages.last().locator('.launch-gate')).toBeVisible();
+ await page.locator('[data-tab=quality]').click();await page.locator('.quality-controls>summary').click();await expect(page.locator('#workspace')).toContainText('УЗ-1/УЗ-2 не назначаются автоматически');
 });
