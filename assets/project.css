@@ -14,6 +14,12 @@
   color: var(--blue-dark);
 }
 
+.resource-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
 .project-heading .idea-summary {
   max-width: 76ch;
   margin-top: 10px;

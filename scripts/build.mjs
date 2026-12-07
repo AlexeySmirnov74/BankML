@@ -1,10 +1,12 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';import{safe}from'../assets/demo.js';
-import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView}from'../assets/hardware.js';
+import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
 import{projectPictograms}from'./project-pictograms.mjs';
+import{llmView}from'../assets/llm-view.js';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const sourceIdeas=await read('data/ideas.json'),sourceDemos=await read('data/demos.json'),salary=await read('data/salaries.json');
+const llmCatalog=await read('data/llm-catalog.json');
 const bankCases=sourceIdeas.filter(i=>i.implementation?.status==='production').length;
 const report=await validateContent();
 const {sprite,version:spriteVersion,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
@@ -21,7 +23,7 @@ const searchIndex=ideas.map(i=>searchEntry(i,demos.find(d=>d.id===i.id),i.guide)
 const sourceTemplate=await readFile('templates/index.html','utf8');
 const frontendFiles=(await readdir('assets')).filter(f=>/\.(js|css|svg)$/.test(f)).sort();
 const fontFiles=(await readdir('assets/fonts')).sort().map(f=>'fonts/'+f);
-const hash=createHash('sha256');hash.update(JSON.stringify([ideas,demos,salary,searchIndex,sourceTemplate]));
+const hash=createHash('sha256');hash.update(JSON.stringify([ideas,demos,salary,searchIndex,sourceTemplate,llmCatalog]));
 for(const file of [...frontendFiles,...fontFiles]){
  hash.update(file);
  hash.update(await readFile('assets/'+file));
@@ -44,7 +46,7 @@ await mkdir('dist/assets/pictograms',{recursive:true});
 await writeFile(`dist/assets/pictograms/${spriteVersion}.svg`,sprite);
 for(const [id,svg] of thumbnailFiles)await writeFile(`dist/assets/projects-thumbnails/${id}.svg`,svg);
 await cp('hosting/.htaccess','dist/.htaccess');await mkdir('dist/api',{recursive:true});await cp('server/health.php','dist/api/health.php');
-for(const name of['salaries.json','ideas.schema.json'])await cp('data/'+name,'dist/data/'+name);
+for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await cp('data/'+name,'dist/data/'+name);
 for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
 await writeFile('dist/data/catalog.json',JSON.stringify(catalog)+'\n');
@@ -60,6 +62,7 @@ const publicBody={
  banks:()=>banksView(catalog),
  glossary:()=>glossaryView(),
  hardware:()=>hardwareView(catalog),
+ models:()=>llmView(initialHardware(),{...llmCatalog,example:true}),
  start:()=>startView(),
  method:()=>methodView(salary),
  changes:()=>changesView(catalog)

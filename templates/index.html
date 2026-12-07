@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./assets/hardware.css">
   <link rel="stylesheet" href="./assets/staffing.css">
   <link rel="stylesheet" href="./assets/launch.css">
+  <link rel="stylesheet" href="./assets/llm.css">
   <link rel="preload" href="./assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="./assets/app.js"></script>
 </head>
@@ -31,7 +32,7 @@
   <header class="topbar">
     <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Открыть каталог" aria-expanded="false">☰</button>
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">B</span><span>Bank<span class="brand-highlight">ML</span><small>Справочник ИИ-проектов</small></span></a>
-    <nav class="topnav" aria-label="Основная навигация"><a class="nav-button active" href="./" data-page="home">Справочник</a><a class="nav-button" href="./hardware/" data-page="hardware">Мои ресурсы</a><a class="nav-button" href="./glossary/" data-page="glossary">Термины</a><a class="nav-button" href="./start/" data-page="start">С чего начать</a><button class="nav-button compare-nav" data-view="compare">Сравнить <span id="compare-badge">0</span></button></nav>
+    <nav class="topnav" aria-label="Основная навигация"><a class="nav-button active" href="./" data-page="home">Справочник</a><a class="nav-button" href="./hardware/" data-page="hardware">Мои ресурсы</a><a class="nav-button" href="./models/" data-page="models">Модели</a><a class="nav-button" href="./glossary/" data-page="glossary">Термины</a><a class="nav-button" href="./start/" data-page="start">С чего начать</a><button class="nav-button compare-nav" data-view="compare">Сравнить <span id="compare-badge">0</span></button></nav>
     <div class="search-wrap"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input id="search" type="search" aria-label="Поиск сценариев" placeholder="Найти идею или процесс…" autocomplete="off"><kbd>Ctrl K</kbd></div>
     <button id="palette-toggle" class="icon-button palette-toggle" popovertarget="palette-panel" aria-label="Выбрать цветовую палитру"><span class="palette-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <button id="theme-toggle" class="icon-button" aria-label="Включить тёмную тему">☾</button>

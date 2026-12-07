@@ -1,0 +1,4014 @@
+{
+  "asOf": "2026-12-07",
+  "models": [
+    {
+      "key": "gemma-3-1b-it",
+      "name": "Gemma 3 1B IT",
+      "provider": "google",
+      "url": "https://huggingface.co/google/gemma-3-1b-it",
+      "configUrl": "https://huggingface.co/unsloth/gemma-3-1b-it/blob/main/config.json",
+      "license": "Gemma Terms of Use",
+      "licenseUrl": "https://ai.google.dev/gemma/terms",
+      "paramsB": 1,
+      "contextTokens": 32768,
+      "architecture": "hybrid",
+      "focus": [
+        "general"
+      ],
+      "attentionHeads": 4,
+      "kvHeads": 1,
+      "headDim": 256,
+      "layers": 26,
+      "kvBytesPerToken": 26624,
+      "nativePrecision": "bf16",
+      "kvNote": "Верхняя оценка KV-кэша BF16 для полного внимания на всех слоях. Скользящее окно может уменьшить реальный расход.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "notes": [
+        "Для скачивания оригинальных весов на Hugging Face требуется принять условия доступа.",
+        "Q4_0 опубликован Google после обучения с учётом квантования."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 1999811208,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/google/gemma-3-1b-it"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 QAT · GGUF",
+          "bits": 4,
+          "bytes": 1003541152,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/google/gemma-3-1b-it-qat-q4_0-gguf/blob/main/gemma-3-1b-it-q4_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "llama-3-2-1b-instruct",
+      "name": "Llama 3.2 1B Instruct",
+      "provider": "meta-llama",
+      "url": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
+      "configUrl": "https://huggingface.co/unsloth/Llama-3.2-1B-Instruct/blob/main/config.json",
+      "license": "Llama 3.2 Community License",
+      "licenseUrl": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE",
+      "paramsB": 1.236,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 64,
+      "layers": 16,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Для скачивания оригинальных весов на Hugging Face требуется принять условия доступа."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 2471645608,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 807694464,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/blob/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 1321083008,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/blob/main/Llama-3.2-1B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "vikhr-qwen-2-5-1-5b",
+      "name": "Vikhr Qwen 2.5 1.5B Instruct",
+      "provider": "Vikhrmodels",
+      "url": "https://huggingface.co/Vikhrmodels/Vikhr-Qwen-2.5-1.5B-Instruct",
+      "configUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Qwen-2.5-1.5B-Instruct/blob/c9f763e5097587066e602ebabed4d93ea29bb60c/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Qwen-2.5-1.5B-Instruct",
+      "paramsB": 1.543,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 12,
+      "kvHeads": 2,
+      "headDim": 128,
+      "layers": 28,
+      "notes": [
+        "Небольшая модель с русскоязычным дообучением для разбора текста и ответов на короткие запросы."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 985700992,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Qwen-2.5-1.5B-Instruct-GGUF/blob/f3d0a36f09a910b9f50ae1bf388d147aca0b75d4/Vikhr-Qwen-2.5-1.5b-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bytes": 934607488,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Qwen-2.5-1.5B-Instruct-GGUF/blob/f3d0a36f09a910b9f50ae1bf388d147aca0b75d4/Vikhr-Qwen-2.5-1.5b-Instruct-Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 1646124704,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Qwen-2.5-1.5B-Instruct-GGUF/blob/f3d0a36f09a910b9f50ae1bf388d147aca0b75d4/Vikhr-Qwen-2.5-1.5b-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "llama-3-2-3b-instruct",
+      "name": "Llama 3.2 3B Instruct",
+      "provider": "meta-llama",
+      "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
+      "configUrl": "https://huggingface.co/unsloth/Llama-3.2-3B-Instruct/blob/main/config.json",
+      "license": "Llama 3.2 Community License",
+      "licenseUrl": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE",
+      "paramsB": 3.213,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general"
+      ],
+      "attentionHeads": 24,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 28,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Для скачивания оригинальных весов на Hugging Face требуется принять условия доступа."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 6425529048,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 2019377696,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/blob/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 3421899296,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/blob/main/Llama-3.2-3B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "phi-4-mini-instruct",
+      "name": "Phi-4-mini-instruct",
+      "provider": "microsoft",
+      "url": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+      "configUrl": "https://huggingface.co/microsoft/Phi-4-mini-instruct/blob/main/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+      "paramsB": 3.836,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general"
+      ],
+      "attentionHeads": 24,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 32,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 7672066216,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/microsoft/Phi-4-mini-instruct/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 2491874688,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/blob/main/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 4084611456,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/blob/main/microsoft_Phi-4-mini-instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "ministral-3-3b-instruct-2512",
+      "name": "Ministral 3 3B Instruct",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "configUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "paramsB": 3.849,
+      "contextTokens": 262144,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 26,
+      "nativePrecision": "bf16",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 7698241056,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 2147023008,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/blob/main/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 3652204704,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/blob/main/Ministral-3-3B-Instruct-2512-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-4b",
+      "name": "Qwen3-4B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3-4B/blob/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3-4B/blob/1cfa9a7208912126459214e8b04321603b3df60c/LICENSE",
+      "paramsB": 4,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 36,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Расширение контекста требует YaRN."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 8044982000,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-4B/tree/1cfa9a7208912126459214e8b04321603b3df60c"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 2497280256,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 4280404704,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-5-4b",
+      "name": "Qwen3.5-4B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+      "paramsB": 4,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 16,
+      "layers": 32,
+      "nativePrecision": "bf16",
+      "kvNote": "Память зависит от полного внимания и отдельного рекуррентного состояния. Нужен замер на выбранном движке.",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расширенный контекст требует настройки по карточке модели.",
+        "Gated Attention + Gated DeltaNet"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 9319828096,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 2740937888,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 4482403488,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "ruadapt-qwen3-4b-instruct",
+      "name": "Ruadapt Qwen3 4B Instruct",
+      "provider": "RefalMachine",
+      "url": "https://huggingface.co/RefalMachine/RuadaptQwen3-4B-Instruct",
+      "configUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-4B-Instruct/blob/684adcaf873c3befcac5629804151a606a1b2d57/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-4B-Instruct",
+      "paramsB": 4.008,
+      "contextTokens": 262144,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 36,
+      "notes": [
+        "Русскоязычная адаптация Qwen3 с опубликованными автором весами GGUF. Верхний предел контекста из конфигурации требует проверки качества и памяти для длинных документов."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 2486507648,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-4B-Instruct-GGUF/blob/0cf4a934b379b3d070116164aaa6e5db1c7d4198/Q4_K_M.gguf"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bytes": 2358773888,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-4B-Instruct-GGUF/blob/0cf4a934b379b3d070116164aaa6e5db1c7d4198/Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 4266112992,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-4B-Instruct-GGUF/blob/0cf4a934b379b3d070116164aaa6e5db1c7d4198/Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "gemma-4-e2b-it",
+      "name": "Gemma 4 E2B IT",
+      "provider": "google",
+      "url": "https://huggingface.co/google/gemma-4-E2B-it",
+      "configUrl": "https://huggingface.co/google/gemma-4-E2B-it/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/google/gemma-4-E2B-it",
+      "paramsB": 5.123,
+      "contextTokens": 131072,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 8,
+      "kvHeads": 1,
+      "headDim": 256,
+      "layers": 35,
+      "kvBytesPerToken": 43008,
+      "nativePrecision": "bf16",
+      "kvNote": "Верхняя оценка KV-кэша BF16. Учитывает размеры голов отдельных слоёв, без экономии за счёт окна и совместного использования K/V.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память.",
+        "2,3 млрд эффективных параметров по данным Google. В размере чекпойнта учтены все таблицы эмбеддингов и энкодеры."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 10246621918,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/google/gemma-4-E2B-it/blob/main/model.safetensors"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bits": 4,
+          "bytes": 2841481184,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/blob/main/gemma-4-E2B-it-Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 4967491520,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/blob/main/gemma-4-E2B-it-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "llama-2-7b",
+      "name": "Llama 2 7B",
+      "provider": "Meta",
+      "url": "https://huggingface.co/meta-llama/Llama-2-7b-hf",
+      "configUrl": "https://huggingface.co/meta-llama/Llama-2-7b-hf/blob/01c7f73d771dfac7d292323805ebc428287df4f9/config.json",
+      "license": "Llama 2 Community License",
+      "licenseUrl": "https://huggingface.co/meta-llama/Llama-2-7b-hf",
+      "paramsB": 6.74,
+      "architecture": "gqa",
+      "contextTokens": 4096,
+      "layers": 32,
+      "attentionHeads": 32,
+      "kvHeads": 32,
+      "headDim": 128,
+      "focus": [
+        "general"
+      ],
+      "nativePrecision": "fp16",
+      "notes": [
+        "Опорная модель для сопоставления CUDA-замеров."
+      ],
+      "variants": [
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bits": 4,
+          "bytes": 3825807040,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf"
+        },
+        {
+          "id": "fp16",
+          "label": "FP16 · Safetensors",
+          "bits": 16,
+          "bytes": 13476876272,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-2-7b-hf/tree/01c7f73d771dfac7d292323805ebc428287df4f9"
+        }
+      ]
+    },
+    {
+      "key": "mistral-7b-instruct-v0-3",
+      "name": "Mistral 7B Instruct v0.3",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3",
+      "configUrl": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3",
+      "paramsB": 7.248,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 32,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 14496080928,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 4372812000,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/blob/main/Mistral-7B-Instruct-v0.3-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 7702565088,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/blob/main/Mistral-7B-Instruct-v0.3-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "gemma-4-e4b-it",
+      "name": "Gemma 4 E4B IT",
+      "provider": "google",
+      "url": "https://huggingface.co/google/gemma-4-E4B-it",
+      "configUrl": "https://huggingface.co/google/gemma-4-E4B-it/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/google/gemma-4-E4B-it",
+      "paramsB": 7.996,
+      "contextTokens": 131072,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 8,
+      "kvHeads": 2,
+      "headDim": 256,
+      "layers": 42,
+      "kvBytesPerToken": 100352,
+      "nativePrecision": "bf16",
+      "kvNote": "Верхняя оценка KV-кэша BF16. Учитывает размеры голов отдельных слоёв, без экономии за счёт окна и совместного использования K/V.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память.",
+        "4,5 млрд эффективных параметров по данным Google. В размере чекпойнта учтены все таблицы эмбеддингов и энкодеры."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 15992595884,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/google/gemma-4-E4B-it/blob/main/model.safetensors"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bits": 4,
+          "bytes": 4590807392,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/blob/main/gemma-4-E4B-it-Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 8031237344,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/blob/main/gemma-4-E4B-it-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "llama-3-1-8b-instruct",
+      "name": "Llama 3.1 8B Instruct",
+      "provider": "meta-llama",
+      "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+      "configUrl": "https://huggingface.co/unsloth/Meta-Llama-3.1-8B-Instruct/blob/main/config.json",
+      "license": "Llama 3.1 Community License",
+      "licenseUrl": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE",
+      "paramsB": 8.03,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 32,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Для скачивания оригинальных весов на Hugging Face требуется принять условия доступа."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 16060556376,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 4920739232,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF/blob/main/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 8540775840,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF/blob/main/Meta-Llama-3.1-8B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "yandexgpt-5-lite-instruct",
+      "name": "YandexGPT 5 Lite Instruct",
+      "provider": "Яндекс",
+      "url": "https://huggingface.co/yandex/YandexGPT-5-Lite-8B-instruct",
+      "configUrl": "https://huggingface.co/yandex/YandexGPT-5-Lite-8B-instruct/blob/b556811768376b46c69caab60c4d1b69df9faaa1/config.json",
+      "license": "YandexGPT 5 Lite 8B",
+      "licenseUrl": "https://huggingface.co/yandex/YandexGPT-5-Lite-8B-instruct/blob/main/LICENSE",
+      "paramsB": 8.037,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 32,
+      "notes": [
+        "Русскоязычная instruct-модель с официальными весами GGUF. Для весов действуют условия собственной лицензии Яндекса."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 4920741184,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/yandex/YandexGPT-5-Lite-8B-instruct-GGUF/blob/9fe287d2f512503046bb008aed350f2b4bbb903d/YandexGPT-5-Lite-8B-instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "fp16",
+          "label": "FP16 / BF16 · Safetensors",
+          "bytes": 16073139008,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/yandex/YandexGPT-5-Lite-8B-instruct/tree/b556811768376b46c69caab60c4d1b69df9faaa1",
+          "note": "Только файлы весов Safetensors (float16)."
+        }
+      ]
+    },
+    {
+      "key": "ruadapt-qwen3-8b-hybrid",
+      "name": "Ruadapt Qwen3 8B Hybrid",
+      "provider": "RefalMachine",
+      "url": "https://huggingface.co/RefalMachine/RuadaptQwen3-8B-Hybrid",
+      "configUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-8B-Hybrid/blob/cf4e4ed309aefc330be7e6de85102f5dc4c9c623/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-8B-Hybrid",
+      "paramsB": 8.144,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 36,
+      "notes": [
+        "Русскоязычная модель с переключаемым режимом рассуждения, название Hybrid относится к режиму ответа. Практический предел контекста выбран по базовой Qwen3‑8B."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 4996783328,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-8B-Hybrid-GGUF/blob/f21ce30885187bcb9fb1e571129089579f199e9c/Q4_K_M.gguf"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bytes": 4743748832,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-8B-Hybrid-GGUF/blob/f21ce30885187bcb9fb1e571129089579f199e9c/Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 8661262944,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/RefalMachine/RuadaptQwen3-8B-Hybrid-GGUF/blob/f21ce30885187bcb9fb1e571129089579f199e9c/Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "t-lite-2-1",
+      "name": "T‑Lite 2.1",
+      "provider": "Т‑Технологии",
+      "url": "https://huggingface.co/t-tech/T-lite-it-2.1",
+      "configUrl": "https://huggingface.co/t-tech/T-lite-it-2.1/blob/d125c970c553de58fcee3c937d5e4867d4a448d8/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/t-tech/T-lite-it-2.1",
+      "paramsB": 8.189,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 36,
+      "notes": [
+        "Чат и вызов функций на русском и английском. В карточке указан рабочий контекст 32 768 токенов, в config.json — предел 40 960."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 5027750240,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-lite-it-2.1-GGUF/blob/fc10186e59064c2e74f59c3d5dbce233931b3b81/T-lite-it-2.1-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 8708734016,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-lite-it-2.1-GGUF/blob/fc10186e59064c2e74f59c3d5dbce233931b3b81/T-lite-it-2.1-Q8_0.gguf"
+        },
+        {
+          "id": "fp16",
+          "label": "FP16 / BF16 · Safetensors",
+          "bytes": 16377469976,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-lite-it-2.1/tree/d125c970c553de58fcee3c937d5e4867d4a448d8",
+          "note": "Только файлы весов Safetensors (bfloat16)."
+        }
+      ]
+    },
+    {
+      "key": "deepseek-r1-0528-qwen3-8b",
+      "name": "DeepSeek-R1-0528-Qwen3-8B",
+      "provider": "DeepSeek",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+      "configUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/blob/6e8885a6ff5c1dc5201574c8fd700323f23c25fa/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/blob/6e8885a6ff5c1dc5201574c8fd700323f23c25fa/LICENSE",
+      "paramsB": 8.2,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "reasoning"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 36,
+      "nativePrecision": "bf16",
+      "notes": [
+        "128K в поставляемой конфигурации YaRN."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 16381516796,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/tree/6e8885a6ff5c1dc5201574c8fd700323f23c25fa"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 5027785216,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF/blob/eb48357c179d34dbf515983f798dfb8752a0f261/DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 8709519872,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF/blob/eb48357c179d34dbf515983f798dfb8752a0f261/DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-8b",
+      "name": "Qwen3-8B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/LICENSE",
+      "paramsB": 8.2,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 36,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Расширение контекста требует YaRN."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 16381516776,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 5027783488,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 8709518112,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "ministral-3-8b-instruct-2512",
+      "name": "Ministral 3 8B Instruct",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16",
+      "configUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16",
+      "paramsB": 8.918,
+      "contextTokens": 262144,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 34,
+      "nativePrecision": "bf16",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 17836123192,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 5198911904,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/blob/main/Ministral-3-8B-Instruct-2512-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 9029392800,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/blob/main/Ministral-3-8B-Instruct-2512-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-5-9b",
+      "name": "Qwen3.5-9B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE",
+      "paramsB": 9,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 16,
+      "layers": 32,
+      "nativePrecision": "bf16",
+      "kvNote": "Память зависит от полного внимания и отдельного рекуррентного состояния. Нужен замер на выбранном движке.",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расширенный контекст требует настройки по карточке модели.",
+        "Gated Attention + Gated DeltaNet"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 19306310880,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 5680522464,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 9527502048,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "gigachat-3-1-lightning",
+      "name": "GigaChat 3.1 Lightning",
+      "provider": "ai-sage",
+      "url": "https://huggingface.co/ai-sage/GigaChat3.1-10B-A1.8B",
+      "configUrl": "https://huggingface.co/ai-sage/GigaChat3.1-10B-A1.8B/blob/99ef74e635fb6bf2509ff52760818ea10e8f72c8/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/ai-sage/GigaChat3.1-10B-A1.8B",
+      "paramsB": 10.673,
+      "activeParamsB": 1.8,
+      "contextTokens": 262144,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 32,
+      "headDim": 192,
+      "layers": 26,
+      "notes": [
+        "Компактная модель для чата, кода и вызова функций. MLA сжимает кеш, точное использование памяти зависит от реализации в рантайме."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 6474702976,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat3.1-10B-A1.8B-GGUF/blob/97045b260251cfa86f5ad25638fa2dd074153446/GigaChat3.1-10B-A1.8B-q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 11353174144,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat3.1-10B-A1.8B-GGUF/blob/97045b260251cfa86f5ad25638fa2dd074153446/GigaChat3.1-10B-A1.8B-q8_0.gguf"
+        },
+        {
+          "id": "native",
+          "label": "Формат из публикации",
+          "bytes": 12279050248,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat3.1-10B-A1.8B/tree/99ef74e635fb6bf2509ff52760818ea10e8f72c8",
+          "note": "Только файлы весов Safetensors (fp8)."
+        }
+      ]
+    },
+    {
+      "key": "gemma-4-12b-it",
+      "name": "Gemma 4 12B IT",
+      "provider": "google",
+      "url": "https://huggingface.co/google/gemma-4-12B-it",
+      "configUrl": "https://huggingface.co/google/gemma-4-12B-it/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/google/gemma-4-12B-it",
+      "paramsB": 11.96,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 16,
+      "kvHeads": 8,
+      "headDim": 256,
+      "layers": 48,
+      "kvBytesPerToken": 344064,
+      "nativePrecision": "bf16",
+      "kvNote": "Верхняя оценка KV-кэша BF16. Учитывает размеры голов отдельных слоёв, без экономии за счёт окна и совместного использования K/V.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 23919549408,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/google/gemma-4-12B-it/blob/main/model.safetensors"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bits": 4,
+          "bytes": 7219673216,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-12B-it-GGUF/blob/main/gemma-4-12B-it-Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 12669641920,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-12B-it-GGUF/blob/main/gemma-4-12B-it-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "mistral-nemo-instruct-2407",
+      "name": "Mistral NeMo 12B Instruct",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407",
+      "configUrl": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407",
+      "paramsB": 12.248,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 40,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 24495607104,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 7477208192,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Mistral-Nemo-Instruct-2407-GGUF/blob/main/Mistral-Nemo-Instruct-2407-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 13022372992,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Mistral-Nemo-Instruct-2407-GGUF/blob/main/Mistral-Nemo-Instruct-2407-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "vikhr-nemo-12b",
+      "name": "Vikhr Nemo 12B Instruct",
+      "provider": "Vikhrmodels",
+      "url": "https://huggingface.co/Vikhrmodels/Vikhr-Nemo-12B-Instruct-R-21-09-24",
+      "configUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Nemo-12B-Instruct-R-21-09-24/blob/7499757d9f41a2965b0e9db94c976e0982e292b8/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Nemo-12B-Instruct-R-21-09-24",
+      "paramsB": 12.248,
+      "contextTokens": 32000,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 40,
+      "notes": [
+        "Квантование GGUF опубликовано сообществом. Указан лимит 32 000 токенов из команды запуска vLLM автора. Конфигурация содержит больший теоретический предел."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 7477218976,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Vikhr-Nemo-12B-Instruct-R-21-09-24-GGUF/blob/dcc5f466261d7d69b5f3d92c65de3c9c58f368f1/Vikhr-Nemo-12B-Instruct-R-21-09-24-Q4_K_M.gguf"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bytes": 7094652576,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Vikhr-Nemo-12B-Instruct-R-21-09-24-GGUF/blob/dcc5f466261d7d69b5f3d92c65de3c9c58f368f1/Vikhr-Nemo-12B-Instruct-R-21-09-24-Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 13022391360,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Vikhr-Nemo-12B-Instruct-R-21-09-24-GGUF/blob/dcc5f466261d7d69b5f3d92c65de3c9c58f368f1/Vikhr-Nemo-12B-Instruct-R-21-09-24-Q8_0.gguf"
+        },
+        {
+          "id": "fp16",
+          "label": "FP16 / BF16 · Safetensors",
+          "bytes": 24495648064,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Vikhrmodels/Vikhr-Nemo-12B-Instruct-R-21-09-24/tree/7499757d9f41a2965b0e9db94c976e0982e292b8",
+          "note": "Только файлы весов Safetensors (bfloat16)."
+        }
+      ]
+    },
+    {
+      "key": "ministral-3-14b-instruct-2512",
+      "name": "Ministral 3 14B Instruct",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-BF16",
+      "configUrl": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-BF16/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-BF16",
+      "paramsB": 13.945,
+      "contextTokens": 262144,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 40,
+      "nativePrecision": "bf16",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 27890141208,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-BF16/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 8239593024,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/blob/main/Ministral-3-14B-Instruct-2512-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 14359836224,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/blob/main/Ministral-3-14B-Instruct-2512-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "phi-4",
+      "name": "Phi-4",
+      "provider": "microsoft",
+      "url": "https://huggingface.co/microsoft/phi-4",
+      "configUrl": "https://huggingface.co/microsoft/phi-4/blob/main/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/microsoft/phi-4",
+      "paramsB": 14.66,
+      "contextTokens": 16384,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 40,
+      "kvHeads": 10,
+      "headDim": 128,
+      "layers": 40,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 29319042992,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/microsoft/phi-4/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 9053114816,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/phi-4-GGUF/blob/main/phi-4-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 15580500416,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/phi-4-GGUF/blob/main/phi-4-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "deepseek-r1-distill-qwen-14b",
+      "name": "DeepSeek-R1-Distill-Qwen-14B",
+      "provider": "DeepSeek",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+      "configUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/blob/1df8507178afcc1bef68cd8c393f61a886323761/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/blob/1df8507178afcc1bef68cd8c393f61a886323761/LICENSE",
+      "paramsB": 14.8,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "reasoning"
+      ],
+      "attentionHeads": 40,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 48,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 29540133872,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/tree/1df8507178afcc1bef68cd8c393f61a886323761"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 8988109984,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF/blob/7b05b58b41f623e66fc74cd27b35475267b2f3e3/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 15701597344,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF/blob/7b05b58b41f623e66fc74cd27b35475267b2f3e3/DeepSeek-R1-Distill-Qwen-14B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-14b",
+      "name": "Qwen3-14B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3-14B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3-14B/blob/40c069824f4251a91eefaf281ebe4c544efd3e18/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3-14B/blob/40c069824f4251a91eefaf281ebe4c544efd3e18/LICENSE",
+      "paramsB": 14.8,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "ru"
+      ],
+      "attentionHeads": 40,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 40,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Расширение контекста требует YaRN."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 29536665640,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-14B/tree/40c069824f4251a91eefaf281ebe4c544efd3e18"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 9001752960,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-14B-GGUF/blob/530227a7d994db8eca5ab5ced2fb692b614357fd/Qwen3-14B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 15698533728,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-14B-GGUF/blob/530227a7d994db8eca5ab5ced2fb692b614357fd/Qwen3-14B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "moonlight-16b-a3b-instruct",
+      "name": "Moonlight-16B-A3B-Instruct",
+      "provider": "Moonshot AI",
+      "url": "https://huggingface.co/moonshotai/Moonlight-16B-A3B-Instruct",
+      "configUrl": "https://huggingface.co/moonshotai/Moonlight-16B-A3B-Instruct/blob/4e735b07a89f73647dfab71ab91b840f362ede5b/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/moonshotai/Moonlight-16B-A3B-Instruct",
+      "paramsB": 16,
+      "activeParamsB": 3,
+      "contextTokens": 8192,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "code"
+      ],
+      "attentionHeads": 16,
+      "layers": 27,
+      "kvBytesPerToken": 31104,
+      "nativePrecision": "bf16",
+      "kvNote": "Оценка сжатого KV в BF16/FP16 для MLA в vLLM. Блоки аллокатора и дополнительные буферы учитываются отдельно.",
+      "kvEngines": [
+        "vllm"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 31920879456,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/moonshotai/Moonlight-16B-A3B-Instruct/tree/4e735b07a89f73647dfab71ab91b840f362ede5b"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 10540747360,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/gabriellarson/Moonlight-16B-A3B-Instruct-GGUF/blob/6e9f9f427482f8231466c200351d0f4d28e9f6de/Moonlight-16B-A3B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 16974940768,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/gabriellarson/Moonlight-16B-A3B-Instruct-GGUF/blob/6e9f9f427482f8231466c200351d0f4d28e9f6de/Moonlight-16B-A3B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "gigachat-20b-instruct-v1-5",
+      "name": "GigaChat 20B‑A3B Instruct 1.5",
+      "provider": "ai-sage",
+      "url": "https://huggingface.co/ai-sage/GigaChat-20B-A3B-instruct-v1.5",
+      "configUrl": "https://huggingface.co/ai-sage/GigaChat-20B-A3B-instruct-v1.5/blob/8a6075316cd6d41269f7892caf046f7d5aa274a4/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/ai-sage/GigaChat-20B-A3B-instruct-v1.5",
+      "paramsB": 20.589,
+      "activeParamsB": 3,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 16,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 28,
+      "notes": [
+        "Русскоязычная instruct-модель с 20,59 млрд параметров в официальном GGUF. Для запуска по инструкциям автора доступны опубликованные GGUF и адаптированный рантайм."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 12494806976,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat-20B-A3B-instruct-v1.5-GGUF/blob/3eeb456eec6f91c2ad9ade015df413527d64cbc6/GigaChat-20B-A3B-instruct-v1.5-q4_K_M.gguf"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bytes": 11667849152,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat-20B-A3B-instruct-v1.5-GGUF/blob/3eeb456eec6f91c2ad9ade015df413527d64cbc6/GigaChat-20B-A3B-instruct-v1.5-q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 21892952000,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat-20B-A3B-instruct-v1.5-GGUF/blob/3eeb456eec6f91c2ad9ade015df413527d64cbc6/GigaChat-20B-A3B-instruct-v1.5-q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "gpt-oss-20b",
+      "name": "gpt-oss-20b",
+      "provider": "openai",
+      "url": "https://huggingface.co/openai/gpt-oss-20b",
+      "configUrl": "https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/openai/gpt-oss-20b",
+      "paramsB": 20.915,
+      "activeParamsB": 3.61,
+      "contextTokens": 131072,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 64,
+      "kvHeads": 8,
+      "headDim": 64,
+      "layers": 24,
+      "kvBytesPerToken": 49152,
+      "nativePrecision": "mxfp4",
+      "kvNote": "Верхняя оценка KV-кэша BF16 для полного внимания на всех слоях. Скользящее окно может уменьшить реальный расход.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "notes": [
+        "Исходные веса используют MXFP4 для экспертов и BF16 для остальных слоёв."
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "MXFP4 · Safetensors",
+          "bits": 4,
+          "bytes": 13761316904,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/openai/gpt-oss-20b/tree/main"
+        },
+        {
+          "id": "mxfp4-gguf",
+          "label": "MXFP4 · GGUF",
+          "bits": 4,
+          "bytes": 12109566624,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf"
+        }
+      ]
+    },
+    {
+      "key": "devstral-small-2-24b-instruct-2512",
+      "name": "Devstral Small 2 24B",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
+      "configUrl": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
+      "paramsB": 24.011,
+      "contextTokens": 262144,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 40,
+      "nativePrecision": "fp8",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память.",
+        "Исходные веса содержат тензоры FP8 и BF16.",
+        "Предел контекста взят из карточки модели. Максимум позиции в конфигурации выше."
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "FP8 · Safetensors",
+          "bits": 8,
+          "bytes": 25793059408,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 14334438272,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 25055308672,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/mistralai_Devstral-Small-2-24B-Instruct-2512-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "mistral-small-3-2-24b-instruct-2506",
+      "name": "Mistral Small 3.2 24B",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+      "configUrl": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+      "paramsB": 24.011,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 40,
+      "nativePrecision": "bf16",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 48022800560,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 14333922848,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/blob/b750ec2299225e492f1bd27cab88a0a595fa848f/Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 25054785664,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF/blob/main/mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "gemma-4-26b-a4b-it",
+      "name": "Gemma 4 26B A4B IT",
+      "provider": "google",
+      "url": "https://huggingface.co/google/gemma-4-26B-A4B-it",
+      "configUrl": "https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/google/gemma-4-26B-A4B-it",
+      "paramsB": 25.806,
+      "activeParamsB": 3.8,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 16,
+      "kvHeads": 8,
+      "headDim": 256,
+      "layers": 30,
+      "kvBytesPerToken": 225280,
+      "nativePrecision": "bf16",
+      "kvNote": "Верхняя оценка KV-кэша BF16. Учитывает размеры голов отдельных слоёв, без экономии за счёт окна и совместного использования K/V.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 51612009916,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/google/gemma-4-26B-A4B-it/tree/main"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bits": 4,
+          "bytes": 14618145824,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 26859860992,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-6-27b",
+      "name": "Qwen3.6-27B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3.6-27B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/LICENSE",
+      "paramsB": 27,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 24,
+      "layers": 64,
+      "nativePrecision": "bf16",
+      "kvNote": "Память зависит от полного внимания и отдельного рекуррентного состояния. Нужен замер на выбранном движке.",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расширенный контекст требует настройки по карточке модели.",
+        "Gated Attention + Gated DeltaNet"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 55563006400,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 16817244384,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.6-27B-GGUF/blob/82d411acf4a06cfb8d9b073a5211bf410bfc29bf/Qwen3.6-27B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 28595763424,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.6-27B-GGUF/blob/82d411acf4a06cfb8d9b073a5211bf410bfc29bf/Qwen3.6-27B-Q8_0.gguf"
+        },
+        {
+          "id": "fp8",
+          "label": "FP8",
+          "bits": 8,
+          "bytes": 30866866928,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.6-27B-FP8/tree/a56219b8202864dc6d3e565be5ff1eea01f54cb4"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-8-27b",
+      "name": "Qwen3.8-27B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/LICENSE",
+      "paramsB": 27,
+      "architecture": "hybrid",
+      "contextTokens": 262144,
+      "layers": 64,
+      "attentionHeads": 24,
+      "kvHeads": 4,
+      "headDim": 256,
+      "nativePrecision": "bf16",
+      "focus": [
+        "general",
+        "reasoning",
+        "code",
+        "vision"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Текстовый режим. Гибридный кэш зависит от движка."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "UD-Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 16564259744,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q4_K_M.gguf"
+        },
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 55563006776,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+        }
+      ]
+    },
+    {
+      "key": "glm-4-7-flash",
+      "name": "GLM-4.7-Flash",
+      "provider": "Z.ai",
+      "url": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+      "configUrl": "https://huggingface.co/zai-org/GLM-4.7-Flash/blob/7dd20894a642a0aa287e9827cb1a1f7f91386b67/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+      "paramsB": 30,
+      "activeParamsB": 3,
+      "contextTokens": 202752,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 20,
+      "layers": 47,
+      "kvBytesPerToken": 54144,
+      "nativePrecision": "bf16",
+      "kvNote": "Оценка сжатого KV в BF16/FP16 для MLA в vLLM. Блоки аллокатора и дополнительные буферы учитываются отдельно.",
+      "kvEngines": [
+        "vllm"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 62444175504,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/zai-org/GLM-4.7-Flash/tree/7dd20894a642a0aa287e9827cb1a1f7f91386b67"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 18312339808,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/blob/0d32489ecb9db6d2a4fc93bd27ef01519f95474d/GLM-4.7-Flash-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 31842799968,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/blob/0d32489ecb9db6d2a4fc93bd27ef01519f95474d/GLM-4.7-Flash-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-30b-a3b",
+      "name": "Qwen3-30B-A3B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3-30B-A3B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39/LICENSE",
+      "paramsB": 30.5,
+      "activeParamsB": 3.3,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 4,
+      "headDim": 128,
+      "layers": 48,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Расширение контекста требует YaRN."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 61066575648,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-30B-A3B/tree/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 18556685824,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-30B-A3B-GGUF/blob/e4d4bafdfb96a411a163846265362aceb0b9c63a/Qwen3-30B-A3B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 32483931648,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-30B-A3B-GGUF/blob/e4d4bafdfb96a411a163846265362aceb0b9c63a/Qwen3-30B-A3B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-coder-30b-a3b-instruct",
+      "name": "Qwen3-Coder-30B-A3B-Instruct",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/LICENSE",
+      "paramsB": 30.5,
+      "activeParamsB": 3.3,
+      "contextTokens": 262144,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 4,
+      "headDim": 128,
+      "layers": 48,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Расширение контекста требует YaRN."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 61066575656,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/tree/b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 18556689568,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/blob/b17cb02dd882d5b6ab62fc777ad2995f19668350/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 32483935392,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/blob/b17cb02dd882d5b6ab62fc777ad2995f19668350/Qwen3-Coder-30B-A3B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "gemma-4-31b-it",
+      "name": "Gemma 4 31B IT",
+      "provider": "google",
+      "url": "https://huggingface.co/google/gemma-4-31B-it",
+      "configUrl": "https://huggingface.co/google/gemma-4-31B-it/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/google/gemma-4-31B-it",
+      "paramsB": 31.273,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 16,
+      "headDim": 256,
+      "layers": 60,
+      "kvBytesPerToken": 901120,
+      "nativePrecision": "bf16",
+      "kvNote": "Верхняя оценка KV-кэша BF16. Учитывает размеры голов отдельных слоёв, без экономии за счёт окна и совместного использования K/V.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 62546338248,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/google/gemma-4-31B-it/tree/main"
+        },
+        {
+          "id": "q4-0",
+          "label": "Q4_0 · GGUF",
+          "bits": 4,
+          "bytes": 17992313088,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-31B-it-GGUF/blob/main/gemma-4-31B-it-Q4_0.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 32635676896,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gemma-4-31B-it-GGUF/blob/main/gemma-4-31B-it-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "t-pro-2-1",
+      "name": "T‑Pro 2.1",
+      "provider": "Т‑Технологии",
+      "url": "https://huggingface.co/t-tech/T-pro-it-2.1",
+      "configUrl": "https://huggingface.co/t-tech/T-pro-it-2.1/blob/a677a7c27bb8820c816fbcf578d912acedcf4439/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/t-tech/T-pro-it-2.1",
+      "paramsB": 32.76,
+      "contextTokens": 32768,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 64,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 64,
+      "notes": [
+        "Следование инструкциям и вызов функций. В карточке указан рабочий контекст 32 768 токенов, в config.json — предел 40 960."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 19761766048,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-pro-it-2.1-GGUF/blob/cf18787d8901c26ca9334812e7ff8070f2ddab4a/T-pro-it-2.1-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 34816397344,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-pro-it-2.1-GGUF/blob/cf18787d8901c26ca9334812e7ff8070f2ddab4a/T-pro-it-2.1-Q8_0.gguf"
+        },
+        {
+          "id": "fp16",
+          "label": "FP16 / BF16 · Safetensors",
+          "bytes": 65519270000,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-pro-it-2.1/tree/a677a7c27bb8820c816fbcf578d912acedcf4439",
+          "note": "Только файлы весов Safetensors (bfloat16)."
+        }
+      ]
+    },
+    {
+      "key": "deepseek-r1-distill-qwen-32b",
+      "name": "DeepSeek-R1-Distill-Qwen-32B",
+      "provider": "DeepSeek",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "configUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B/blob/711ad2ea6aa40cfca18895e8aca02ab92df1a746/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B/blob/711ad2ea6aa40cfca18895e8aca02ab92df1a746/LICENSE",
+      "paramsB": 32.8,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "reasoning"
+      ],
+      "attentionHeads": 40,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 64,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 65527841532,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B/tree/711ad2ea6aa40cfca18895e8aca02ab92df1a746"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 19851335584,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF/blob/1938d05cc893a60f37be1dc16e7465038f4fca63/DeepSeek-R1-Distill-Qwen-32B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 34820884384,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF/blob/1938d05cc893a60f37be1dc16e7465038f4fca63/DeepSeek-R1-Distill-Qwen-32B-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-6-35b-a3b",
+      "name": "Qwen3.6-35B-A3B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/345d467b117d1fd5eda9b879a5988de9ae5f47a7/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/345d467b117d1fd5eda9b879a5988de9ae5f47a7/LICENSE",
+      "paramsB": 35,
+      "activeParamsB": 3,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 16,
+      "layers": 40,
+      "nativePrecision": "bf16",
+      "kvNote": "Память зависит от полного внимания и отдельного рекуррентного состояния. Нужен замер на выбранном движке.",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расширенный контекст требует настройки по карточке модели.",
+        "Gated Attention + Gated DeltaNet"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 71903776776,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF UD-Q4_K_M",
+          "bits": 4,
+          "bytes": 22134528992,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 36903140320,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-Q8_0.gguf"
+        },
+        {
+          "id": "fp8",
+          "label": "FP8",
+          "bits": 8,
+          "bytes": 37463662160,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8/tree/c653bba46dfa06e9658dcc0b0dc87fe4685f14a2"
+        }
+      ]
+    },
+    {
+      "key": "t-search",
+      "name": "T‑Search",
+      "provider": "Т‑Технологии",
+      "url": "https://huggingface.co/t-tech/T-Search",
+      "configUrl": "https://huggingface.co/t-tech/T-Search/blob/bf0b272e0f69921ec39040807336602758448099/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/t-tech/T-Search",
+      "paramsB": 35.505,
+      "activeParamsB": 3,
+      "contextTokens": 32768,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 16,
+      "kvHeads": 2,
+      "headDim": 256,
+      "layers": 40,
+      "notes": [
+        "Агентный поиск по корпусу через официальный T‑Search harness. Один раунд рассчитан примерно на 32 тыс. токенов при лимите конфигурации 262 144. Активные параметры указаны по базовой Qwen3.6‑35B‑A3B."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 21713463136,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-Search-GGUF/blob/5e5a39987b20533c6bf09ca10d3c0c6e81eae067/T-Search-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 37802149728,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-Search-GGUF/blob/5e5a39987b20533c6bf09ca10d3c0c6e81eae067/T-Search-Q8_0.gguf"
+        },
+        {
+          "id": "fp16",
+          "label": "FP16 / BF16 · Safetensors",
+          "bytes": 71903776424,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/t-tech/T-Search/tree/bf0b272e0f69921ec39040807336602758448099",
+          "note": "Только файлы весов Safetensors (bfloat16)."
+        }
+      ]
+    },
+    {
+      "key": "gigachat-4-37b",
+      "name": "GigaChat 4 37B‑A4B",
+      "provider": "ai-sage",
+      "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B",
+      "configUrl": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/blob/1b4ca599016ae8171b67e288811146219c93eea7/config.json",
+      "license": "Noncommercial License 1.0",
+      "licenseUrl": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/blob/main/LICENSE.txt",
+      "paramsB": 37,
+      "activeParamsB": 4,
+      "contextTokens": 1048576,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 32,
+      "headDim": 192,
+      "layers": 32,
+      "notes": [
+        "Опубликованная лицензия предусматривает некоммерческое использование. Модель использует разреженное MLA и линейное внимание. Для оценки памяти нужен совместимый рантайм и замер.",
+        "Проверьте поддержку архитектуры и формата в конкретной версии движка."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 23253069824,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B-GGUF/blob/833bd9ec0f37a08bb16f142a915092cc27f8df72/GigaChat4-37B-A4B-Q4_K_M/GigaChat4-37B-A4B-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 40737835008,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B-GGUF/blob/833bd9ec0f37a08bb16f142a915092cc27f8df72/GigaChat4-37B-A4B-Q8_0/GigaChat4-37B-A4B-Q8_0.gguf"
+        },
+        {
+          "id": "native",
+          "label": "Формат из публикации",
+          "bytes": 40037404232,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/tree/1b4ca599016ae8171b67e288811146219c93eea7",
+          "note": "Только файлы весов Safetensors (fp8)."
+        }
+      ]
+    },
+    {
+      "key": "phi-3-5-moe-instruct",
+      "name": "Phi-3.5 MoE Instruct",
+      "provider": "microsoft",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-MoE-instruct",
+      "configUrl": "https://huggingface.co/microsoft/Phi-3.5-MoE-instruct/blob/main/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/microsoft/Phi-3.5-MoE-instruct",
+      "paramsB": 41.873,
+      "activeParamsB": 6.6,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "reasoning"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 32,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 83746556168,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/microsoft/Phi-3.5-MoE-instruct/tree/main"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 25345994592,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Phi-3.5-MoE-instruct-GGUF/blob/main/Phi-3.5-MoE-instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 44499765088,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Phi-3.5-MoE-instruct-GGUF/blob/main/Phi-3.5-MoE-instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "key": "llama-3-3-70b-instruct",
+      "name": "Llama 3.3 70B Instruct",
+      "provider": "meta-llama",
+      "url": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct",
+      "configUrl": "https://huggingface.co/unsloth/Llama-3.3-70B-Instruct/blob/main/config.json",
+      "license": "Llama 3.3 Community License",
+      "licenseUrl": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/LICENSE",
+      "paramsB": 70.554,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code"
+      ],
+      "attentionHeads": 64,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 80,
+      "nativePrecision": "bf16",
+      "notes": [
+        "Для скачивания оригинальных весов на Hugging Face требуется принять условия доступа."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 141107497872,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 42520398432,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Llama-3.3-70B-Instruct-GGUF/blob/8f14c5c5d06fca109ff16f94496147a8479711de/Llama-3.3-70B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 74975055008,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/bartowski/Llama-3.3-70B-Instruct-GGUF/tree/main/Llama-3.3-70B-Instruct-Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "aliceai-foundation-80b-base",
+      "name": "AliceAI Foundation 80B‑A3B Base",
+      "provider": "Яндекс",
+      "url": "https://huggingface.co/yandex/AliceAI-Foundation-80B-A3B-Base",
+      "configUrl": "https://huggingface.co/yandex/AliceAI-Foundation-80B-A3B-Base/blob/6feae06f7971c4e3c739c9630f3d22a058030643/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/yandex/AliceAI-Foundation-80B-A3B-Base",
+      "paramsB": 80,
+      "activeParamsB": 3,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 16,
+      "kvHeads": 2,
+      "headDim": 256,
+      "layers": 48,
+      "notes": [
+        "Базовые веса для дообучения. Авторы публикуют отдельный плагин для vLLM. Гибридное внимание требует проверки памяти на выбранном рантайме.",
+        "Проверьте поддержку архитектуры и формата в конкретной версии движка."
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "Формат из публикации",
+          "bytes": 162573021056,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/yandex/AliceAI-Foundation-80B-A3B-Base/tree/6feae06f7971c4e3c739c9630f3d22a058030643",
+          "note": "Только файлы весов Safetensors (как опубликовано автором)."
+        }
+      ]
+    },
+    {
+      "key": "glm-4-5-air",
+      "name": "GLM-4.5-Air",
+      "provider": "Z.ai",
+      "url": "https://huggingface.co/zai-org/GLM-4.5-Air",
+      "configUrl": "https://huggingface.co/zai-org/GLM-4.5-Air/blob/a24ceef6ce4f3536971efe9b778bdaa1bab18daa/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/zai-org/GLM-4.5-Air",
+      "paramsB": 106,
+      "activeParamsB": 12,
+      "contextTokens": 131072,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 96,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 46,
+      "nativePrecision": "bf16",
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 220939943456,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/zai-org/GLM-4.5-Air/tree/a24ceef6ce4f3536971efe9b778bdaa1bab18daa"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 72975748384,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/GLM-4.5-Air-GGUF/tree/506d64aa8c5cfe9dbbf00bc7a15739438f83204d/Q4_K_M"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 117456506240,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/GLM-4.5-Air-GGUF/tree/506d64aa8c5cfe9dbbf00bc7a15739438f83204d/Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "llama-4-scout-17b-16e-instruct",
+      "name": "Llama 4 Scout",
+      "provider": "meta-llama",
+      "url": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "configUrl": "https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct/blob/main/config.json",
+      "license": "Llama 4 Community License",
+      "licenseUrl": "https://github.com/meta-llama/llama-models/blob/main/models/llama4/LICENSE",
+      "paramsB": 108.642,
+      "activeParamsB": 17,
+      "contextTokens": 10485760,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "vision"
+      ],
+      "attentionHeads": 40,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 48,
+      "kvBytesPerToken": 196608,
+      "nativePrecision": "bf16",
+      "kvNote": "Верхняя оценка KV-кэша BF16 для полного внимания на всех слоях. Скользящее окно может уменьшить реальный расход.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Для скачивания оригинальных весов на Hugging Face требуется принять условия доступа.",
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память."
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16 · Safetensors",
+          "bits": 16,
+          "bytes": 217283738720,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bits": 4,
+          "bytes": 65359897952,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF/tree/main"
+        }
+      ]
+    },
+    {
+      "key": "gpt-oss-120b",
+      "name": "gpt-oss-120b",
+      "provider": "openai",
+      "url": "https://huggingface.co/openai/gpt-oss-120b",
+      "configUrl": "https://huggingface.co/openai/gpt-oss-120b/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/openai/gpt-oss-120b",
+      "paramsB": 116.829,
+      "activeParamsB": 5.13,
+      "contextTokens": 131072,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 64,
+      "kvHeads": 8,
+      "headDim": 64,
+      "layers": 36,
+      "kvBytesPerToken": 73728,
+      "nativePrecision": "mxfp4",
+      "kvNote": "Верхняя оценка KV-кэша BF16 для полного внимания на всех слоях. Скользящее окно может уменьшить реальный расход.",
+      "kvEngines": [
+        "llamacpp",
+        "vllm"
+      ],
+      "notes": [
+        "Исходные веса используют MXFP4 для экспертов и BF16 для остальных слоёв."
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "MXFP4 · Safetensors",
+          "bits": 4,
+          "bytes": 65248893184,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/openai/gpt-oss-120b/tree/main"
+        },
+        {
+          "id": "mxfp4-gguf",
+          "label": "MXFP4 · GGUF",
+          "bits": 4,
+          "bytes": 63387346208,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/blob/main/gpt-oss-120b-MXFP4.gguf"
+        }
+      ]
+    },
+    {
+      "key": "mistral-small-4-119b-2603",
+      "name": "Mistral Small 4 119B",
+      "provider": "mistralai",
+      "url": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
+      "configUrl": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603/blob/main/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
+      "paramsB": 119.401,
+      "activeParamsB": 6.5,
+      "contextTokens": 262144,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "kvHeads": 32,
+      "headDim": 128,
+      "layers": 36,
+      "kvBytesPerToken": 23040,
+      "nativePrecision": "fp8",
+      "kvNote": "Сжатый MLA-кэш BF16 в vLLM. При тензорном параллелизме кэш может храниться на каждой карте.",
+      "kvEngines": [
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расчёт для текстовых запросов. Изображения и аудио могут требовать дополнительную память.",
+        "Исходные веса содержат тензоры FP8 и BF16.",
+        "Предел контекста взят из карточки модели. Максимум позиции в конфигурации выше."
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "FP8 · Safetensors",
+          "bits": 8,
+          "bytes": 120922973936,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603/tree/main"
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bits": 8,
+          "bytes": 126472999072,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/tree/main/Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "qwen3-5-122b-a10b",
+      "name": "Qwen3.5-122B-A10B",
+      "provider": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B",
+      "configUrl": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B/blob/dc4d348443bc740c68e2d77492492c11606384d5/config.json",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B/blob/dc4d348443bc740c68e2d77492492c11606384d5/LICENSE",
+      "paramsB": 122,
+      "activeParamsB": 10,
+      "contextTokens": 262144,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 32,
+      "layers": 48,
+      "nativePrecision": "bf16",
+      "kvNote": "Память зависит от полного внимания и отдельного рекуррентного состояния. Нужен замер на выбранном движке.",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Расширенный контекст требует настройки по карточке модели.",
+        "Gated Attention + Gated DeltaNet"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 250173250864,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B/tree/dc4d348443bc740c68e2d77492492c11606384d5"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 76536964608,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.5-122B-A10B-GGUF/tree/51eab4d59d53f573fb9206cb3ce613f1d0aa392b/Q4_K_M"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 129871935104,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/Qwen3.5-122B-A10B-GGUF/tree/51eab4d59d53f573fb9206cb3ce613f1d0aa392b/Q8_0"
+        },
+        {
+          "id": "fp8",
+          "label": "FP8",
+          "bits": 8,
+          "bytes": 127163011832,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B-FP8/tree/a099dee70ccfcd8d5dda56aaa0b60cb8ecadabc9"
+        },
+        {
+          "id": "gptq-int4",
+          "label": "GPTQ INT4",
+          "bits": 4,
+          "bytes": 78864326320,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B-GPTQ-Int4/tree/30cd92cba9707a9aba09d1e490ed4b66b78e9606"
+        }
+      ]
+    },
+    {
+      "key": "minimax-m2-7",
+      "name": "MiniMax-M2.7",
+      "provider": "MiniMax",
+      "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7",
+      "configUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7/blob/0a6536713b0b03f3be97494e5cf8d22f668a3164/config.json",
+      "license": "MiniMax Non-Commercial License",
+      "licenseUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7/blob/0a6536713b0b03f3be97494e5cf8d22f668a3164/LICENSE",
+      "paramsB": 230,
+      "activeParamsB": 10,
+      "contextTokens": 204800,
+      "architecture": "gqa",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 48,
+      "kvHeads": 8,
+      "headDim": 128,
+      "layers": 62,
+      "nativePrecision": "fp8",
+      "variants": [
+        {
+          "id": "native",
+          "label": "FP8 (исходные веса)",
+          "bits": 8,
+          "bytes": 230134260592,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7/tree/0a6536713b0b03f3be97494e5cf8d22f668a3164"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF UD-Q4_K_M",
+          "bits": 4,
+          "bytes": 140169905504,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/MiniMax-M2.7-GGUF/tree/d2a05ccf69491b03db0cc40b335aec14bdaf7198/UD-Q4_K_M"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 243136872992,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/MiniMax-M2.7-GGUF/tree/d2a05ccf69491b03db0cc40b335aec14bdaf7198/Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "deepseek-v4-flash",
+      "name": "DeepSeek-V4-Flash",
+      "provider": "DeepSeek",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash",
+      "configUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/LICENSE",
+      "paramsB": 284,
+      "activeParamsB": 13,
+      "contextTokens": 1048576,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 64,
+      "layers": 43,
+      "nativePrecision": "fp4-fp8",
+      "kvNote": "Сжатые и разреженные блоки используют разные форматы кеша.",
+      "notes": [
+        "Сжатое и разреженное внимание"
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "FP4 + FP8 (исходные веса)",
+          "bits": 4,
+          "bytes": 159617149040,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/tree/60d8d70770c6776ff598c94bb586a859a38244f1"
+        }
+      ]
+    },
+    {
+      "key": "glm-5-3-flash",
+      "name": "GLM-5.3-Flash",
+      "provider": "Z.ai",
+      "url": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+      "configUrl": "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/LICENSE",
+      "paramsB": 320,
+      "activeParamsB": 18,
+      "contextTokens": 1048576,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 64,
+      "layers": 45,
+      "nativePrecision": "fp8",
+      "kvNote": "Для оценки нужны разреженный индексатор и рекуррентное состояние в выбранном движке.",
+      "textOnlyEstimate": true,
+      "notes": [
+        "Линейное внимание + DSA"
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "FP8 (исходные веса)",
+          "bits": 8,
+          "bytes": 328337455672,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/zai-org/GLM-5.3-Flash/tree/46a050bec13002ad29ee795c16e61cf4fa3c4a9c"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 340981966208,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF/tree/a38483c8cd5df544f53d70fb281afe97369d5ab6/Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "minimax-m3-1-flash",
+      "name": "MiniMax-M3.1-Flash",
+      "provider": "MiniMax",
+      "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+      "configUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/ce7f4df87d2e05262f5775f373dac4772f134041/config.json",
+      "license": "MiniMax Community License",
+      "licenseUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/ce7f4df87d2e05262f5775f373dac4772f134041/LICENSE",
+      "paramsB": 428,
+      "activeParamsB": 23,
+      "contextTokens": 1000000,
+      "architecture": "hybrid",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 64,
+      "layers": 60,
+      "nativePrecision": "mxfp8",
+      "kvNote": "Движок должен поддерживать MiniMax Sparse Attention. Размер кеша зависит от реализации.",
+      "textOnlyEstimate": true,
+      "notes": [
+        "MiniMax Sparse Attention"
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "MXFP8 (исходные веса)",
+          "bits": 8,
+          "bytes": 250116419880,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/tree/ce7f4df87d2e05262f5775f373dac4772f134041"
+        }
+      ]
+    },
+    {
+      "key": "deepseek-r1-0528",
+      "name": "DeepSeek-R1-0528",
+      "provider": "DeepSeek",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528",
+      "configUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/4236a6af538feda4548eca9ab308586007567f52/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/4236a6af538feda4548eca9ab308586007567f52/LICENSE",
+      "paramsB": 671,
+      "activeParamsB": 37,
+      "contextTokens": 131072,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 128,
+      "layers": 61,
+      "kvBytesPerToken": 70272,
+      "nativePrecision": "fp8",
+      "kvNote": "Оценка сжатого KV в BF16/FP16 для MLA в vLLM. Блоки аллокатора и дополнительные буферы учитываются отдельно.",
+      "kvEngines": [
+        "vllm"
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "FP8 (исходные веса)",
+          "bits": 8,
+          "bytes": 688586727753,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/tree/4236a6af538feda4548eca9ab308586007567f52"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 404941900832,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/72f5d5bd7f0821bc0be039b094cc1501bdbf232a/Q4_K_M"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 713286522336,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-R1-0528-GGUF/tree/72f5d5bd7f0821bc0be039b094cc1501bdbf232a/Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "deepseek-v3-2",
+      "name": "DeepSeek-V3.2",
+      "provider": "DeepSeek",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2",
+      "configUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/LICENSE",
+      "paramsB": 671,
+      "activeParamsB": 37,
+      "contextTokens": 131072,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 128,
+      "layers": 61,
+      "nativePrecision": "fp8",
+      "kvNote": "Для расчёта нужны буферы разреженного индексатора и схема хранения конкретного движка.",
+      "notes": [
+        "MLA + DSA"
+      ],
+      "variants": [
+        {
+          "id": "native",
+          "label": "FP8 (исходные веса)",
+          "bits": 8,
+          "bytes": 689483049129,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/tree/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 405398024320,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-V3.2-GGUF/tree/a787696863bafd5c736955ef81cc869a0bf6178a/Q4_K_M"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 713286531616,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/DeepSeek-V3.2-GGUF/tree/a787696863bafd5c736955ef81cc869a0bf6178a/Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "gigachat-3-1-ultra",
+      "name": "GigaChat 3.1 Ultra",
+      "provider": "ai-sage",
+      "url": "https://huggingface.co/ai-sage/GigaChat3.1-702B-A36B",
+      "configUrl": "https://huggingface.co/ai-sage/GigaChat3.1-702B-A36B/blob/50bb0c401d86395c45e0ac79bb1f3d751eadefa6/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/ai-sage/GigaChat3.1-702B-A36B",
+      "paramsB": 702.044,
+      "activeParamsB": 36,
+      "contextTokens": 262144,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "ru"
+      ],
+      "attentionHeads": 64,
+      "kvHeads": 64,
+      "headDim": 192,
+      "layers": 64,
+      "notes": [
+        "Модель для кластера. В GGUF приведён размер всех частей выбранного набора весов. В конфигурации указано MLA, используемый кеш зависит от рантайма."
+      ],
+      "variants": [
+        {
+          "id": "q4-k-m",
+          "label": "Q4_K_M · GGUF",
+          "bytes": 423874484064,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat3.1-702B-A36B-GGUF/tree/da1ffd776aa84fb1422feba51dbbe8795bf857cd/GigaChat3.1-702B-A36B-q4_K_M",
+          "note": "Сумма 9 частей весов одного формата."
+        },
+        {
+          "id": "q8-0",
+          "label": "Q8_0 · GGUF",
+          "bytes": 746259792480,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat3.1-702B-A36B-GGUF/tree/da1ffd776aa84fb1422feba51dbbe8795bf857cd/GigaChat3.1-702B-A36B-q8_0",
+          "note": "Сумма 16 частей весов одного формата."
+        },
+        {
+          "id": "native",
+          "label": "Формат из публикации",
+          "bytes": 719519022280,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/ai-sage/GigaChat3.1-702B-A36B/tree/50bb0c401d86395c45e0ac79bb1f3d751eadefa6",
+          "note": "Только файлы весов Safetensors (fp8)."
+        }
+      ]
+    },
+    {
+      "key": "glm-5",
+      "name": "GLM-5",
+      "provider": "Z.ai",
+      "url": "https://huggingface.co/zai-org/GLM-5",
+      "configUrl": "https://huggingface.co/zai-org/GLM-5/blob/c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2/config.json",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/zai-org/GLM-5",
+      "paramsB": 744,
+      "activeParamsB": 40,
+      "contextTokens": 202752,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "code",
+        "reasoning"
+      ],
+      "attentionHeads": 64,
+      "layers": 78,
+      "nativePrecision": "bf16",
+      "kvNote": "Для расчёта нужны буферы разреженного индексатора и схема хранения конкретного движка.",
+      "notes": [
+        "MLA + DSA"
+      ],
+      "variants": [
+        {
+          "id": "fp16",
+          "label": "BF16",
+          "bits": 16,
+          "bytes": 1507735819176,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/zai-org/GLM-5/tree/c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2"
+        },
+        {
+          "id": "q4-k-m",
+          "label": "GGUF Q4_K_M",
+          "bits": 4,
+          "bytes": 455879275712,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/GLM-5-GGUF/tree/ff5c55c3470d73e038cc33301d66f197b679660e/Q4_K_M"
+        },
+        {
+          "id": "q8-0",
+          "label": "GGUF Q8_0",
+          "bits": 8,
+          "bytes": 801344964608,
+          "engines": [
+            "llamacpp"
+          ],
+          "sourceUrl": "https://huggingface.co/unsloth/GLM-5-GGUF/tree/ff5c55c3470d73e038cc33301d66f197b679660e/Q8_0"
+        }
+      ]
+    },
+    {
+      "key": "kimi-k2-6",
+      "name": "Kimi-K2.6",
+      "provider": "Moonshot AI",
+      "url": "https://huggingface.co/moonshotai/Kimi-K2.6",
+      "configUrl": "https://huggingface.co/moonshotai/Kimi-K2.6/blob/7eb5002f6aadc958aed6a9177b7ed26bb94011bb/config.json",
+      "license": "Modified MIT",
+      "licenseUrl": "https://huggingface.co/moonshotai/Kimi-K2.6/blob/7eb5002f6aadc958aed6a9177b7ed26bb94011bb/LICENSE",
+      "paramsB": 1000,
+      "activeParamsB": 32,
+      "contextTokens": 262144,
+      "architecture": "mla",
+      "focus": [
+        "general",
+        "code",
+        "reasoning",
+        "vision"
+      ],
+      "attentionHeads": 64,
+      "layers": 61,
+      "kvBytesPerToken": 70272,
+      "nativePrecision": "int4",
+      "kvNote": "Оценка сжатого KV в BF16/FP16 для MLA в vLLM. Блоки аллокатора и дополнительные буферы учитываются отдельно.",
+      "kvEngines": [
+        "vllm"
+      ],
+      "textOnlyEstimate": true,
+      "variants": [
+        {
+          "id": "native",
+          "label": "INT4 эксперты (исходные веса)",
+          "bits": 4,
+          "bytes": 595177988208,
+          "engines": [
+            "vllm"
+          ],
+          "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K2.6/tree/7eb5002f6aadc958aed6a9177b7ed26bb94011bb"
+        }
+      ]
+    }
+  ],
+  "benchmarks": [
+    {
+      "modelKey": "llama-2-7b",
+      "modelName": "Llama 2 7B",
+      "variantId": "q4-0",
+      "variantLabel": "Q4_0",
+      "artifactUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf",
+      "gpuId": "rtx3090",
+      "board": "RTX 3090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 5560.06,
+      "decode": 161.89,
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13960712",
+      "conditions": "Стенд llama.cpp. llama.cpp / CUDA, c76b420, pp512 / tg128, история 0 токенов, один запрос. GGUF TheBloke Llama 2 7B, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU",
+      "referenceWeightsGiB": 3.563060462474823
+    },
+    {
+      "modelKey": "llama-2-7b",
+      "modelName": "Llama 2 7B",
+      "variantId": "q4-0",
+      "variantLabel": "Q4_0",
+      "artifactUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf",
+      "gpuId": "rtx4090",
+      "board": "RTX 4090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 14770.63,
+      "decode": 188.96,
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14016393",
+      "conditions": "Стенд llama.cpp. llama.cpp / CUDA, b6098 (224145325), pp512 / tg128, история 0 токенов, один запрос. GGUF TheBloke Llama 2 7B, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU. CUDA 12.9.86, драйвер 575.64.03-1",
+      "referenceWeightsGiB": 3.563060462474823
+    },
+    {
+      "modelKey": "llama-2-7b",
+      "modelName": "Llama 2 7B",
+      "variantId": "q4-0",
+      "variantLabel": "Q4_0",
+      "artifactUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf",
+      "gpuId": "rtx5090",
+      "board": "RTX 5090 32 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 14970.15,
+      "decode": 300.4,
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14761847",
+      "conditions": "Стенд llama.cpp. llama.cpp / CUDA, b6824 (8cf6b42), pp512 / tg128, история 0 токенов, один запрос. GGUF TheBloke Llama 2 7B, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU. Zotac Arctic Storm, 450 Вт",
+      "referenceWeightsGiB": 3.563060462474823
+    },
+    {
+      "modelKey": "llama-2-7b",
+      "modelName": "Llama 2 7B",
+      "variantId": "q4-0",
+      "variantLabel": "Q4_0",
+      "artifactUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf",
+      "gpuId": "a10080",
+      "board": "A100 SXM4 80 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 5422.2,
+      "decode": 215.11,
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14978771",
+      "conditions": "Стенд llama.cpp. llama.cpp / CUDA, b7071 (24dc769), pp512 / tg128, история 0 токенов, один запрос. GGUF TheBloke Llama 2 7B, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU. CUDA 13.0, драйвер 580.95.05",
+      "referenceWeightsGiB": 3.563060462474823
+    },
+    {
+      "modelKey": "llama-2-7b",
+      "modelName": "Llama 2 7B",
+      "variantId": "q4-0",
+      "variantLabel": "Q4_0",
+      "artifactUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf",
+      "gpuId": "h10080",
+      "board": "H100 SXM 80 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 11564.03,
+      "decode": 328.7,
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14978771",
+      "conditions": "Стенд llama.cpp. llama.cpp / CUDA, b7073 (1411d92), pp512 / tg128, история 0 токенов, один запрос. GGUF TheBloke Llama 2 7B, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU. CUDA 13.0, драйвер 580.95.05",
+      "referenceWeightsGiB": 3.563060462474823
+    },
+    {
+      "modelKey": "llama-2-7b",
+      "modelName": "Llama 2 7B",
+      "variantId": "q4-0",
+      "variantLabel": "Q4_0",
+      "artifactUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf",
+      "gpuId": "h10080",
+      "board": "H100 PCIe 80 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 8457.52,
+      "decode": 229.85,
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14322934",
+      "conditions": "Стенд llama.cpp. llama.cpp / CUDA, b6392 (5143fa8), pp512 / tg128, история 0 токенов, один запрос. GGUF TheBloke Llama 2 7B, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU. CUDA 12.8, драйвер 570.133.20",
+      "referenceWeightsGiB": 3.563060462474823
+    },
+    {
+      "modelKey": "llama-2-7b",
+      "modelName": "Llama 2 7B",
+      "variantId": "q4-0",
+      "variantLabel": "Q4_0",
+      "artifactUrl": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/blob/b4e04e128f421c93a5f1e34ac4d7ca9b0af47b80/llama-2-7b.Q4_0.gguf",
+      "gpuId": "h200",
+      "board": "H200 141 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 11633.96,
+      "decode": 337.6,
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14978771",
+      "conditions": "Стенд llama.cpp. llama.cpp / CUDA, b7073 (1411d92), pp512 / tg128, история 0 токенов, один запрос. GGUF TheBloke Llama 2 7B, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU. CUDA 13.0, драйвер 580.95.05",
+      "referenceWeightsGiB": 3.563060462474823
+    },
+    {
+      "modelKey": "mistral-small-3-2-24b-instruct-2506",
+      "modelName": "Mistral Small 3.2 24B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/blob/b750ec2299225e492f1bd27cab88a0a595fa848f/Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+      "gpuId": "rtx3090",
+      "board": "NVIDIA GeForce RTX 3090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 1897.06,
+      "decode": 53.15,
+      "sourceUrl": "https://localllmadvisor.com/can-run/mistral-small-3-2-24b-on-rtx-3090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора.",
+      "referenceWeightsGiB": 13.349505931138992
+    },
+    {
+      "modelKey": "qwen3-5-9b",
+      "modelName": "Qwen3.5-9B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+      "gpuId": "rtx3090",
+      "board": "NVIDIA GeForce RTX 3090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 16384,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 4027.01,
+      "decode": 113.85,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-5-9b-on-rtx-3090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 16384 токенов, один запрос. GGUF unsloth/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "qwen3-6-35b-a3b",
+      "modelName": "Qwen3.6-35B-A3B",
+      "variantId": "q4-k-m",
+      "variantLabel": "UD-Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "gpuId": "rtx3090",
+      "board": "NVIDIA GeForce RTX 3090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 4053.33,
+      "decode": 158.97,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-6-35b-a3b-on-rtx-3090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "qwen3-8-27b",
+      "modelName": "Qwen3.8-27B",
+      "variantId": "q4-k-m",
+      "variantLabel": "UD-Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q4_K_M.gguf",
+      "gpuId": "rtx3090",
+      "board": "NVIDIA GeForce RTX 3090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 1506.69,
+      "decode": 42.9,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-8-27b-on-rtx-3090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "mistral-small-3-2-24b-instruct-2506",
+      "modelName": "Mistral Small 3.2 24B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/blob/b750ec2299225e492f1bd27cab88a0a595fa848f/Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+      "gpuId": "rtx4090",
+      "board": "NVIDIA GeForce RTX 4090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 3302.93,
+      "decode": 61.56,
+      "sourceUrl": "https://localllmadvisor.com/can-run/mistral-small-3-2-24b-on-rtx-4090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора.",
+      "referenceWeightsGiB": 13.349505931138992
+    },
+    {
+      "modelKey": "qwen3-5-9b",
+      "modelName": "Qwen3.5-9B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+      "gpuId": "rtx4090",
+      "board": "NVIDIA GeForce RTX 4090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 16384,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 9525.47,
+      "decode": 130.79,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-5-9b-on-rtx-4090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 16384 токенов, один запрос. GGUF unsloth/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "qwen3-6-35b-a3b",
+      "modelName": "Qwen3.6-35B-A3B",
+      "variantId": "q4-k-m",
+      "variantLabel": "UD-Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "gpuId": "rtx4090",
+      "board": "NVIDIA GeForce RTX 4090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 7962.13,
+      "decode": 190.49,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-6-35b-a3b-on-rtx-4090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "qwen3-8-27b",
+      "modelName": "Qwen3.8-27B",
+      "variantId": "q4-k-m",
+      "variantLabel": "UD-Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q4_K_M.gguf",
+      "gpuId": "rtx4090",
+      "board": "NVIDIA GeForce RTX 4090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 3417.14,
+      "decode": 50.71,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-8-27b-on-rtx-4090-24gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "mistral-small-3-2-24b-instruct-2506",
+      "modelName": "Mistral Small 3.2 24B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/blob/b750ec2299225e492f1bd27cab88a0a595fa848f/Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+      "gpuId": "rtx5090",
+      "board": "NVIDIA GeForce RTX 5090 32 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 5184.84,
+      "decode": 101.14,
+      "sourceUrl": "https://localllmadvisor.com/can-run/mistral-small-3-2-24b-on-rtx-5090-32gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора.",
+      "referenceWeightsGiB": 13.349505931138992
+    },
+    {
+      "modelKey": "qwen3-5-9b",
+      "modelName": "Qwen3.5-9B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+      "gpuId": "rtx5090",
+      "board": "NVIDIA GeForce RTX 5090 32 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 16384,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 10365.19,
+      "decode": 205.18,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-5-9b-on-rtx-5090-32gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 16384 токенов, один запрос. GGUF unsloth/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "qwen3-6-35b-a3b",
+      "modelName": "Qwen3.6-35B-A3B",
+      "variantId": "q4-k-m",
+      "variantLabel": "UD-Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "gpuId": "rtx5090",
+      "board": "NVIDIA GeForce RTX 5090 32 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 9602.39,
+      "decode": 256.87,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-6-35b-a3b-on-rtx-5090-32gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора. Высокий разброс обработки входа в трёх повторах."
+    },
+    {
+      "modelKey": "qwen3-8-27b",
+      "modelName": "Qwen3.8-27B",
+      "variantId": "q4-k-m",
+      "variantLabel": "UD-Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q4_K_M.gguf",
+      "gpuId": "rtx5090",
+      "board": "NVIDIA GeForce RTX 5090 32 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 4629.32,
+      "decode": 82.51,
+      "sourceUrl": "https://localllmadvisor.com/can-run/qwen3-8-27b-on-rtx-5090-32gb.html",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, все слои на GPU, 3 повтора."
+    },
+    {
+      "modelKey": "llama-3-3-70b-instruct",
+      "modelName": "Llama 3.3 70B Instruct",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": "https://huggingface.co/unsloth/Llama-3.3-70B-Instruct-GGUF/blob/8f14c5c5d06fca109ff16f94496147a8479711de/Llama-3.3-70B-Instruct-Q4_K_M.gguf",
+      "gpuId": "rtx3090",
+      "board": "NVIDIA GeForce RTX 3090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "layer",
+      "devices": 2,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 512,
+      "generatedTokens": 128,
+      "prompt": 555.05,
+      "decode": 18.98,
+      "sourceUrl": "https://huggingface.co/datasets/LocalLLMAdvisor/local-llm-advisor-benchmarks/blob/main/own_measurements_multigpu.csv",
+      "conditions": "Local LLM Advisor · CC BY 4.0. llama.cpp / CUDA, b11658 (3e4dfa8f3), pp512 / tg128, история 0 токенов, один запрос. GGUF unsloth/Llama-3.3-70B-Instruct-GGUF/Llama-3.3-70B-Instruct-Q4_K_M.gguf, CUDA 12.8, отдельные pp512 и tg128, Flash Attention включён, разделение слоёв на две карты, 3 повтора."
+    },
+    {
+      "modelKey": "",
+      "modelName": "Meta-Llama-3-70B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": null,
+      "gpuId": "a10080",
+      "board": "A100 SXM 80 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 1024,
+      "generatedTokens": 1024,
+      "prompt": 796.81,
+      "decode": 24.33,
+      "sourceUrl": "https://github.com/XiongjieDai/GPU-Benchmarks-on-LLM-Inference#nvidia-professional-gpus-os-ubuntu-22042-lts-pytorch220-py-310-cuda-1211-on-runpod-snapshots-in-may-2024",
+      "conditions": "Замер разработчиков модели. llama.cpp / CUDA, версия в публикации, pp1024 / tg1024, история 0 токенов, один запрос. Исторический замер мая 2024 года. GGUF, отдельные pp1024 и tg1024, RunPod Ubuntu 22.04.2, CUDA 12.1.1. Версия llama.cpp в таблице не указана.",
+      "referenceOnly": true
+    },
+    {
+      "modelKey": "",
+      "modelName": "Meta-Llama-3-70B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": null,
+      "gpuId": "h10080",
+      "board": "H100 PCIe 80 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 1024,
+      "generatedTokens": 1024,
+      "prompt": 984.06,
+      "decode": 25.01,
+      "sourceUrl": "https://github.com/XiongjieDai/GPU-Benchmarks-on-LLM-Inference#nvidia-professional-gpus-os-ubuntu-22042-lts-pytorch220-py-310-cuda-1211-on-runpod-snapshots-in-may-2024",
+      "conditions": "Замер разработчиков модели. llama.cpp / CUDA, версия в публикации, pp1024 / tg1024, история 0 токенов, один запрос. Исторический замер мая 2024 года. GGUF, отдельные pp1024 и tg1024, RunPod Ubuntu 22.04.2, CUDA 12.1.1. Версия llama.cpp в таблице не указана.",
+      "referenceOnly": true
+    },
+    {
+      "modelKey": "",
+      "modelName": "Meta-Llama-3-70B",
+      "variantId": "q4-k-m",
+      "variantLabel": "Q4_K_M",
+      "artifactUrl": null,
+      "gpuId": "rtx4090",
+      "board": "RTX 4090 24 ГБ",
+      "engine": "llamacpp",
+      "layout": "layer",
+      "devices": 2,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 1024,
+      "generatedTokens": 1024,
+      "prompt": 905.38,
+      "decode": 19.06,
+      "sourceUrl": "https://github.com/XiongjieDai/GPU-Benchmarks-on-LLM-Inference#nvidia-gaming-gpus-os-ubuntu-22042-lts-pytorch220-py-310-cuda-1211-on-runpod-snapshots-in-may-2024",
+      "conditions": "Замер разработчиков модели. llama.cpp / CUDA, версия в публикации, pp1024 / tg1024, история 0 токенов, один запрос. Исторический замер мая 2024 года. GGUF, отдельные pp1024 и tg1024, RunPod Ubuntu 22.04.2, CUDA 12.1.1. Версия llama.cpp в таблице не указана.",
+      "referenceOnly": true
+    },
+    {
+      "modelKey": "",
+      "modelName": "Bonsai 2.5 27B",
+      "variantId": "pq2-0",
+      "variantLabel": "PQ2_0",
+      "artifactUrl": null,
+      "gpuId": "h10080",
+      "board": "H100 (версия GPU не указана)",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 2048,
+      "generatedTokens": 128,
+      "prompt": 3401,
+      "decode": 177,
+      "sourceUrl": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF#plain-decoding",
+      "conditions": "Замер разработчиков модели. llama.cpp PrismML / CUDA, версия в публикации, pp2048 / tg128, история 0 токенов, один запрос. GGUF, сборка PrismML, отдельные pp2048 и tg128, Flash Attention включён, без MTP, две серии по пять повторов. Результат относится к PQ2_0 на указанном движке.",
+      "referenceOnly": true
+    },
+    {
+      "modelKey": "",
+      "modelName": "Bonsai 2.5 27B",
+      "variantId": "pq2-0",
+      "variantLabel": "PQ2_0",
+      "artifactUrl": null,
+      "gpuId": "h200",
+      "board": "H200 141 ГБ",
+      "engine": "llamacpp",
+      "layout": "single",
+      "devices": 1,
+      "context": 0,
+      "parallel": 1,
+      "promptTokens": 2048,
+      "generatedTokens": 128,
+      "prompt": 3441,
+      "decode": 184,
+      "sourceUrl": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF#plain-decoding",
+      "conditions": "Замер разработчиков модели. llama.cpp PrismML / CUDA, версия в публикации, pp2048 / tg128, история 0 токенов, один запрос. GGUF, сборка PrismML, отдельные pp2048 и tg128, Flash Attention включён, без MTP, две серии по пять повторов. Результат относится к PQ2_0 на указанном движке.",
+      "referenceOnly": true
+    }
+  ]
+}

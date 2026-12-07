@@ -376,6 +376,11 @@ export function hardwareView(ideas, raw = {}, view = {}) {
   return `<div class="hardware-view">
     <h1>Подбор проектов по оборудованию</h1>
     <p class="idea-summary">Выберите оборудование и режим запуска. Подбор покажет, какие проекты подходят и чего не хватает.</p>
+    <div class="hardware-models-entry">
+      <a class="button secondary" href="./models/${view.linkedModel ? '?model='+encodeURIComponent(view.linkedModel.key) : ''}" data-page="models">Проверить модели на этом оборудовании</a>
+      ${view.linkedModel ? `<p>Выбрана карточка <strong>${safe(view.linkedModel.name)}</strong>. Память и токены в секунду можно сверить в справочнике моделей.</p>` : ''}
+    </div>
+    ${view.transferredBenchmark ? `<p class="artifact-note" data-model-benchmark-note>Скорости в расчёте перенесены из карточки <a href="./models/?model=${encodeURIComponent(view.transferredBenchmark.key)}" data-page="models">${safe(view.transferredBenchmark.modelName)}</a>. ${safe(view.transferredBenchmark.conditions)}</p>` : ''}
     ${hardwareForm(h, result)}
     ${result ? hardwareResults(ideas, result, view) : ''}
     ${hardwareMethod(result)}
