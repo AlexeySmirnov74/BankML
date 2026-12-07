@@ -5,8 +5,26 @@ import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pa
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const sourceIdeas=await read('data/ideas.json'),demos=await read('data/demos.json'),salary=await read('data/salaries.json');
 if(sourceIdeas.filter(i=>i.implementation?.status==='production').length!==70)throw Error('Need 70 bank publications');const report=await validateContent();
+const thumbnailDirectory='assets/projects-thumbnails';
+const thumbnailFiles=new Set(await readdir(thumbnailDirectory).catch(error=>{
+ if(error.code==='ENOENT')return [];
+ throw error;
+}));
+const thumbnailDescriptions=await read('data/project-thumbnails.json').catch(error=>{
+ if(error.code==='ENOENT')return {};
+ throw error;
+});
+const thumbnails=new Map();
+for(const idea of sourceIdeas){
+ const filename=idea.id+'.webp';
+ if(!thumbnailFiles.has(filename))continue;
+ const image=await readFile(thumbnailDirectory+'/'+filename);
+ const version=createHash('sha256').update(image).digest('hex').slice(0,12);
+ const description=typeof thumbnailDescriptions[idea.id]==='string'?thumbnailDescriptions[idea.id]:'';
+ thumbnails.set(idea.id,{version,description});
+}
 let health={};try{health=await read('.local/source-health.json')}catch{}
-const ideas=sourceIdeas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id)),...(health.results?.find(s=>s.url===i.implementation?.sourceUrl)?{sourceHealth:health.results.find(s=>s.url===i.implementation.sourceUrl)}:{})}));
+const ideas=sourceIdeas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id)),thumbnail:thumbnails.get(i.id),...(health.results?.find(s=>s.url===i.implementation?.sourceUrl)?{sourceHealth:health.results.find(s=>s.url===i.implementation.sourceUrl)}:{})}));
 const root=resolve(fileURLToPath(new URL('../',import.meta.url))),dist=resolve(root,'dist');if(dirname(dist)!==root||basename(dist)!=='dist')throw Error('Unsafe output');
 // dist is the only publishable output. Source files are never mutated by a build.
 await rm(dist,{recursive:true,force:true});await mkdir('dist/data/demos',{recursive:true});
@@ -14,7 +32,7 @@ await cp('assets','dist/assets',{recursive:true,filter:path=>basename(path)!=='s
 await cp('hosting/.htaccess','dist/.htaccess');await mkdir('dist/api',{recursive:true});await cp('server/health.php','dist/api/health.php');
 for(const name of['salaries.json','ideas.schema.json'])await cp('data/'+name,'dist/data/'+name);
 for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');
-const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
+const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
 await writeFile('dist/data/catalog.json',JSON.stringify(catalog)+'\n');
 await writeFile('dist/data/search-index.json',JSON.stringify(ideas.map(i=>searchEntry(i,demos.find(d=>d.id===i.id),i.guide)))+'\n');
 await writeFile('dist/data/source-health.json',JSON.stringify(health)+'\n');

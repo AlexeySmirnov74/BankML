@@ -2,6 +2,7 @@ import{guideOverview,resourceReasoning,environmentComparison}from'./handbook.js'
 import{businessIntro,economicsView,discoveryPlanView,architectureBankView,complianceBankView}from'./bank-views.js';
 import {demoOverview,demoData,demoQuality,demoControls} from './demo.js';
 import {money,compactMoney,num,ASSUMPTIONS} from './model.js';
+import {projectThumbnail} from './project-thumbnails.js';
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const pill=(text,cls='')=>`<span class="pill ${cls}">${esc(text)}</span>`;
 export const list=items=>`<ul class="detail-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -17,8 +18,11 @@ export function catalogView(idea,e,state,demo){
  const compared=state.compare.includes(idea.id);
  return `<div class="workspace-heading project-heading">
    <a class="project-back" href="./scenarios/" data-page="scenarios">Все сценарии</a>
-   <h1>${esc(idea.title)}</h1>
-   <p class="idea-summary">${esc(idea.summary)}</p>
+   <div class="project-lead">
+     <h1>${esc(idea.title)}</h1>
+     ${projectThumbnail(idea,true)}
+     <p class="idea-summary">${esc(idea.summary)}</p>
+   </div>
    ${implementationView(idea.implementation)}
    <div class="project-toolbar">
      <div class="project-actions"><button class="button primary" data-brief>Подготовить требования</button><button class="button secondary" data-compare="${idea.id}" aria-pressed="${compared}">${compared?'В сравнении':'Сравнить'}</button></div>
