@@ -35,11 +35,11 @@ test('План казначейства связывает срез, расчё�
   assert.match(discovery, /50 сущностей/);
   assert.match(discovery, /20\.11\.2026 в 09:00 МСК/);
   assert.match(data, /published_at, received_at и access/);
-  assert.match(data, /DOC-DEMO-17 сохранить версию 3\.2/);
+  assert.match(data, /DOC-26-17 сохранить версию 3\.2/);
   assert.match(mvp, /12,5% − 12% = \+0,5 п\.п\./);
   assert.match(mvp, /долю 30%/);
   assert.match(qa, /09:05 МСК/);
-  assert.match(qa, /DOC-DEMO-99/);
+  assert.match(qa, /DOC-26-99/);
   assert.match(pilot, /возврат к ручному обзору/);
   assert.match(pilot, /решение казначея/);
   assert.match(decision, /TCO за 36 месяцев/);
@@ -47,7 +47,7 @@ test('План казначейства связывает срез, расчё�
 
 test('Входные поля, испытания и возврат отличаются между типами моделей', () => {
   const ocr = projectPlan('ru-psb-payment-scan').map(step => JSON.stringify(step));
-  assert.match(ocr[1], /DOC-DEMO-42/);
+  assert.match(ocr[1], /DOC-SUPPLIER-INVOICE-01/);
   assert.match(ocr[3], /реквизит.*изображением/);
   assert.match(ocr[4], /ручного ввода/);
   const forecast = projectPlan('ru-alfa-atm-cash-forecast').map(step => JSON.stringify(step));

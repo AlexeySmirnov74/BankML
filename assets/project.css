@@ -124,6 +124,10 @@
   margin: 24px 0 8px;
 }
 
+.sample-table td:is([data-field="text"], [data-field="payload_text"], [data-field="recorded_text"], [data-field="staff_reply"]) {
+  white-space: pre-line;
+}
+
 .process-sequence {
   margin: 0;
   padding: 0;

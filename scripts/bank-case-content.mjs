@@ -2,10 +2,11 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { artifactSchema } from '../assets/demo.js';
 import { analogApproaches } from './bank-case-approaches.mjs';
 import { absolutRiskFactoryId, absolutRiskFactoryDemo, refineAbsolutRiskFactoryIdea, refineAbsolutRiskFactoryTechnical } from './bank-case-absolut-risk.mjs';
+import { bankCaseExamples } from './bank-case-examples.mjs';
 import { enrichIdeas } from './bank-profiles.mjs';
 import { diagramSVG } from './demo-diagram.mjs';
-import { T } from './demo-families.mjs';
 import { technicalFor } from './demo-technical.mjs';
+import { normalizeExampleLabels } from './example-labels.mjs';
 import { projectPictograms } from './project-pictograms.mjs';
 import { validateIdeasSchema } from './validate-content.mjs';
 
@@ -90,63 +91,40 @@ function newIdea(row) {
   return idea;
 }
 
-function newDemo(row) {
+function newDemo(row, variants) {
   const { id, title, input, output, example } = row;
   if (id === absolutRiskFactoryId) return absolutRiskFactoryDemo(row);
-  const { context, approach, check, failure, text: excerpt, reply } = example;
+  const { context, approach, check, failure } = example;
   const settings = analogApproaches[approach];
   const demoTitle = title.includes(': ') ? title.split(': ').slice(1).join(': ') : title;
-  const incoming = { id: 'CASE-DEMO-42', ...example.in };
-  const outgoing = { id: incoming.id, ...example.out };
-  const artifacts = [T('source-data', input, [incoming], 'Синтетическая запись для обсуждения полей и требований.')];
-  const isSpoken = approach.startsWith('speech') || row.kind === 'audio';
-  const prepareInputs = ['source-data'];
-  if (text(excerpt)) {
-    if (isSpoken) {
-      const dialogue = [{ timestamp: '00:00', speaker: 'Говорящий 1', text: excerpt }];
-      if (text(reply)) dialogue.push({ timestamp: '00:09', speaker: 'Говорящий 2', text: reply });
-      artifacts.push(T('example-content', 'Фрагмент учебного разговора', dialogue));
-    } else {
-      artifacts.push({ id: 'example-content', title: 'Фрагмент учебного входа', kind: 'text', content: excerpt });
-    }
-    prepareInputs.push('example-content');
-  }
-  const testRows = [
-    { check, expected: 'Результат можно передать после сверки', result: 'В учебном примере проверка завершилась', passed: true },
-    { check: 'Сбои: отсутствует обязательное основание или наступил сценарий отказа', expected: failure, result: failure, passed: true }
-  ];
-  artifacts.push(
-    T('prepared', 'Подготовленные сведения', [{ ...incoming, 'Ссылка входа': 'source-data / CASE-DEMO-42' }], 'Пример структуры после проверки типов, версии и доступа.'),
-    T('draft', 'Черновой результат', [outgoing], 'Упражнение показывает предлагаемый формат. Модель не выполнялась.'),
-    T('controls', 'Результат контрольных проверок', testRows),
-    T('approval', 'Журнал решения специалиста', [{ id: 'CASE-DEMO-42', decision: 'Подтверждена проверяемая карточка', source: 'source-data', version: 'DEMO-1' }]),
-    T('result', output, [outgoing], 'Учебный пример аналогичного решения, без действий в банковских системах.')
-  );
+  const { artifacts, accepted, total } = bankCaseExamples(row, variants);
+  const prepareInputs = ['source-data', ...artifacts.filter(artifact => artifact.id === 'example-content').map(artifact => artifact.id)];
   const steps = [
-    ['Принимаем вход', 'Оператор процесса', 'Принимаем «' + input + '» и проверяем права, формат и версию.', prepareInputs, 'prepared', 'Все обязательные поля заполнены и документированы.', failure],
+    ['Принимаем вход', 'Оператор процесса', 'Принимаем «' + input + '» и проверяем права, формат и версию.', prepareInputs, 'prepared', 'У каждой строки есть снимок источника. Пропуски и устаревшие пакеты отмечены перед сверкой.', failure],
     ['Готовим результат', settings.component, settings.candidate, ['prepared'], 'draft', check, failure],
-    ['Сверяем с основанием', 'Контроль / правила', check, ['prepared', 'draft'], 'controls', 'Пройдены проверки результата и отдельный контрольный сценарий отказа.', failure],
+    ['Сверяем с основанием', 'Контроль / правила', 'Для каждой строки сопоставляем черновик с её снимком. ' + check, ['prepared', 'draft'], 'controls', 'Проверка связывает черновик с источником. Спорные или неподтверждённые значения остаются в очереди разбора.', failure],
     ['Принимаем решение', 'Уполномоченный сотрудник', 'Сотрудник сопоставляет черновик с входной записью и фиксирует решение для текущей версии.', ['draft', 'controls'], 'approval', 'У подтверждения есть версия, источник и идентификатор дела.', 'При правке результата вернуть его на повторную сверку.'],
     ['Передаём карточку', 'Целевая система', 'Сохраняем «' + output + '» с ссылкой на проверенную запись.', ['draft', 'approval'], 'result', 'Повтор с тем же идентификатором и версией не создаёт дубликат.', 'При сбое записи не показывать успех; сохранить состояние для повтора.']
   ];
-  const passed = testRows.filter(row => row.passed).length;
   return {
     id, title: demoTitle, context, family: settings.family, analogApproach: approach,
-    outcome: 'Учебный выход: ' + output + '. Результат подтверждается по показанным входным данным.',
-    provenance: 'synthetic', notice: 'Демонстрационные данные аналогичного проекта. Ни модели, ни банковские системы не запускаются.',
+    outcome: output.trim().replace(/[.!?]$/, '') + '. По каждой записи видно решение после сверки и статус передачи.',
+    provenance: 'synthetic', notice: 'Демонстрационные данные аналогичного проекта. Пять записей показывают движение данных по этапам, модели и банковские системы не запускаются.', previewRows: 5,
     artifacts, result: 'result',
     stages: steps.map(([title, actor, description, inputs, output, check, exception]) => ({ title, actor, description, inputs, output, check, exception })),
     metrics: [{
-      name: 'Пройденные учебные проверки', kind: 'illustrative', value: Math.round(passed / testRows.length * 1000) / 10, unit: '%',
-      numerator: passed, denominator: testRows.length, formula: passed + ' / ' + testRows.length + ' × 100',
+      name: 'Допущено к передаче в учебном наборе', kind: 'illustrative', value: Math.round(accepted / total * 1000) / 10, unit: '%',
+      numerator: accepted, denominator: total, formula: accepted + ' / ' + total + ' × 100',
       target: 'Критичные проверки обязательны в независимом наборе',
-      method: 'Только показанные условия учебной карточки. Процент не измеряет качество модели или показатель внедрения.'
+      method: 'Число строк с номером записи передачи, делённое на число входных строк. Выборка показывает работу проверок и статусов, а качество модели оценивается на отдельном наборе.'
     }],
     validation: 'Пилот измеряет ' + settings.quality.charAt(0).toLowerCase() + settings.quality.slice(1) + ' Показанные записи нужны для обсуждения формата и не заменяют независимую выборку.'
   };
 }
 
 export function completeDemo(idea, demo) {
+  normalizeExampleLabels(demo);
+  normalizeExampleLabels(idea, ['implementation', 'attribution']);
   const technical = technicalFor(idea, demo);
   const policy = analogApproaches[demo.analogApproach];
   if (policy) {
@@ -180,12 +158,12 @@ function combine(previous, additional) {
   return [...result, ...updated.values()];
 }
 
-export function compileNewBankCases(rows, existingIdeas, existingDemos, existingDesigns) {
+export function compileNewBankCases(rows, existingIdeas, existingDemos, existingDesigns, variantsById = {}) {
   const ids = checkSource(rows);
   const protectedIds = new Set(existingDemos.filter(demo => !demo.analogApproach).map(demo => demo.id));
   for (const id of ids) if (protectedIds.has(id)) throw Error('New case ID would replace an original project: ' + id);
   const newIdeas = rows.map(newIdea);
-  const newDemos = rows.map(newDemo);
+  const newDemos = rows.map(row => newDemo(row, variantsById[row.id]));
   for (let index = 0; index < newIdeas.length; index++) completeDemo(newIdeas[index], newDemos[index]);
   enrichIdeas(newIdeas, newDemos);
   const ideas = combine(existingIdeas, newIdeas);

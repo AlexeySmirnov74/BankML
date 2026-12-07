@@ -41,7 +41,7 @@ test('После публикации вся страница используе
  await open(page);
  await expect(page.locator('.hero-facts a strong')).toHaveText([scenarioCount,caseCount,bankCount].map(String));
  const index=page.waitForResponse(response=>new URL(response.url()).pathname==='/data/search-index.json');
- await page.locator('#home-search').fill('Q-DEMO-42');
+ await page.locator('#home-search').fill('Q-26-42');
  expect((await index).ok()).toBe(true);
  await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();
  await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');
@@ -61,7 +61,7 @@ test('После публикации вся страница используе
  expect(resources.some(({pathname})=>pathname.endsWith('.webp'))).toBe(false);
 });
 test('Главная — справочник: без загрузки демо, выбор задачи и поиск внутри данных',async({page})=>{
- const demos=[];page.on('request',r=>{if(r.url().includes('/data/demos/'))demos.push(r.url())});await open(page);await expect(page.locator('.home-hero')).toBeVisible();await expect(page.locator('.task-card')).toHaveCount(6);expect(demos).toEqual([]);await page.locator('[data-task="Найти знания"]').click();await expect(page.locator('[data-filter=task]')).toHaveValue('Найти знания');await expect(page.locator('.case-card')).not.toHaveCount(0);await page.locator('[data-reset-filters]').click();await page.locator('#home-search').fill('Q-DEMO-42');await expect(page.locator('.case-card h3 a[data-project=employee-knowledge]')).toBeVisible();await expect(page.locator('.case-card:has(a[data-project=employee-knowledge]) .search-match')).toContainText('Исходные данные');await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();await expect(page.locator('.demo-intro')).toBeVisible();expect(demos).toHaveLength(1);
+ const demos=[];page.on('request',r=>{if(r.url().includes('/data/demos/'))demos.push(r.url())});await open(page);await expect(page.locator('.home-hero')).toBeVisible();await expect(page.locator('.task-card')).toHaveCount(6);expect(demos).toEqual([]);await page.locator('[data-task="Найти знания"]').click();await expect(page.locator('[data-filter=task]')).toHaveValue('Найти знания');await expect(page.locator('.case-card')).not.toHaveCount(0);await page.locator('[data-reset-filters]').click();await page.locator('#home-search').fill('Q-26-42');await expect(page.locator('.case-card h3 a[data-project=employee-knowledge]')).toBeVisible();await expect(page.locator('.case-card:has(a[data-project=employee-knowledge]) .search-match')).toContainText('Исходные данные');await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();await expect(page.locator('.demo-intro')).toBeVisible();expect(demos).toHaveLength(1);
 });
 test('Старый сценарий с чек-листом передаёт настройки в новый браузер',async({page,browser})=>{
  await open(page,'/projects/employee-knowledge/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('[data-econ=environment]').selectOption('cpu');const pending=page.waitForEvent('download');await page.locator('.export-menu>summary').click();await page.locator('[data-scenario-export]').click();const data=JSON.parse(await textDownload(await pending));expect(data.version).toBe(1);expect(data.settings.monthly).toBe(12345);expect(data).not.toHaveProperty('readiness');
@@ -129,10 +129,18 @@ test('Кейс ВТБ показывает техническую подгото
  await page.setViewportSize({width:320,height:780});
  await open(page,path);
  await expect(page.locator('.process-step')).toHaveCount(5);
+ const inputs=page.locator('.example-pair [data-artifact=files]');
+ const results=page.locator('.example-pair [data-artifact=result]');
+ const inputIds=inputs.locator('td[data-field=case_id]');
+ const resultIds=results.locator('td[data-field=case_id]');
+ await expect(inputIds).toHaveCount(5);
+ await expect(resultIds).toHaveText(await inputIds.allTextContents());
+ await expect(page.locator('.example-pair')).not.toContainText(/\bdemo\b/i);
  const preparation=page.locator('#pilot-preparation');
  await expect(preparation).toContainText('1 000 отложенных фото');
  await expect(preparation).toContainText('синхронизац');
- await expect(preparation.locator('code')).toContainText(['case_id','birth_date','issue_date']);
+ await expect(preparation.locator('.pilot-preparation-fields').nth(0).locator('code')).toContainText(['case_id','file_name','document_type','captured_at']);
+ await expect(preparation.locator('.pilot-preparation-fields').nth(1).locator('code')).toContainText(['case_id','birth_date','issue_date','reviewed_at','sync_status']);
  expect(await preparation.evaluate(section=>section.scrollWidth<=section.clientWidth)).toBe(true);
  expect(await page.locator('.process-sequence').evaluate(list=>list.scrollWidth<=list.clientWidth)).toBe(true);
  await page.getByRole('button',{name:'Разобрать все 5 этапов и данные'}).click();

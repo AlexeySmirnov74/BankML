@@ -43,9 +43,18 @@ export function guideFor(i,d){
   readiness:[`Разрешённый источник: ${input.title}`,'Независимый эталон и правила разметки','Владелец процесса и исполнитель проверки','Baseline: время, качество, стоимость ошибки','Доступы, интеграции и разрешение ИБ','Ручной маршрут и критерии остановки']};
 }
 const plain=v=>typeof v==='string'?v:Array.isArray(v)?v.map(plain).join(' '):v&&typeof v==='object'?Object.values(v).map(plain).join(' '):String(v??'');
+function searchableExamples(idea,demo){
+ const values=new Set([plain(idea.inputs)]);
+ for(const artifact of demo.artifacts){
+  values.add(artifact.title);
+  if(artifact.kind==='text')values.add(artifact.content);
+  else for(const row of artifact.rows)for(const value of Object.values(row))values.add(plain(value));
+ }
+ return [...values].join(' ');
+}
 export function searchEntry(i,d,g){return{id:i.id,sections:[
  {label:'Название и задача',tab:'overview',weight:8,text:[i.title,i.summary,i.problem,g.task,g.family,...g.technologies,...g.topics].join(' ')},
- {label:'Исходные данные',tab:'data',weight:4,text:plain(i.inputs)+' '+d.artifacts.map(a=>[a.title,a.kind==='text'?a.content:plain(a.rows)].join(' ')).join(' ')},
+ {label:'Исходные данные',tab:'data',weight:4,text:searchableExamples(i,d)},
  {label:'Этапы и результат',tab:'data',weight:3,text:[d.context,d.outcome,...d.stages.map(s=>[s.title,s.description,s.check,s.exception].join(' '))].join(' ')},
  {label:'Качество и риски',tab:'quality',weight:2,text:plain(i.acceptance)+' '+plain(d.metrics)+' '+plain(d.technical.risks)+' '+g.blocker},
  {label:'Первичная публикация',tab:'overview',weight:3,text:plain(i.implementation||{})},

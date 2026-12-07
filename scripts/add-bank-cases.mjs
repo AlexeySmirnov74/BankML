@@ -2,9 +2,10 @@ import {
   compileNewBankCases, prepareCatalogueWrite, publishCatalogue,
   readNewBankCases, readProjectFiles
 } from './bank-case-content.mjs';
+import {readBankExampleVariants} from './bank-example-variants.mjs';
 
 const [cases, [ideas, demos, designs]] = await Promise.all([readNewBankCases(), readProjectFiles()]);
-const catalogue = compileNewBankCases(cases, ideas, demos, designs);
+const catalogue = compileNewBankCases(cases, ideas, demos, designs, await readBankExampleVariants(cases));
 const files = await prepareCatalogueWrite(catalogue);
 const check = process.argv.includes('--check');
 if (!check) await publishCatalogue(files);

@@ -9,6 +9,37 @@ test('У каждого проекта свой связный сценарий 
 test('Схемы таблиц покрывают реальные типы строк и запрещают лишние поля',()=>{
  for(const d of demos)for(const a of d.artifacts.filter(a=>a.kind==='table')){const schema=artifactSchema(a);assert.equal(schema.additionalProperties,false);assert.ok(a.rows.length);for(const r of a.rows){for(const [key,value]of Object.entries(r)){assert.ok(schema.properties[key],`${d.id}/${a.id}/${key}`);const types=[schema.properties[key].type].flat();assert.ok(types.includes(value===null?'null':typeof value),`${d.id}/${a.id}/${key}: ${typeof value} vs ${types}`)}for(const key of schema.required)assert.ok(Object.hasOwn(r,key))}}
 });
+test('Во всех проектах есть пять различных входных и выходных примеров без старых меток',()=>{
+ for(const d of demos){
+  const input=d.artifacts.find(a=>a.id===d.technical.inputContract);
+  const output=d.artifacts.find(a=>a.id===d.result);
+  for(const a of [input,output]){
+   assert.ok(a.rows.length>=5,`${d.id}/${a.id}`);
+   assert.equal(new Set(a.rows.slice(0,5).map(row=>JSON.stringify(row))).size,5,`${d.id}/${a.id}`);
+  }
+  for(const a of d.artifacts){
+   assert.doesNotMatch(JSON.stringify(a),/\bdemo\b|ДЕМО-/iu,`${d.id}/${a.id}`);
+   if(a.kind==='table')assert.doesNotMatch(csvFor(a),/\bdemo\b|ДЕМО-/iu,`${d.id}/${a.id}/CSV`);
+  }
+  if(input.rows[0].trace_id){
+   const ids=input.rows.map(r=>r.trace_id);
+   for(const a of d.artifacts)assert.deepEqual(a.rows.map(r=>r.trace_id),ids,`${d.id}/${a.id}`);
+   assert.equal(d.metrics[0].numerator,output.rows.filter(r=>r.handoff_ref).length,d.id);
+  }
+ }
+});
+test('Оборванный звонок остаётся на ручной проверке',()=>{
+ const demo=demos.find(d=>d.id==='ru-mkb-call-quality-analytics');
+ const rows=id=>demo.artifacts.find(a=>a.id===id).rows;
+ const {trace_id}=rows('draft').find(row=>row.assessment==='Неопределённо из-за обрыва');
+ const control=rows('controls').find(row=>row.trace_id===trace_id);
+ const approval=rows('approval').find(row=>row.trace_id===trace_id);
+ const result=rows('result').find(row=>row.trace_id===trace_id);
+ assert.match(control.exception_route,/00:17/);
+ assert.equal(control.passed,false);
+ assert.equal(approval.approved,false);
+ assert.equal(result.handoff_ref,null);
+});
 test('ML-метрики считаются из тех же учебных меток, а баллы не объявлены вероятностями',()=>{
  for(const d of demos.filter(d=>d.family==='ML-модель'||d.family==='ML-классификация')){const rows=d.artifacts.find(a=>a.id==='holdout').rows,c=d.artifacts.find(a=>a.id==='confusion').rows;const tp=rows.filter(r=>r.label===1&&r.prediction===1).length,fp=rows.filter(r=>r.label===0&&r.prediction===1).length,fn=rows.filter(r=>r.label===1&&r.prediction===0).length,tn=rows.filter(r=>r.label===0&&r.prediction===0).length;assert.deepEqual(c.map(x=>x.result),[tp,fp,fn,tn]);assert.equal(d.metrics[0].value,Math.round(tp/(tp+fn)*1000)/10);assert.equal(d.metrics[1].value,Math.round(tp/(tp+fp)*1000)/10);assert.match(d.artifacts.find(a=>a.id==='model').rows[0].score_meaning,/не.*вероятност/);assert.ok(d.technical.controls.some(c=>c.id==='C-09'))}
 });
@@ -17,7 +48,7 @@ test('Прогноз и оценка объектов имеют воспрои�
  const valuation=demos.find(d=>d.id==='ru-raiffeisen-collateral-valuation');assert.equal(valuation.family,'ML-регрессия');assert.ok(valuation.artifacts[0].rows[0].area_sqm);
 });
 test('Ранжирование резюме использует NDCG и релевантность, не матрицу бинарного риска',()=>{
- for(const d of demos.filter(d=>d.family==='ML-ранжирование')){const rows=d.artifacts.find(a=>a.id==='holdout').rows;const reports=d.artifacts.find(a=>a.id==='confusion').rows;assert.equal(rows.length,20);const dcg=a=>a.reduce((s,r,i)=>s+(2**r.label-1)/Math.log2(i+2),0);for(const r of reports){const a=rows.filter(x=>x.query_id===r.query_id);const ranked=[...a].sort((a,b)=>b.score-a.score);assert.equal(r.ndcg_at_3,+(dcg(ranked.slice(0,3))/dcg([...a].sort((a,b)=>b.label-a.label).slice(0,3))).toFixed(4))}assert.equal(d.metrics[0].value,+(reports.reduce((s,r)=>s+r.ndcg_at_3,0)/5).toFixed(3));assert.deepEqual(d.artifacts.find(a=>a.id==='result').rows.map(r=>r.rank),[1,2,3])}
+ for(const d of demos.filter(d=>d.family==='ML-ранжирование')){const rows=d.artifacts.find(a=>a.id==='holdout').rows;const reports=d.artifacts.find(a=>a.id==='confusion').rows;assert.equal(rows.length,20);const dcg=a=>a.reduce((s,r,i)=>s+(2**r.label-1)/Math.log2(i+2),0);for(const r of reports){const a=rows.filter(x=>x.query_id===r.query_id);const ranked=[...a].sort((a,b)=>b.score-a.score);assert.equal(r.ndcg_at_3,+(dcg(ranked.slice(0,3))/dcg([...a].sort((a,b)=>b.label-a.label).slice(0,3))).toFixed(4))}assert.equal(d.metrics[0].value,+(reports.reduce((s,r)=>s+r.ndcg_at_3,0)/5).toFixed(3));assert.deepEqual(d.artifacts.find(a=>a.id==='result').rows.map(r=>r.rank),[1,2,3,4,5])}
 });
 test('Каждый технический проект имеет запреты, обработку отказов, владельцев и испытания',()=>{
  for(const d of demos){const t=d.technical;assert.ok(t.controls.length>=7);assert.ok(t.tests.length>=6);assert.ok(t.risks.length>=2);assert.equal(t.launch.length,4);assert.equal(t.acceptanceMatrix.length,4);for(const r of t.risks)assert.ok(r.owner&&r.detection&&r.response);assert.ok(t.tests.some(t=>t.id==='AT-03'));assert.ok(t.tests.some(t=>t.id==='AT-05'));assert.match(t.assurance,/не доказывают абсолютную/);assert.ok(t.openDecisions.length>=5)}

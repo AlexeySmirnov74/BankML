@@ -248,7 +248,7 @@ test('План казначейства показывает конкретны�
   expect(markdown).toContain('### Ручной маршрут и допуск');
   for (const title of headings) expect(markdown).toContain(title);
   expect(markdown).toContain('published_at, received_at');
-  expect(markdown).toContain('DOC-DEMO-17');
+  expect(markdown).toContain('DOC-26-17');
   expect(markdown).toMatch(/0,5\s+п\.п\./);
   expect(markdown).toContain('Минимум для пилота');
   expect(markdown).toContain('Промышленная эксплуатация');

@@ -1,5 +1,11 @@
 import {core} from './demo-core.mjs';import {major} from './demo-banks-major.mjs';import {other} from './demo-banks-other.mjs';
 import {refine} from './demo-refinements.mjs';
+import {expandDocumentRecords} from './demo-document-records.mjs';
+import {expandVoiceRecords} from './demo-voice-records.mjs';
+import {expandKnowledgeRecords} from './demo-knowledge-records.mjs';
+import {expandWorkflowRecords} from './demo-workflow-records.mjs';
+import {expandStatisticalRecords} from './demo-statistical-records.mjs';
+import {readBankExampleVariants} from './bank-example-variants.mjs';
 import {enrichIdeas}from'./bank-profiles.mjs';
 import {
   compileNewBankCases, completeDemo, prepareCatalogueWrite,
@@ -7,9 +13,12 @@ import {
 } from './bank-case-content.mjs';
 
 const [cases, [existingIdeas, existingDemos, existingDesigns]] = await Promise.all([readNewBankCases(), readProjectFiles()]);
-const catalogue = compileNewBankCases(cases, existingIdeas, existingDemos, existingDesigns);
+const catalogue = compileNewBankCases(cases, existingIdeas, existingDemos, existingDesigns, await readBankExampleVariants(cases));
 const originals = [...core, ...major, ...other];
 refine(originals);
+for (const expand of [expandDocumentRecords, expandVoiceRecords, expandKnowledgeRecords, expandWorkflowRecords, expandStatisticalRecords]) {
+  originals.forEach(expand);
+}
 const demos = [...originals, ...catalogue.demos.filter(demo => demo.analogApproach)];
 const byId = new Map(demos.map(demo => [demo.id, demo]));
 for (const idea of catalogue.ideas) {
