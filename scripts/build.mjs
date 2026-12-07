@@ -2,33 +2,20 @@ import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{reso
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';import{safe}from'../assets/demo.js';
 import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView}from'../assets/hardware.js';
+import{projectPictograms}from'./project-pictograms.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const sourceIdeas=await read('data/ideas.json'),demos=await read('data/demos.json'),salary=await read('data/salaries.json');
 if(sourceIdeas.filter(i=>i.implementation?.status==='production').length!==70)throw Error('Need 70 bank publications');const report=await validateContent();
-const thumbnailDirectory='assets/projects-thumbnails';
-const thumbnailFiles=new Set(await readdir(thumbnailDirectory).catch(error=>{
- if(error.code==='ENOENT')return [];
- throw error;
-}));
-const thumbnailDescriptions=await read('data/project-thumbnails.json').catch(error=>{
- if(error.code==='ENOENT')return {};
- throw error;
-});
-const thumbnails=new Map();
-for(const idea of sourceIdeas){
- const filename=idea.id+'.webp';
- if(!thumbnailFiles.has(filename))continue;
- const image=await readFile(thumbnailDirectory+'/'+filename);
- const version=createHash('sha256').update(image).digest('hex').slice(0,12);
- const description=typeof thumbnailDescriptions[idea.id]==='string'?thumbnailDescriptions[idea.id]:'';
- thumbnails.set(idea.id,{version,description});
-}
+const {sprite,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
 let health={};try{health=await read('.local/source-health.json')}catch{}
 const ideas=sourceIdeas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id)),thumbnail:thumbnails.get(i.id),...(health.results?.find(s=>s.url===i.implementation?.sourceUrl)?{sourceHealth:health.results.find(s=>s.url===i.implementation.sourceUrl)}:{})}));
 const root=resolve(fileURLToPath(new URL('../',import.meta.url))),dist=resolve(root,'dist');if(dirname(dist)!==root||basename(dist)!=='dist')throw Error('Unsafe output');
 // dist is the only publishable output. Source files are never mutated by a build.
 await rm(dist,{recursive:true,force:true});await mkdir('dist/data/demos',{recursive:true});
 await cp('assets','dist/assets',{recursive:true,filter:path=>basename(path)!=='social'});
+await mkdir('dist/assets/projects-thumbnails',{recursive:true});
+await writeFile('dist/assets/project-pictograms.svg',sprite);
+for(const [id,svg] of thumbnailFiles)await writeFile(`dist/assets/projects-thumbnails/${id}.svg`,svg);
 await cp('hosting/.htaccess','dist/.htaccess');await mkdir('dist/api',{recursive:true});await cp('server/health.php','dist/api/health.php');
 for(const name of['salaries.json','ideas.schema.json'])await cp('data/'+name,'dist/data/'+name);
 for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');

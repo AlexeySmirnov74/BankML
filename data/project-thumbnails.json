@@ -1,102 +1,502 @@
 {
-  "employee-knowledge": "Лупа над закладкой в сборнике рабочих инструкций",
-  "client-knowledge-assistant": "Ответ в банковском чате со ссылкой на тариф",
-  "operator-copilot": "Оператор проверяет подсказку перед отправкой ответа",
-  "call-summary-quality": "Запись звонка, конспект и отметка пропущенной фразы",
-  "complaint-investigation": "Хронология жалобы и проект ответа клиенту",
-  "spending-classification": "Платежи распределены по категориям, регулярное списание выделено",
-  "digital-service-agent": "Статус банковской справки и подтверждение заявки",
-  "kyc-onboarding-dossier": "Досье нового клиента с отметкой недостающего документа",
-  "kyc-periodic-review": "Сравнение версий досье и отметка изменившихся сведений",
-  "credit-document-extraction": "Перенос полей кредитной заявки в карточку",
-  "collateral-document-review": "Сверка сведений об объекте залога и сроков документов",
-  "payment-exception-assistant": "Исключение на маршруте платежа и вариант исправления",
-  "reconciliation-breaks": "Сверка двух регистров с одним расхождением",
-  "aml-investigation-copilot": "Связанные операции и сведения о клиенте в досье расследования",
-  "transaction-fraud-scoring": "Ранжирование платёжных сигналов по риску",
-  "mule-network-detection": "Граф связей между счетами, переводами и устройствами",
-  "early-credit-warning": "Предупреждение о возможной просрочке до даты платежа",
-  "collection-specialist-assistant": "Сводка по долгу и варианты разговора о погашении",
-  "regulatory-change-mapping": "Карта процессов, затронутых новым требованием",
-  "corporate-credit-memo": "Финансовые документы и черновик заключения для кредитного комитета",
-  "corporate-cash-flow-forecast": "Прогноз денежных потоков с интервалом неопределённости",
-  "trade-finance-document-check": "Сверка документов по аккредитиву и поставке",
-  "treasury-market-briefing": "Рыночные события сопоставлены с финансовыми инструментами",
-  "relationship-manager-brief": "Сводка по компании и список вопросов к встрече",
-  "legal-contract-review": "Условие договора отличается от согласованного шаблона",
-  "procurement-request-assistant": "Заявка на закупку и три предложения поставщиков",
-  "hr-service-assistant": "Календарь отпуска, бейдж сотрудника и ответ кадровой службы",
-  "it-incident-copilot": "Сервер с предупреждением и инструкция по диагностике",
-  "financial-reporting-narrative": "Выделенное отклонение на финансовом отчёте с пояснением",
-  "dwh-data-assistant": "Вопрос аналитика к хранилищу и выбранные ячейки результата",
-  "ru-sber-analyst-sql": "Вопрос аналитика превращается в запрос и строки результата",
-  "ru-sber-marketing-creator": "Мегафон на листе с черновиком рекламного текста",
-  "ru-sber-legal-capacity": "Проверка регистрационных сведений компании под лупой",
-  "ru-sber-outbound-voice": "Голосовой звонок с предложением банковского продукта",
-  "ru-sber-sme-benchmark": "Показатель магазина на фоне отраслевых ориентиров",
-  "ru-sber-corporate-credit": "Здания компании, кредитное досье и проверка риска",
-  "ru-sber-card-debt-agent": "Кредитная карта и пояснение по погашению задолженности",
-  "ru-sber-gigacode-engineering": "Редактор кода с выделенной предложенной строкой",
-  "ru-sber-process-mining-agents": "Очередь на одном участке схемы бизнес-процесса",
-  "ru-sber-cyberincident-response": "Изолированное предупреждение об инциденте у защищённого сервера",
-  "ru-sber-macrodata-tracker": "Два экономических показателя на фоне глобуса",
-  "ru-sber-business-cashback-agent": "Перераспределение кешбэка между категориями бизнес-карты",
-  "ru-vtb-contact-center-copilot": "Краткая сводка звонка передаётся от одного оператора другому",
-  "ru-vtb-mobile-identity-ocr": "Сканирование удостоверения личности телефоном вне отделения",
-  "ru-vtb-payment-ocr": "Реквизиты с фотографии квитанции переносятся в платёжную форму",
-  "ru-vtb-sme-credit-scoring": "Сравнение рабочего и тестового скоринга заявки малого бизнеса",
-  "ru-vtb-data-anonymization": "Личные поля таблицы заменены обезличенными значениями",
-  "ru-vtb-crm-channel-choice": "Выбор канала связи с клиентом из почты, SMS, звонка и уведомления",
-  "ru-vtb-investment-news": "Новость об эмитенте, рыночный график и оценка новостного фона",
-  "ru-vtb-corporate-case-classification": "Сообщения компании распределены по темам обращения",
-  "ru-vtb-branch-profitability": "Сравнение доходности трёх банковских отделений",
-  "ru-vtb-savings-forecast": "Прогноз накоплений на нескольких сберегательных продуктах",
-  "ru-tbank-transaction-antifraud": "Нетипичная покупка в последовательности привычных платежей",
-  "ru-tbank-document-ocr": "Оцифровка документов со встречи и входящей корреспонденции",
-  "ru-tbank-speech-quality": "Поиск напряжённого фрагмента звонка по записи разговора",
-  "ru-tbank-internal-ai-search": "Поиск нужной инструкции во внутренней базе банка",
-  "ru-tbank-invest-assistant": "Инвестиционный чат разбирает сведения о ценной бумаге",
-  "ru-alfa-chat-second-line": "Передача сложного вопроса из текстового чата сотруднику",
-  "ru-alfa-retail-credit-scoring": "Оценка розничной заявки по операциям и кредитной истории",
-  "ru-alfa-corporate-credit-analysis": "Проверка досье компании перед кредитным решением",
-  "ru-alfa-foreign-trade-document-import": "Заполнение формы ВЭД из загруженного документа",
-  "ru-alfa-government-contract-payment-check": "Сопоставление платежа по госконтракту с договором и сметой",
-  "ru-alfa-transaction-antifraud": "Выделение подозрительной транзакции для проверки",
-  "ru-alfa-developer-ai-coding": "Переход от описания задачи к черновику кода",
-  "ru-alfa-agentic-ml-lifecycle": "Документирование, проверки и обновление ML-модели",
-  "ru-alfa-resume-vacancy-matching": "Резюме кандидата и подходящие ему вакансии",
-  "ru-alfa-neurooffice-business-assistants": "Рабочие материалы предпринимателя, подготовленные помощниками",
-  "ru-alfa-alfabook-knowledge-search": "Поиск по базе знаний с учётом неточного запроса",
-  "ru-gazprombank-pos-recommendations": "Связи между категориями покупок для рекомендации",
-  "ru-gazprombank-collection-next-action": "Выбор следующего способа связи по просрочке",
-  "ru-rshb-document-intake": "Поток банковских документов после распознавания и сортировки",
-  "ru-rshb-atm-location": "Выбор места для банкомата на карте района",
-  "ru-rshb-corporate-cvm": "Персональные предложения и каналы для компаний",
-  "ru-psb-katyusha-rag": "Ответ предпринимателю со ссылками на банковские документы",
-  "ru-psb-payment-scan": "Сканирование QR-кода и проверка платёжных реквизитов",
-  "ru-psb-call-routing": "Звонок направляется к профильному специалисту",
-  "ru-psb-call-quality": "Проверка качества консультации по записи звонка",
-  "ru-psb-operator-copilot": "Суфлёр находит подсказку в базе знаний во время звонка",
-  "ru-mkb-client-document-ocr": "Телефон сканирует документы и штрихкод",
-  "ru-mkb-retail-credit-scoring": "Оценка розничной заявки на кредит",
-  "ru-rosbank-document-ocr": "Платёжное поручение превращается в заполненную форму",
-  "ru-sovcombank-personal-sales-scripts": "Персональное предложение и подсказки для разговора",
-  "ru-sovcombank-second-line-support": "Обращение клиента передано на вторую линию поддержки",
-  "ru-sovcombank-corporate-meeting-brief": "Справка о компании перед встречей с менеджером",
-  "ru-sovcombank-guarantee-scoring": "Оценка заявки на банковскую гарантию",
-  "ru-domrf-project-finance-payment-control": "Проверка платежа застройщика по смете проекта",
-  "ru-domrf-izhs-contract-check": "Договор на строительство дома и защищённый счёт эскроу",
-  "ru-domrf-development-quality-assistant": "Проверка кода и подготовка тестовых сценариев",
-  "ru-domrf-mortgage-property-extraction": "Извлечение характеристик квартиры из ипотечных документов",
-  "ru-otp-recruitment-resume-search": "Поиск подходящего резюме в базе кандидатов",
-  "ru-raiffeisen-collateral-valuation": "Модель оценивает квартиру и грузовик в залоге",
-  "ru-uralsib-meeting-secretary": "Запись встречи превращается в протокол с задачами",
-  "ru-sinara-handwritten-onboarding": "Распознавание рукописного адреса из штампа",
-  "ru-mtsbank-contact-centre-asr": "Речь входящего звонка преобразуется в текст",
-  "ru-bspb-passport-ocr": "Сотрудник офиса сверяет данные, считанные из паспорта",
-  "ru-tochka-bank-service-agent": "ИИ-агент выполняет разрешённый запрос к банковским данным",
-  "ru-tochka-chat-sentiment": "Изменение тональности клиентского чата",
-  "ru-tochka-tax-account-block-risk": "Ранний сигнал о риске приостановки операций по счёту",
-  "ru-tochka-finlid-tax-advice": "Ответ на налоговый вопрос со ссылкой на первоисточник",
-  "ru-absolut-insurance-voice-assistant": "Голосовая консультация о продлении страховки"
+  "employee-knowledge": {
+    "shape": "book",
+    "cue": "search",
+    "description": "Книга и лупа для поиска по рабочим инструкциям"
+  },
+  "client-knowledge-assistant": {
+    "shape": "chat",
+    "cue": "source",
+    "description": "Ответ в чате со ссылкой на тариф или условие продукта"
+  },
+  "operator-copilot": {
+    "shape": "headset",
+    "cue": "answer",
+    "description": "Гарнитура оператора и подсказка для ответа"
+  },
+  "call-summary-quality": {
+    "shape": "clipboard",
+    "cue": "transcript",
+    "description": "Протокол звонка со строками расшифровки"
+  },
+  "complaint-investigation": {
+    "shape": "envelope",
+    "cue": "history",
+    "description": "Письмо с жалобой и хронология событий"
+  },
+  "spending-classification": {
+    "shape": "card",
+    "cue": "category",
+    "description": "Платёжная карта и группы расходов"
+  },
+  "digital-service-agent": {
+    "shape": "clipboard",
+    "cue": "plus",
+    "description": "Карточка банковской услуги и новая заявка"
+  },
+  "kyc-onboarding-dossier": {
+    "shape": "folder",
+    "cue": "check",
+    "description": "Папка клиента и отметка проверки комплектности"
+  },
+  "kyc-periodic-review": {
+    "shape": "folder",
+    "cue": "sync",
+    "description": "Папка клиента и стрелки планового обновления сведений"
+  },
+  "credit-document-extraction": {
+    "shape": "document",
+    "cue": "fields",
+    "description": "Кредитный документ и извлечённые поля"
+  },
+  "collateral-document-review": {
+    "shape": "house",
+    "cue": "clock",
+    "description": "Объект залога и срок действия его документов"
+  },
+  "payment-exception-assistant": {
+    "shape": "card",
+    "cue": "route",
+    "description": "Платёжная карта и развилка обработки задержанного платежа"
+  },
+  "reconciliation-breaks": {
+    "shape": "table",
+    "cue": "compare",
+    "description": "Таблица операций и знак сравнения записей"
+  },
+  "aml-investigation-copilot": {
+    "shape": "folder",
+    "cue": "link",
+    "description": "Досье финансового мониторинга и связанные операции"
+  },
+  "transaction-fraud-scoring": {
+    "shape": "shield",
+    "cue": "priority",
+    "description": "Щит антифрода и очередь сигналов по риску"
+  },
+  "mule-network-detection": {
+    "shape": "network",
+    "cue": "search",
+    "description": "Сеть счетов и поиск подозрительных связей"
+  },
+  "early-credit-warning": {
+    "shape": "calendar",
+    "cue": "alert",
+    "description": "Календарь платежей и ранний сигнал просрочки"
+  },
+  "collection-specialist-assistant": {
+    "shape": "phone",
+    "cue": "coin",
+    "description": "Телефонный разговор о погашении долга"
+  },
+  "regulatory-change-mapping": {
+    "shape": "scales",
+    "cue": "compare",
+    "description": "Весы права и сравнение версий требований"
+  },
+  "corporate-credit-memo": {
+    "shape": "building",
+    "cue": "rewrite",
+    "description": "Компания и черновик кредитного заключения"
+  },
+  "corporate-cash-flow-forecast": {
+    "shape": "building",
+    "cue": "forecast",
+    "description": "Компания и график прогноза денежных потоков"
+  },
+  "trade-finance-document-check": {
+    "shape": "parcel",
+    "cue": "compare",
+    "description": "Поставка товара и сверка сопроводительных документов"
+  },
+  "treasury-market-briefing": {
+    "shape": "globe",
+    "cue": "source",
+    "description": "Мировой рынок и публикации для обзора казначейства"
+  },
+  "relationship-manager-brief": {
+    "shape": "building",
+    "cue": "meeting",
+    "description": "Здание компании и материалы к деловой встрече"
+  },
+  "legal-contract-review": {
+    "shape": "contract",
+    "cue": "alert",
+    "description": "Договор с отметкой об отклонении"
+  },
+  "procurement-request-assistant": {
+    "shape": "clipboard",
+    "cue": "compare",
+    "description": "Заявка на закупку и сравнение предложений"
+  },
+  "hr-service-assistant": {
+    "shape": "people",
+    "cue": "answer",
+    "description": "Сотрудники и ответ на кадровый вопрос"
+  },
+  "it-incident-copilot": {
+    "shape": "server",
+    "cue": "search",
+    "description": "Сервер и поиск инструкции по разбору сбоя"
+  },
+  "financial-reporting-narrative": {
+    "shape": "chart",
+    "cue": "rewrite",
+    "description": "График показателей и черновик пояснения к отчёту"
+  },
+  "dwh-data-assistant": {
+    "shape": "database",
+    "cue": "search",
+    "description": "Хранилище данных и поиск показателя в витринах"
+  },
+  "ru-sber-analyst-sql": {
+    "shape": "chat",
+    "cue": "code",
+    "description": "Вопрос аналитика и скобки программного запроса"
+  },
+  "ru-sber-marketing-creator": {
+    "shape": "megaphone",
+    "cue": "rewrite",
+    "description": "Мегафон и черновик маркетингового текста"
+  },
+  "ru-sber-legal-capacity": {
+    "shape": "scales",
+    "cue": "check",
+    "description": "Весы права и отметка проверки контрагента"
+  },
+  "ru-sber-outbound-voice": {
+    "shape": "phone",
+    "cue": "tag",
+    "description": "Телефон и метка продуктового предложения"
+  },
+  "ru-sber-sme-benchmark": {
+    "shape": "storefront",
+    "cue": "compare",
+    "description": "Витрина магазина и сравнение бизнеса с рынком"
+  },
+  "ru-sber-corporate-credit": {
+    "shape": "building",
+    "cue": "check",
+    "description": "Компания и отметка кредитной оценки"
+  },
+  "ru-sber-card-debt-agent": {
+    "shape": "card",
+    "cue": "answer",
+    "description": "Кредитная карта и ответ о задолженности"
+  },
+  "ru-sber-gigacode-engineering": {
+    "shape": "code",
+    "cue": "plus",
+    "description": "Окно с кодом и добавление фрагмента программы"
+  },
+  "ru-sber-process-mining-agents": {
+    "shape": "gear",
+    "cue": "filter",
+    "description": "Шестерёнка процесса и фильтр неэффективных операций"
+  },
+  "ru-sber-cyberincident-response": {
+    "shape": "server",
+    "cue": "shield",
+    "description": "Сервер и щит реагирования на киберинцидент"
+  },
+  "ru-sber-macrodata-tracker": {
+    "shape": "globe",
+    "cue": "chart",
+    "description": "Земной шар и график макроэкономических показателей"
+  },
+  "ru-sber-business-cashback-agent": {
+    "shape": "card",
+    "cue": "percent",
+    "description": "Бизнес-карта и процент кешбэка"
+  },
+  "ru-vtb-contact-center-copilot": {
+    "shape": "headset",
+    "cue": "transcript",
+    "description": "Гарнитура и конспект обращения для следующего оператора"
+  },
+  "ru-vtb-mobile-identity-ocr": {
+    "shape": "passport",
+    "cue": "scan",
+    "description": "Удостоверение личности и рамка мобильного сканера"
+  },
+  "ru-vtb-payment-ocr": {
+    "shape": "receipt",
+    "cue": "scan",
+    "description": "Платёжный документ в рамке сканера"
+  },
+  "ru-vtb-sme-credit-scoring": {
+    "shape": "storefront",
+    "cue": "forecast",
+    "description": "Малый бизнес и прогноз кредитного риска"
+  },
+  "ru-vtb-data-anonymization": {
+    "shape": "database",
+    "cue": "mask",
+    "description": "Хранилище данных и скрытые чувствительные поля"
+  },
+  "ru-vtb-crm-channel-choice": {
+    "shape": "phone",
+    "cue": "split",
+    "description": "Телефон и варианты каналов связи с клиентом"
+  },
+  "ru-vtb-investment-news": {
+    "shape": "envelope",
+    "cue": "chart",
+    "description": "Новостная сводка и оценка фона по эмитенту"
+  },
+  "ru-vtb-corporate-case-classification": {
+    "shape": "briefcase",
+    "cue": "category",
+    "description": "Корпоративные обращения, разложенные по темам"
+  },
+  "ru-vtb-branch-profitability": {
+    "shape": "building",
+    "cue": "compare",
+    "description": "Сравнение показателей банковских отделений"
+  },
+  "ru-vtb-savings-forecast": {
+    "shape": "coins",
+    "cue": "forecast",
+    "description": "Прогноз остатков на сберегательных счетах"
+  },
+  "ru-tbank-transaction-antifraud": {
+    "shape": "card",
+    "cue": "alert",
+    "description": "Необычная операция по карте отмечена для проверки"
+  },
+  "ru-tbank-document-ocr": {
+    "shape": "folder",
+    "cue": "scan",
+    "description": "Оцифровка документов из внутренней папки"
+  },
+  "ru-tbank-speech-quality": {
+    "shape": "waveform",
+    "cue": "alert",
+    "description": "На звуковой дорожке отмечен проблемный разговор"
+  },
+  "ru-tbank-internal-ai-search": {
+    "shape": "folder",
+    "cue": "search",
+    "description": "Поиск сведений во внутренней вики"
+  },
+  "ru-tbank-invest-assistant": {
+    "shape": "chart",
+    "cue": "answer",
+    "description": "Ответ на вопрос об инвестиционном графике"
+  },
+  "ru-alfa-chat-second-line": {
+    "shape": "chat",
+    "cue": "route",
+    "description": "Передача сложного вопроса из чата оператору"
+  },
+  "ru-alfa-retail-credit-scoring": {
+    "shape": "gauge",
+    "cue": "history",
+    "description": "Кредитный балл по истории операций"
+  },
+  "ru-alfa-corporate-credit-analysis": {
+    "shape": "building",
+    "cue": "fields",
+    "description": "Сбор сведений о компании для кредитного анализа"
+  },
+  "ru-alfa-foreign-trade-document-import": {
+    "shape": "globe",
+    "cue": "fields",
+    "description": "Перенос сведений из внешнеторгового документа в форму"
+  },
+  "ru-alfa-government-contract-payment-check": {
+    "shape": "contract",
+    "cue": "compare",
+    "description": "Сопоставление платежа с государственным контрактом"
+  },
+  "ru-alfa-transaction-antifraud": {
+    "shape": "shield",
+    "cue": "compare",
+    "description": "Сравнение операции с безопасным сценарием"
+  },
+  "ru-alfa-developer-ai-coding": {
+    "shape": "code",
+    "cue": "rewrite",
+    "description": "Подготовка кода по описанию задачи"
+  },
+  "ru-alfa-agentic-ml-lifecycle": {
+    "shape": "gear",
+    "cue": "sync",
+    "description": "Автоматическое обновление и сопровождение моделей"
+  },
+  "ru-alfa-resume-vacancy-matching": {
+    "shape": "resume",
+    "cue": "link",
+    "description": "Связь резюме с подходящей вакансией"
+  },
+  "ru-alfa-neurooffice-business-assistants": {
+    "shape": "briefcase",
+    "cue": "plus",
+    "description": "Набор помощников для рабочих задач компании"
+  },
+  "ru-alfa-alfabook-knowledge-search": {
+    "shape": "book",
+    "cue": "filter",
+    "description": "Поиск подходящей статьи в общей базе знаний"
+  },
+  "ru-gazprombank-pos-recommendations": {
+    "shape": "receipt",
+    "cue": "category",
+    "description": "Подбор покупательских категорий по операциям"
+  },
+  "ru-gazprombank-collection-next-action": {
+    "shape": "phone",
+    "cue": "priority",
+    "description": "Выбор следующего контакта с заёмщиком"
+  },
+  "ru-rshb-document-intake": {
+    "shape": "document",
+    "cue": "route",
+    "description": "Передача распознанного документа в документооборот"
+  },
+  "ru-rshb-atm-location": {
+    "shape": "atm",
+    "cue": "pin",
+    "description": "Выбор точки размещения банкомата"
+  },
+  "ru-rshb-corporate-cvm": {
+    "shape": "building",
+    "cue": "category",
+    "description": "Подбор кампаний для разных компаний"
+  },
+  "ru-psb-katyusha-rag": {
+    "shape": "storefront",
+    "cue": "source",
+    "description": "Ответ предпринимателю по банковским материалам"
+  },
+  "ru-psb-payment-scan": {
+    "shape": "tablet",
+    "cue": "scan",
+    "description": "Сканер платёжных реквизитов в интернет-банке"
+  },
+  "ru-psb-call-routing": {
+    "shape": "phone",
+    "cue": "route",
+    "description": "Звонок направляется профильному специалисту"
+  },
+  "ru-psb-call-quality": {
+    "shape": "waveform",
+    "cue": "check",
+    "description": "Звуковая дорожка с отметкой проверки консультации"
+  },
+  "ru-psb-operator-copilot": {
+    "shape": "headset",
+    "cue": "source",
+    "description": "Оператор получает подсказку из базы знаний"
+  },
+  "ru-mkb-client-document-ocr": {
+    "shape": "card",
+    "cue": "scan",
+    "description": "Сканирование карты или документа клиента"
+  },
+  "ru-mkb-retail-credit-scoring": {
+    "shape": "gauge",
+    "cue": "check",
+    "description": "Оценка заявки для решения по розничному кредиту"
+  },
+  "ru-rosbank-document-ocr": {
+    "shape": "receipt",
+    "cue": "fields",
+    "description": "Перенос реквизитов из документа в платёжную форму"
+  },
+  "ru-sovcombank-personal-sales-scripts": {
+    "shape": "chat",
+    "cue": "tag",
+    "description": "Персональное предложение для разговора с клиентом"
+  },
+  "ru-sovcombank-second-line-support": {
+    "shape": "headset",
+    "cue": "plus",
+    "description": "Помощник оператора второй линии поддержки"
+  },
+  "ru-sovcombank-corporate-meeting-brief": {
+    "shape": "briefcase",
+    "cue": "meeting",
+    "description": "Сведения о компании для встречи менеджера"
+  },
+  "ru-sovcombank-guarantee-scoring": {
+    "shape": "stamp",
+    "cue": "shield",
+    "description": "Проверка заявки на банковскую гарантию"
+  },
+  "ru-domrf-project-finance-payment-control": {
+    "shape": "building",
+    "cue": "coin",
+    "description": "Контроль оплаты работ по строительному проекту"
+  },
+  "ru-domrf-izhs-contract-check": {
+    "shape": "house",
+    "cue": "lock",
+    "description": "Проверка договора на строительство дома со счётом эскроу"
+  },
+  "ru-domrf-development-quality-assistant": {
+    "shape": "code",
+    "cue": "check",
+    "description": "Проверка кода и подготовка тестов"
+  },
+  "ru-domrf-mortgage-property-extraction": {
+    "shape": "house",
+    "cue": "fields",
+    "description": "Извлечение сведений об ипотечной квартире"
+  },
+  "ru-otp-recruitment-resume-search": {
+    "shape": "resume",
+    "cue": "search",
+    "description": "Поиск кандидатов по внутренней базе резюме"
+  },
+  "ru-raiffeisen-collateral-valuation": {
+    "shape": "house",
+    "cue": "chart",
+    "description": "Расчёт стоимости недвижимости в залоге"
+  },
+  "ru-uralsib-meeting-secretary": {
+    "shape": "calendar",
+    "cue": "transcript",
+    "description": "Запись и расшифровка рабочей встречи"
+  },
+  "ru-sinara-handwritten-onboarding": {
+    "shape": "stamp",
+    "cue": "fields",
+    "description": "Перенос адреса из распознанного штампа"
+  },
+  "ru-mtsbank-contact-centre-asr": {
+    "shape": "waveform",
+    "cue": "transcript",
+    "description": "Звуковая дорожка звонка превращается в строки текста"
+  },
+  "ru-bspb-passport-ocr": {
+    "shape": "passport",
+    "cue": "fields",
+    "description": "Паспортные данные переносятся в поля операции"
+  },
+  "ru-tochka-bank-service-agent": {
+    "shape": "database",
+    "cue": "answer",
+    "description": "Ответ на вопрос по банковским данным"
+  },
+  "ru-tochka-chat-sentiment": {
+    "shape": "chat",
+    "cue": "chart",
+    "description": "Изменение тональности сообщения в диалоге"
+  },
+  "ru-tochka-tax-account-block-risk": {
+    "shape": "calculator",
+    "cue": "alert",
+    "description": "Предупреждение о риске налоговой блокировки"
+  },
+  "ru-tochka-finlid-tax-advice": {
+    "shape": "scales",
+    "cue": "link",
+    "description": "Налоговый ответ со ссылкой на правовое основание"
+  },
+  "ru-absolut-insurance-voice-assistant": {
+    "shape": "umbrella",
+    "cue": "answer",
+    "description": "Голосовой ответ на вопрос о продлении страховки"
+  }
 }

@@ -4,7 +4,8 @@
   width: 150px;
   height: auto;
   flex-shrink: 0;
-  object-fit: cover;
+  color: var(--blue);
+  --pictogram-accent: var(--teal);
   background: var(--soft-blue);
   border: 1px solid var(--line);
   border-radius: 14px;

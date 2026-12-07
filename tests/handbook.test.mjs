@@ -1,21 +1,26 @@
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
 import{estimate}from'../assets/model.js';import{guideFor,searchEntry}from'../scripts/guide-content.mjs';import{searchCatalog}from'../assets/search.js';import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'../assets/scenario.js';import{inspectSource}from'../scripts/check-sources.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),demos=read('data/demos.json'),salary=read('data/salaries.json'),full=ideas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id))}));
-test('Каждый сценарий публикуется со своей иллюстрацией WebP',()=>{
+test('Каждый сценарий публикуется со своей векторной пиктограммой',()=>{
  const catalog=read('dist/data/catalog.json');
+ const sprite=fs.readFileSync(new URL('../dist/assets/project-pictograms.svg',import.meta.url),'utf8');
+ const symbols=new Map([...sprite.matchAll(/<symbol id="([^"]+)" viewBox="0 0 64 64">([\s\S]*?)<\/symbol>/g)].map(([,id,art])=>[id,art]));
  const versions=new Set();
  for(const {id,thumbnail} of catalog){
   assert.ok(thumbnail?.description?.trim(),id);
   assert.match(thumbnail.version,/^[0-9a-f]{12}$/);
-  assert.ok(!versions.has(thumbnail.version),id);
   versions.add(thumbnail.version);
-  const image=fs.readFileSync(new URL('../dist/assets/projects-thumbnails/'+id+'.webp',import.meta.url));
-  assert.equal(image.toString('ascii',0,4),'RIFF',id);
-  assert.equal(image.toString('ascii',8,12),'WEBP',id);
+  const image=fs.readFileSync(new URL('../dist/assets/projects-thumbnails/'+id+'.svg',import.meta.url),'utf8');
+  assert.match(image,/<svg[^>]*width="150" height="150" viewBox="0 0 64 64"/,id);
+  assert.ok(symbols.has(id),id);
+  assert.ok(image.includes(symbols.get(id)),id);
   const html=fs.readFileSync(new URL('../dist/projects/'+id+'/index.html',import.meta.url),'utf8');
-  assert.ok(html.includes('projects-thumbnails/'+id+'.webp?v='+thumbnail.version),id);
+  assert.ok(html.includes('project-pictograms.svg?v='+thumbnail.version+'#'+id),id);
  }
- assert.equal(versions.size,ideas.length);
+ assert.equal(versions.size,1);
+ assert.equal(symbols.size,ideas.length);
+ assert.equal(new Set(symbols.values()).size,ideas.length);
+ assert.ok(!fs.readdirSync(new URL('../dist/assets/projects-thumbnails',import.meta.url)).some(name=>name.endsWith('.webp')));
 });
 test('Все 100 руководств имеют данные, первый шаг и разные сроки MVP по семейству',()=>{
  const ranges=new Set();for(const i of full){assert.ok(i.guide.task);assert.ok(i.guide.inputTitle);assert.ok(i.guide.blocker);assert.equal(i.guide.readiness.length,6);assert.ok(i.guide.pilotWeeks[0]<=i.guide.pilotWeeks[1]);ranges.add(i.guide.pilotWeeks.join('-'));const r=estimate(i,salary);assert.ok(r.settings.buildMonths>0);assert.equal(r.economics.buildGross,r.team[i.economics.build_cost.team_mode].monthly*r.settings.buildMonths)}assert.ok(ranges.size>=5);assert.equal(full.filter(i=>i.implementation).length,70);
