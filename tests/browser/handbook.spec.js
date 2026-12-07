@@ -9,7 +9,7 @@ test('Иллюстрация сценария открывается из кат
  await expect(row.locator('img')).toHaveAttribute('loading','lazy');
  await row.locator('h2 [data-project=employee-knowledge]').click();
  const image=page.locator('.project-lead .project-thumbnail');
- await expect(image).toBeVisible();
+ await expect(image).toBeInViewport();
  await expect(image).toHaveAttribute('alt',/инструкци/);
  expect(await image.evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]})).toEqual([150,150]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
