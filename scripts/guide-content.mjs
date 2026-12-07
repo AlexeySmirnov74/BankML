@@ -57,6 +57,6 @@ export function searchEntry(i,d,g){return{id:i.id,sections:[
  {label:'Исходные данные',tab:'data',weight:4,text:searchableExamples(i,d)},
  {label:'Этапы и результат',tab:'data',weight:3,text:[d.context,d.outcome,...d.stages.map(s=>[s.title,s.description,s.check,s.exception].join(' '))].join(' ')},
  {label:'Качество и риски',tab:'quality',weight:2,text:plain(i.acceptance)+' '+plain(d.metrics)+' '+plain(d.technical.risks)+' '+g.blocker},
- {label:'Первичная публикация',tab:'overview',weight:3,text:plain(i.implementation||{})},
+ {label:i.implementation?.conference?'Материалы мероприятия':'Первичная публикация',tab:'overview',weight:3,text:plain(i.implementation||{})},
  {label:'Команда и технологии',tab:'economics',weight:2,text:plain(i.departments)+' '+g.technologies.join(' ')+(i.workload.kind==='audio'?' ASR транскрибация транскрипция распознавание речи расшифровка аудио':'')}
  ]};}

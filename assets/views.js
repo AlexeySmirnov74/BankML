@@ -158,15 +158,17 @@ export function methodView(salary){const a=ASSUMPTIONS;return `<div class="readi
 const publicationDate=new Intl.DateTimeFormat('ru-RU',{dateStyle:'long',timeZone:'UTC'});
 function implementationView(publication){
  if(!publication)return '';
- const {bank,sourceTitle,sourceUrl,sourcePublisher,publishedAt,evidence}=publication;
+ const {bank,sourceTitle,sourceUrl,sourcePublisher,publishedAt,evidence,conference,status}=publication;
  const publisher=sourcePublisher||new URL(sourceUrl).hostname.replace(/^www\./,'');
  const date=publishedAt
   ? `<time datetime="${esc(publishedAt)}">${publicationDate.format(new Date(publishedAt+'T00:00:00Z'))}</time>`
-  : 'Дата публикации не указана';
+  : conference?'':'Дата публикации не указана';
+ const metadata=[conference&&`${esc(conference.name)} ${conference.year}`,esc(publisher),date].filter(Boolean).join(' · ');
+ const heading=status==='pilot'?'Проведённый пилот':'Публичный пример';
  return `<section class="implementation-card" aria-labelledby="publication-heading">
-   <h2 id="publication-heading">Публичный пример · ${esc(bank)}</h2>
+   <h2 id="publication-heading">${heading} · ${esc(bank)}</h2>
    <a class="source-button" href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(sourceTitle)}</a>
-   <p class="publication-meta">${esc(publisher)} · ${date}</p>
+   <p class="publication-meta">${metadata}${conference?.url&&conference.url!==sourceUrl?` · <a href="${esc(conference.url)}" target="_blank" rel="noopener noreferrer">Программа / запись</a>`:''}</p>
    <p><strong>Что сообщается в публикации.</strong> ${esc(evidence)}</p>
    <p class="evidence-boundary"><strong>Разбор BankML.</strong> Примеры данных, архитектура и расчёты подготовлены для аналогичного проекта.</p>
  </section>`;

@@ -38,6 +38,8 @@ function checkSource(rows) {
     const example = row.example || {};
     if (!/^ru-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.id) || ids.has(row.id)) throw Error('Invalid or duplicate case ID ' + row.id);
     if (!recordedText.every(key => text(row[key])) || !Object.hasOwn(units, row.kind)) throw Error('Incomplete source or data description for ' + row.id);
+    if (row.conference && (!text(row.conference.name) || !Number.isInteger(row.conference.year) ||
+      !['production', 'pilot'].includes(row.status))) throw Error('Incomplete conference evidence for ' + row.id);
     if (!Object.hasOwn(analogApproaches, example.approach) || !record(example.in) || !record(example.out) ||
       !['context', 'check', 'failure'].every(key => text(example[key]))) throw Error('Incomplete synthetic example for ' + row.id);
     if ((row.kind === 'audio' || example.approach.startsWith('speech')) && !text(example.text)) throw Error('Missing spoken excerpt for ' + row.id);
@@ -83,7 +85,9 @@ function newIdea(row) {
       retentionMonths: 3, peakFactor: 3
     },
     implementation: {
-      bank, status: 'production', sourceTitle, sourcePublisher, sourceUrl,
+      bank, status: row.status || 'production', sourceTitle, sourcePublisher, sourceUrl,
+      ...(row.conference ? { conference: row.conference } : {}),
+      ...(row.conference && row.historical ? { historical: true } : {}),
       ...(publishedAt ? { publishedAt } : {}), checkedAt: row.checkedAt || checkedOn, evidence
     }
   };

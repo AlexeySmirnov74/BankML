@@ -1,5 +1,6 @@
 import{readFile,writeFile,mkdir}from'node:fs/promises';
-const ideas=JSON.parse(await readFile('data/ideas.json','utf8')),urls=[...new Set(ideas.flatMap(i=>i.implementation?[i.implementation.sourceUrl]:[]))];
+const ideas=JSON.parse(await readFile('data/ideas.json','utf8'));
+const urls=[...new Set(ideas.flatMap(i=>[i.implementation?.sourceUrl,i.implementation?.conference?.url]).filter(Boolean))];
 const classify=status=>status>=200&&status<400?'available':status===404||status===410?'broken':status===401||status===403?'restricted':status===429?'rate-limited':status>=500?'temporary-failure':'needs-review';
 export async function inspectSource(url,fetcher=fetch){
  if(!/^https:\/\//.test(url))return{url,status:'invalid-url',httpStatus:null};

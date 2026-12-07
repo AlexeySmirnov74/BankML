@@ -66,7 +66,7 @@ function setMetadata(metadata, content) {
 }
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
  if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal=false;
- if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
+ if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production','conference'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
  if(page==='glossary'){state.glossaryQuery=params.get('q')?.slice(0,160)||'';state.glossaryCategory=params.get('category')||'all';}
  if(page==='hardware'){
   state.hardwareQuery=params.get('q')?.slice(0,160)||'';
@@ -93,6 +93,9 @@ function theme(){document.documentElement.dataset.theme=state.theme;$('#theme-to
 function filtered(){return searchCatalog(state.ideas,state.search,state,searchIndex)}
 function tree(){
  const rows=filtered().map(r=>r.idea),query=state.search.trim();$('#idea-count').textContent=`${rows.length} / ${state.ideas.length}`;
+ $('#implementation-filter').value=state.type;
+ $('#bank-filter').value=state.bank;
+ $('#bank-filter').disabled=state.type==='idea';
  $('#catalog-tree').innerHTML=categories.map((category,index)=>{
   const ideas=rows.filter(x=>x.category===category);if(!ideas.length)return '';
   const open=state.open.has(category)||query.length>0||state.type!=='all'||state.bank!=='all';
@@ -298,8 +301,8 @@ document.addEventListener('change',event=>{
  if(field.id==='glossary-category'){state.glossaryCategory=field.value;render()}
 });
 $('#scenario-file').onchange=async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{if(file.size>24000)throw Error('Файл сценария слишком большой. Нужен экспорт настроек, а не данные проекта.');await importScenario(parseScenario(await file.text()))}catch(e){state.scenarioError=e.message;render();toast(e.message)}};
-$('#implementation-filter').onchange=event=>{state.type=event.target.value;if(state.type==='idea'){state.bank='all';$('#bank-filter').value='all'}$('#bank-filter').disabled=state.type==='idea';tree();if(['home','scenarios'].includes(state.view))render()};
-$('#bank-filter').onchange=event=>{state.bank=event.target.value;tree();if(['home','scenarios'].includes(state.view))render()};
+$('#implementation-filter').onchange=event=>{state.type=event.target.value;state.limit=24;if(state.type==='idea')state.bank='all';if(state.view==='scenarios')directoryURL();tree();if(['home','scenarios'].includes(state.view))render()};
+$('#bank-filter').onchange=event=>{state.bank=event.target.value;state.limit=24;if(state.view==='scenarios')directoryURL();tree();if(['home','scenarios'].includes(state.view))render()};
 $('#search').oninput=event=>{state.search=event.target.value.slice(0,160);state.limit=24;if(state.view==='scenarios')directoryURL();if(!['home','scenarios','catalog'].includes(state.view)){showPage('scenarios',new URL('scenarios/?q='+encodeURIComponent(state.search),root));return;}tree();if(['home','scenarios'].includes(state.view))render();ensureIndex()};
 $('#theme-toggle').onclick=()=>{state.theme=state.theme==='light'?'dark':'light';save();theme()};
 $('#menu-toggle').onclick=()=>{const open=$('#sidebar').classList.toggle('mobile-open');$('#menu-toggle').setAttribute('aria-expanded',String(open))};
@@ -333,5 +336,5 @@ try{
  const {banks,caseCount}=catalogStats(state.ideas);
  state.compare=state.compare.filter(id=>state.ideas.some(x=>x.id===id));$('#bank-filter').innerHTML='<option value="all">Все банки</option>'+banks.map(bank=>`<option value="${esc(bank)}">${esc(bank)}</option>`).join('');
  const total=state.ideas.length;
- $('.sidebar-intro').textContent=`${total} ${quantityForm(total,'сценарий','сценария','сценариев')}: данные, ресурсы и стоимость. ${caseCount} — по публикациям банков.`;await route();
+ $('.sidebar-intro').textContent=`${total} ${quantityForm(total,'сценарий','сценария','сценариев')}: данные, ресурсы и стоимость. ${caseCount} — по статьям и докладам.`;await route();
 }catch(e){$('#workspace').innerHTML=`<div class="empty-state large"><h1>Не удалось открыть каталог</h1><p>${esc(e.message)}</p><button class="button primary" id="retry-load">Повторить</button></div>`;$('#retry-load').onclick=()=>location.reload();document.body.dataset.ready='true';console.error(e)}

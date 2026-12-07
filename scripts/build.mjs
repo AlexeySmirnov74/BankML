@@ -1,7 +1,7 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';
-import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
+import{directoryView,banksView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
 import{projectPictograms}from'./project-pictograms.mjs';
 import{llmView}from'../assets/llm-view.js';
 import{notFoundMetadata,projectPageMetadata,publicPageMetadata}from'../assets/page-metadata.js';
@@ -9,7 +9,7 @@ import{renderPageHead,sitemapXml}from'./site-seo.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const sourceIdeas=await read('data/ideas.json'),sourceDemos=await read('data/demos.json'),salary=await read('data/salaries.json');
 const llmCatalog=await read('data/llm-catalog.json');
-const bankCases=sourceIdeas.filter(i=>i.implementation?.status==='production').length;
+const {caseCount:bankCases,conferenceCount:conferenceCases}=catalogStats(sourceIdeas);
 const report=await validateContent();
 const {sprite,version:spriteVersion,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
 const demos=[];
@@ -95,5 +95,5 @@ await writeFile('dist/index.html',htmlFor());
 for(const page of publicNames.filter(page=>page!=='home')){await mkdir(`dist/${page}`,{recursive:true});await writeFile(`dist/${page}/index.html`,htmlFor(null,page));}
 await writeFile('dist/404.html',htmlFor(null,'notFound'));
 await writeFile('dist/sitemap.xml',sitemapXml(publicNames,ideas));
-await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
-console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases, lazy full-text index and PNG previews.`);
+await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,conferenceCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
+console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases (${conferenceCases} from conferences), lazy full-text index and PNG previews.`);

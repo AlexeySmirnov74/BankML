@@ -57,6 +57,46 @@ test('Фильтры банка и типа выбирают кейсы из т�
  await expect(page.locator('#idea-count')).toHaveText(`${ideaCount} / ${scenarioCount}`);
  await expect(page.locator('#bank-filter')).toBeDisabled();
 });
+test('Доклад находится по мероприятию, а проведённый пилот также попадает в общую подборку кейсов',async({page})=>{
+ const id='ru-psb-payment-scan';
+ const conference={name:'Инженерный Практикум',year:2025,url:'https://example.test/conference/program'};
+ const withConference=project=>({...project,implementation:{...project.implementation,status:'pilot',conference}});
+ await page.route(/\/data\/catalog\.json\?v=/,async route=>{
+  const response=await route.fetch();
+  const catalog=await response.json();
+  await route.fulfill({response,json:catalog.map(project=>project.id===id?withConference(project):project)});
+ });
+ await page.route(/\/data\/demos\/ru-psb-payment-scan\.json\?v=/,async route=>{
+  const response=await route.fetch();
+  const demo=await response.json();
+  await route.fulfill({response,json:{...demo,project:withConference(demo.project)}});
+ });
+ await page.route(/\/data\/search-index\.json\?v=/,async route=>{
+  const response=await route.fetch();
+  const index=await response.json();
+  const entry=index.find(item=>item.id===id);
+  entry.sections.push({label:'Материалы мероприятия',tab:'overview',weight:3,text:`${conference.name} ${conference.year}`});
+  await route.fulfill({response,json:index});
+ });
+ await open(page,'/scenarios/?type=production');
+ const caseRow=page.locator(`.scenario-row:has(h2 a[data-project=${id}])`);
+ await expect(caseRow).toContainText('Проведённый пилот');
+ await expect(page.locator('#idea-count')).toHaveText(`${caseCount} / ${scenarioCount}`);
+ await page.locator('#directory-type').selectOption('conference');
+ await expect(page).toHaveURL(/\?type=conference$/);
+ await page.locator('#directory-search').fill('инженерного практикума 2025');
+ await expect(page.locator('.scenario-row')).toHaveCount(1);
+ await page.reload();
+ await expect(page.locator('#directory-type')).toHaveValue('conference');
+ await expect(caseRow.locator('.publication-link')).toHaveAttribute('href','https://www.psbank.ru/bank/press/news/2025/08/22-01');
+ await caseRow.locator('h2 a').click();
+ const source=page.locator('.implementation-card');
+ await expect(source.getByRole('heading')).toHaveText('Проведённый пилот · ПСБ');
+ await expect(source).toContainText('Инженерный Практикум 2025');
+ await expect(source.getByRole('link',{name:'Программа / запись'})).toHaveAttribute('href',conference.url);
+ await page.goBack();
+ await expect(page.locator('#directory-type')).toHaveValue('conference');
+});
 test('CSV содержит полный набор, JSON — этапы и техническую спецификацию',async({page})=>{
  await open(page,'/#transaction-fraud-scoring');await page.locator('.content-tabs [data-tab=data]').click();await page.locator('.demo-stage').nth(3).locator('.stage-input summary').click();const pending=page.waitForEvent('download');await page.locator('[data-csv=holdout]').first().click();const csv=await downloadText(await pending);expect(csv).toContain('TEST-26-20');expect(csv.trim().split(/\r?\n/)).toHaveLength(21);const jsonPending=page.waitForEvent('download');await page.locator('[data-demo-json]').click();const data=JSON.parse(await downloadText(await jsonPending));expect(data.id).toBe('transaction-fraud-scoring');expect(data.stages.length).toBe(6);expect(data.technical.controls.map(c=>c.id)).toContain('C-09');
 });

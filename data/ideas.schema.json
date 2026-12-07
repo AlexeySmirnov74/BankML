@@ -30,6 +30,9 @@
         "type": "string",
         "minLength": 1
       },
+      "implementation": {
+        "$ref": "#/$defs/implementation"
+      },
       "attribution": {
         "$ref": "#/$defs/attribution"
       },
@@ -59,6 +62,86 @@
     }
   },
   "$defs": {
+    "implementation": {
+      "type": "object",
+      "properties": {
+        "bank": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "production",
+            "pilot"
+          ]
+        },
+        "sourceTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourcePublisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceUrl": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkedAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "historical": {
+          "type": "boolean"
+        },
+        "sourceOriginalUrl": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "conference": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 1900
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          },
+          "required": [
+            "name",
+            "year"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "bank",
+        "status",
+        "sourceTitle",
+        "sourcePublisher",
+        "sourceUrl",
+        "evidence",
+        "checkedAt"
+      ],
+      "additionalProperties": false
+    },
     "attribution": {
       "type": "object",
       "properties": {

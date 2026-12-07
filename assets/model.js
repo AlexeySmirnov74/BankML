@@ -105,6 +105,9 @@ export function createBrief(idea,result,{title=idea.title,context='',goal='',pre
   const source=idea.implementation;
   const publication=source&&[
     `[${source.sourceTitle}](${source.sourceUrl})`,
+    source.conference&&(source.conference.url&&source.conference.url!==source.sourceUrl
+      ? `[${source.conference.name} ${source.conference.year}](${source.conference.url})`
+      : `${source.conference.name} ${source.conference.year}`),
     source.sourcePublisher||source.bank,
     source.publishedAt?.split('-').reverse().join('.')
   ].filter(Boolean).join(' · ');
@@ -115,7 +118,7 @@ export function createBrief(idea,result,{title=idea.title,context='',goal='',pre
     ])]
     : ['## Подготовка данных',...idea.readiness.map(x=>`- ${x}`)];
   const lines=[`# ${title}`, '', 'Проектный brief · BankML · расчётная модель на 06.12.2026', '',
-    ...(source?[`## Публичный пример · ${source.bank}`,publication,'',source.evidence,'','Дальше описан проект-аналог. Данные, архитектура и расчёты подготовлены BankML.','']:[]),
+    ...(source?[`## ${source.status==='pilot'?'Проведённый пилот':'Публичный пример'} · ${source.bank}`,publication,'',source.evidence,'','Дальше описан проект-аналог. Данные, архитектура и расчёты подготовлены BankML.','']:[]),
     '## Проблема и контекст', context||idea.problem,'','## Гипотеза решения',idea.solution,'','## Цель и измерение',
     goal||'Требуется определить исходное значение, целевое значение и период проверки.',...idea.outcomes.map(x=>`- ${x}`),'',
     '## Объём и данные',`- ${num(s.monthly)} ${idea.workload.unit}/месяц; пиковый коэффициент ${s.peak}; хранение ${s.retention} мес.; страниц на документ ${s.pages}.`,

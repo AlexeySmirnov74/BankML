@@ -3,8 +3,11 @@ import {
   readNewBankCases, readProjectFiles
 } from './bank-case-content.mjs';
 import {readBankExampleVariants} from './bank-example-variants.mjs';
+import {readConferenceCases} from './conference-cases.mjs';
 
-const [cases, [ideas, demos, designs]] = await Promise.all([readNewBankCases(), readProjectFiles()]);
+const [previousCases, [ideas, demos, designs]] = await Promise.all([readNewBankCases(), readProjectFiles()]);
+const conferenceCases = await readConferenceCases(ideas, designs);
+const cases = [...previousCases, ...conferenceCases];
 const catalogue = compileNewBankCases(cases, ideas, demos, designs, await readBankExampleVariants(cases));
 const files = await prepareCatalogueWrite(catalogue);
 const check = process.argv.includes('--check');
@@ -13,5 +16,6 @@ console.log(JSON.stringify({
   mode: check ? 'check' : 'write',
   projects: catalogue.ideas.length,
   verifiedCaseEntries: cases.length,
+  conferenceCaseEntries: conferenceCases.length,
   updatedDiagrams: catalogue.changedIds.size * 2
 }));

@@ -11,7 +11,7 @@ export function quantityForm(count,one,few,many){
 export function catalogStats(ideas){
  const cases=ideas.filter(i=>i.implementation);
  const banks=[...new Set(cases.map(i=>i.implementation.bank).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
- return {caseCount:cases.length,ideaCount:ideas.length-cases.length,banks};
+ return {caseCount:cases.length,conferenceCount:cases.filter(i=>i.implementation.conference).length,ideaCount:ideas.length-cases.length,banks};
 }
 
 export function bankCasesLink(bank,label=`Кейсы · ${bank}`){
@@ -29,9 +29,56 @@ export function siteFooter({interactive=true}={}){
  </footer>`;
 }
 const option=(v,text,selected)=>`<option value="${safe(v)}" ${v===selected?'selected':''}>${safe(text)}</option>`;
-export function directoryView(ideas,state={},index=[]){const rows=searchCatalog(ideas,state.search||'',state,index),{banks,ideaCount,caseCount}=catalogStats(ideas);
- if(state.type==='production'&&!state.search?.trim())rows.sort((a,b)=>(b.idea.implementation?.checkedAt||'').localeCompare(a.idea.implementation?.checkedAt||''));
- return `<div class="directory-view">${back}<span class="eyebrow">ВЫБОР СЦЕНАРИЯ</span><h1>${state.type==='production'?'Кейсы из публикаций банков':state.type==='idea'?'Проектные идеи':'Сценарии ИИ для банков'}</h1><p class="idea-summary">${state.bank&&state.bank!=='all'?safe(state.bank)+'. ':''}${ideas.length} ${quantityForm(ideas.length,'материал','материала','материалов')}, в том числе ${ideaCount} ${quantityForm(ideaCount,'проектная идея','проектные идеи','проектных идей')} и ${caseCount} ${quantityForm(caseCount,'опубликованный кейс','опубликованных кейса','опубликованных кейсов')}. Внутри — данные, роль ИИ, ресурсы, стоимость и условия запуска.</p><div class="directory-controls"><label>Задача, данные или термин<input type="search" id="directory-search" value="${safe(state.search||'')}" placeholder="Транскрибация, кредитные документы, RAG…"></label><label>Тип<select data-filter="type">${option('all','Все сценарии',state.type||'all')}${option('production','Опубликованные кейсы',state.type)}${option('idea','Проектные идеи',state.type)}</select></label><label>Банк<select data-filter="bank">${option('all','Все банки',state.bank||'all')}${banks.map(b=>option(b,b,state.bank)).join('')}</select></label></div><div class="catalog-toolbar"><p aria-live="polite">Найдено ${rows.length} из ${ideas.length}. Поиск учитывает словоформы; точные совпадения выше.</p><button class="button secondary" data-reset-filters>Сбросить фильтры</button></div><div class="scenario-list">${rows.map(({idea:i,match})=>`<article class="scenario-row"><div class="scenario-row-content">${projectThumbnail(i)}<div><span class="eyebrow">${safe(i.guide?.task||i.category)}</span><h2><a href="/projects/${i.id}/" data-project="${i.id}">${safe(i.title)}</a></h2><p>${safe(i.summary)}</p>${match?`<a class="search-match" href="/projects/${i.id}/?tab=${match.tab}" data-project="${i.id}" data-open-tab="${match.tab}"><b>Найдено: ${safe(match.label)}</b><span>${safe(match.text)}</span></a>`:''}<div class="case-tags">${(i.guide?.technologies||[]).map(t=>`<span>${safe(t)}</span>`).join('')}</div></div></div><div class="scenario-row-meta">${i.implementation?.bank?bankCasesLink(i.implementation.bank):'<span>Проектная идея</span>'}<span>${i.guide?.pilotWeeks?.join('–')||'4–12'} нед. MVP</span>${i.implementation?.sourceUrl?`<a class="publication-link" href="${safe(i.implementation.sourceUrl)}" target="_blank" rel="noopener noreferrer">Публикация</a>`:''}<a href="/projects/${i.id}/" data-project="${i.id}">Открыть разбор проекта</a></div></article>`).join('')||'<p class="empty-state">Ничего не найдено. Измените запрос или уберите фильтр.</p>'}</div><div class="next-step"><h2>Следующий шаг</h2><p>Откройте сценарий и начните с исходных данных. Если ограничение — оборудование, используйте подбор по ресурсам.</p><a href="/hardware/" data-page="hardware">Подобрать по моим ресурсам</a></div></div>`;
+export function directoryView(ideas,state={},index=[]){
+ const rows=searchCatalog(ideas,state.search||'',state,index);
+ const {banks,ideaCount,caseCount}=catalogStats(ideas);
+ const {bank,search,type='all'}=state;
+ const heading={
+  all:'Сценарии ИИ для банков',production:'Опубликованные банковские кейсы',
+  conference:'Кейсы из материалов конференций и форумов',idea:'Проектные идеи'
+ };
+ if(type==='production'&&!search?.trim())rows.sort((a,b)=>(b.idea.implementation?.checkedAt||'').localeCompare(a.idea.implementation?.checkedAt||''));
+ if(type==='conference'&&!search?.trim())rows.sort((a,b)=>b.idea.implementation.conference.year-a.idea.implementation.conference.year);
+ return `<div class="directory-view">
+  ${back}<span class="eyebrow">ВЫБОР СЦЕНАРИЯ</span><h1>${heading[type]||heading.all}</h1>
+  <p class="idea-summary">${bank&&bank!=='all'?safe(bank)+'. ':''}${ideas.length} ${quantityForm(ideas.length,'материал','материала','материалов')}, в том числе ${ideaCount} ${quantityForm(ideaCount,'проектная идея','проектные идеи','проектных идей')} и ${caseCount} ${quantityForm(caseCount,'опубликованный кейс','опубликованных кейса','опубликованных кейсов')}. Внутри — данные, роль ИИ, ресурсы, стоимость и условия запуска.</p>
+  <div class="directory-controls">
+   <label>Задача, данные или термин<input type="search" id="directory-search" value="${safe(search||'')}" placeholder="Транскрибация, кредитные документы, RAG…"></label>
+   <label>Тип<select id="directory-type" data-filter="type">
+    ${option('all','Все сценарии',type)}
+    ${option('production','Опубликованные кейсы',type)}
+    ${option('conference','Конференции и форумы',type)}
+    ${option('idea','Проектные идеи',type)}
+   </select></label>
+   <label>Банк<select id="directory-bank" data-filter="bank">${option('all','Все банки',bank||'all')}${banks.map(b=>option(b,b,bank)).join('')}</select></label>
+  </div>
+  <div class="catalog-toolbar">
+   <p aria-live="polite">Найдено ${rows.length} из ${ideas.length}. Поиск учитывает словоформы; точные совпадения выше.</p>
+   <button class="button secondary" data-reset-filters>Сбросить фильтры</button>
+  </div>
+  <div class="scenario-list">${rows.map(({idea:i,match})=>directoryRow(i,match)).join('')||'<p class="empty-state">Ничего не найдено. Измените запрос или уберите фильтр.</p>'}</div>
+  <div class="next-step"><h2>Следующий шаг</h2><p>Откройте сценарий и начните с исходных данных. Если ограничение — оборудование, используйте подбор по ресурсам.</p><a href="/hardware/" data-page="hardware">Подобрать по моим ресурсам</a></div>
+ </div>`;
+}
+function directoryRow(i,match){
+ const publication=i.implementation;
+ const conference=publication?.conference;
+ return `<article class="scenario-row">
+  <div class="scenario-row-content">${projectThumbnail(i)}<div>
+   <span class="eyebrow">${safe(i.guide?.task||i.category)}</span>
+   <h2><a href="/projects/${i.id}/" data-project="${i.id}">${safe(i.title)}</a></h2>
+   <p>${safe(i.summary)}</p>
+   ${match?`<a class="search-match" href="/projects/${i.id}/?tab=${match.tab}" data-project="${i.id}" data-open-tab="${match.tab}"><b>Найдено: ${safe(match.label)}</b><span>${safe(match.text)}</span></a>`:''}
+   <div class="case-tags">${(i.guide?.technologies||[]).map(t=>`<span>${safe(t)}</span>`).join('')}</div>
+  </div></div>
+  <div class="scenario-row-meta">
+   ${publication?.bank?bankCasesLink(publication.bank):'<span>Проектная идея</span>'}
+   ${publication?.status==='pilot'?'<span>Проведённый пилот</span>':''}
+   <span>${i.guide?.pilotWeeks?.join('–')||'4–12'} нед. MVP</span>
+   ${publication?.sourceUrl?`<a class="publication-link" href="${safe(publication.sourceUrl)}" target="_blank" rel="noopener noreferrer">${conference?`${safe(conference.name)} · ${conference.year}`:'Публикация'}</a>`:''}
+   <a href="/projects/${i.id}/" data-project="${i.id}">Открыть разбор проекта</a>
+  </div>
+ </article>`;
 }
 export function banksView(ideas){const {banks,caseCount}=catalogStats(ideas);
  return `<div class="banks-view">${back}<span class="eyebrow">ПЕРВИЧНЫЕ ПУБЛИКАЦИИ</span><h1>Российские банки и их кейсы</h1><p class="idea-summary">${banks.length} ${quantityForm(banks.length,'банк','банка','банков')}, ${caseCount} ${quantityForm(caseCount,'кейс','кейса','кейсов')}. Факт применения относится к моменту публикации. Предлагаемые архитектура, данные и бюджет аналогичного проекта описаны отдельно.</p><div class="bank-directory">${banks.map(bank=>{const cases=ideas.filter(i=>i.implementation?.bank===bank);return `<article class="content-card bank-directory-card"><span class="bank-case-count">${cases.length}</span><h2>${safe(bank)}</h2><p>${[...new Set(cases.map(i=>i.guide?.task||i.category))].map(safe).join(' · ')}</p><ul>${cases.slice(0,3).map(i=>`<li><a href="/projects/${i.id}/" data-project="${i.id}">${safe(i.title.replace(bank+': ',''))}</a></li>`).join('')}</ul>${bankCasesLink(bank,`Все кейсы банка · ${cases.length}`)}</article>`;}).join('')}</div><div class="next-step"><h2>Посмотреть все опубликованные кейсы</h2><a href="/scenarios/?type=production" data-page="scenarios">Открыть список кейсов с источниками</a></div></div>`;

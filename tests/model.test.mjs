@@ -15,12 +15,12 @@ test('Каталог сохраняет исходные карточки и п�
  for(const i of ideas){for(const key of ['title','summary','problem','solution'])assert.ok(i[key]?.length>15,`${i.id}:${key}`);for(const [key,min] of Object.entries({inputs:2,departments:3,architecture:3,readiness:2,acceptance:2,risks:2,pilot:3}))assert.ok(i[key].length>=min,`${i.id}:${key}`);assert.ok(i.workload.llmShare>=0&&i.workload.llmShare<=1);assert.ok(i.workload.ocrShare>=0&&i.workload.ocrShare<=1);assert.ok(i.workload.defaultMonthly>0)}
  assert.doesNotMatch(JSON.stringify(ideas),/github\.com|"author"/i);
 });
-test('Опубликованные кейсы имеют банк, точную публикацию и описанное внедрение',()=>{
+test('Опубликованные кейсы подтверждают применение или проведённый пилот',()=>{
  const cases=ideas.filter(i=>i.implementation);assert.ok(cases.length>=major.length+other.length);assert.equal(ideas.length-cases.length,core.length);
  assert.ok(new Set(cases.map(i=>i.implementation.bank)).size>=15);
  for(const i of cases){
   const p=i.implementation;
-  assert.equal(p.status,'production');assert.ok(p.bank.length>1);assert.ok(p.evidence.length>35);
+  assert.ok(['production','pilot'].includes(p.status));assert.ok(p.bank.length>1);assert.ok(p.evidence.length>35);
   assert.ok(p.sourceTitle.length>8);assert.ok(p.sourcePublisher?.length>1);
   const url=new URL(p.sourceUrl);
   assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password);assert.ok(!url.hostname.includes('github'));
@@ -28,6 +28,11 @@ test('Опубликованные кейсы имеют банк, точную 
   assert.equal(i.attribution.public_source.title,p.sourceTitle);
   assert.match(p.checkedAt,/^\d{4}-\d{2}-\d{2}$/);
   if(p.publishedAt){assert.match(p.publishedAt,/^\d{4}-\d{2}-\d{2}$/);assert.ok(p.publishedAt<=p.checkedAt);assert.ok(!Number.isNaN(new Date(p.publishedAt).valueOf()))}
+  if(p.conference){
+   assert.ok(p.conference.name.trim().length>1);
+   assert.ok(Number.isInteger(p.conference.year)&&p.conference.year<=Number(p.checkedAt.slice(0,4)));
+   if(p.conference.url)assert.equal(new URL(p.conference.url).protocol,'https:');
+  }
  }
 });
 test('Оба кейса Уралсиба находятся в одной группе банка',()=>{
