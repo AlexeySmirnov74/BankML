@@ -19,7 +19,7 @@ export function siteFooter(){
    <div class="footer-brand"><a href="./" data-page="home">Bank<span>ML</span></a><p>Практический справочник для банков</p></div>
    <nav aria-label="Разделы справочника">
      <ul><li><a href="./" data-page="home">Справочник</a></li><li><a href="./scenarios/" data-page="scenarios">Все сценарии</a></li><li><a href="./banks/" data-page="banks">Банки и кейсы</a></li></ul>
-     <ul><li><a href="./hardware/" data-page="hardware">Мои ресурсы</a></li><li><a href="./glossary/" data-page="glossary">Термины</a></li><li><a href="./start/" data-page="start">С чего начать</a></li><li><button type="button" class="button secondary" data-view="compare">Сравнить проекты</button></li></ul>
+     <ul><li><a href="./hardware/" data-page="hardware">Мои ресурсы</a></li><li><a href="./glossary/" data-page="glossary">Термины</a></li><li><a href="./start/" data-page="start">С чего начать</a></li><li><button type="button" data-view="compare">Сравнить проекты</button></li></ul>
      <ul><li><a href="./method/" data-page="method">Как устроены оценки</a></li><li><a href="./method/#use-materials" data-page="method">Использование материалов</a></li><li><a href="./changes/" data-page="changes">Что изменилось</a></li><li><a href="mailto:alexey@alexeysmirnov.ru?subject=BankML">Сообщить о неточности</a></li></ul>
    </nav>
  </footer>`;

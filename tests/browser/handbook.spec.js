@@ -86,6 +86,36 @@ test('Цена ошибки, диапазон и NPV пересчитывают�
 test('Краткая и полная печатные версии содержат сохранённый сценарий и источники',async({page})=>{
  await open(page,'/projects/ru-psb-payment-scan/');await page.locator('.export-menu>summary').click();await page.locator('.project-toolbar [data-print=brief]').click();await expect(page.locator('.print-document')).toContainText('Сохранённые параметры расчёта');await expect(page.locator('.print-document')).toContainText('psbank.ru');await page.emulateMedia({media:'print'});const pdf=await page.pdf({format:'A4',printBackground:true});expect(pdf.length).toBeGreaterThan(15000);expect(pdf.subarray(0,4).toString()).toBe('%PDF');await page.emulateMedia({media:'screen'});await page.locator('[data-return-project]').click();await page.locator('.export-menu>summary').click();await page.locator('.project-toolbar [data-print=full]').click();await expect(page.locator('.demo-stage')).not.toHaveCount(0);await expect(page.locator('.print-document')).toContainText('Полная экономика');
 });
+test('Кнопка PDF сохраняет контраст при наведении и фокусе во всех палитрах',async({page})=>{
+ await open(page,'/projects/treasury-market-briefing/');
+ const pdf=page.locator('.guide-export [data-print=brief]');
+ const contrast=()=>pdf.evaluate(button=>{
+  const luminance=color=>{
+   const channels=color.match(/\d+/g).slice(0,3).map(Number).map(value=>value/255)
+    .map(value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4);
+   return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;
+  };
+  const {color,backgroundColor}=getComputedStyle(button);
+  const levels=[luminance(color),luminance(backgroundColor)].sort((a,b)=>a-b);
+  return (levels[1]+0.05)/(levels[0]+0.05);
+ });
+ for(const theme of ['light','dark']){
+  if(theme==='dark')await page.locator('#theme-toggle').click();
+  for(const palette of ['blue','emerald','indigo','graphite']){
+   await page.locator('#palette-toggle').click();
+   await page.locator(`[data-palette-choice=${palette}]`).click();
+   await pdf.hover();
+   expect(await contrast(),`${theme}/${palette} hover`).toBeGreaterThanOrEqual(4.5);
+   const prepare=page.locator('.guide-export [data-brief]');
+   await prepare.hover();
+   await prepare.focus();
+   await page.keyboard.press('Tab');
+   await expect(pdf).toBeFocused();
+   expect(await contrast(),`${theme}/${palette} focus`).toBeGreaterThanOrEqual(4.5);
+   await expect(pdf).toHaveCSS('outline-style','solid');
+  }
+ }
+});
 test('Главная и проект читаются на телефоне без горизонтального переполнения',async({page})=>{
  await page.setViewportSize({width:390,height:844});await open(page);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('.hero-actions [data-page=scenarios]').click();await page.locator('.scenario-row h2 a').first().click();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await expect(page.locator('.process-image-mobile')).toBeVisible();
 });

@@ -72,6 +72,16 @@ test('Четыре палитры сохраняются вместе с тём�
 test('Сквозной футер ведёт к текстовому списку банков и разделам справочника',async({page})=>{
  await open(page,'/projects/employee-knowledge/');
  const footer=page.locator('.site-footer');
+ const compare=footer.getByRole('button',{name:'Сравнить проекты'});
+ const link=footer.getByRole('link',{name:'Мои ресурсы'});
+ const style=el=>{
+  const {color,fontSize,fontWeight,borderTopWidth,backgroundColor,textDecorationLine}=getComputedStyle(el);
+  return {color,fontSize,fontWeight,borderTopWidth,backgroundColor,textDecorationLine};
+ };
+ expect(await compare.evaluate(style)).toEqual(await link.evaluate(style));
+ for(const item of await footer.getByRole('link').all())await expect(item).toHaveCSS('text-decoration-line','none');
+ await compare.press('Enter');
+ await expect(page.getByRole('heading',{name:'Сравните варианты'})).toBeVisible();
  await expect(footer.locator('a[data-page=hardware]')).toHaveAttribute('href','./hardware/');
  await footer.locator('a[href="./method/#use-materials"]').click();
  await expect(page).toHaveURL(/\/method\/#use-materials$/);
@@ -81,6 +91,24 @@ test('Сквозной футер ведёт к текстовому списк�
  await expect(page.locator('.bank-strip, img[src*="assets/banks/"]')).toHaveCount(0);
  await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('[data-page=scenarios]').click();
  await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
+});
+test('Заголовок проекта в каталоге и на главной читается без подчёркивания',async({page})=>{
+ const title='a[data-project=treasury-market-briefing]';
+ await open(page,'/scenarios/?q=казначейства');
+ const catalogLink=page.locator('.scenario-row h2 '+title);
+ await expect(catalogLink).toHaveCSS('text-decoration-line','none');
+ await catalogLink.hover();
+ await expect(catalogLink).toHaveCSS('text-decoration-line','none');
+ await catalogLink.click();
+ await expect(page.locator('h1')).toHaveText('Обзор событий для казначейства');
+ await expect(page.locator('.project-back')).toHaveCSS('text-decoration-line','none');
+
+ await open(page);
+ await page.locator('#home-search').fill('казначейства');
+ const homeLink=page.locator('.case-card h3 '+title);
+ await expect(homeLink).toHaveCSS('text-decoration-line','none');
+ await homeLink.hover();
+ await expect(homeLink).toHaveCSS('text-decoration-line','none');
 });
 test('Страницы справочника читаются на телефоне',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});for(const path of['/','/hardware/','/glossary/?q=FTE','/banks/','/scenarios/','/start/','/method/','/changes/']){await open(page,path);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);}await open(page,'/projects/employee-knowledge/');await page.locator('[data-term=fte]').first().click();await expect(page.locator('#term-popover')).toBeVisible();expect(await page.locator('#term-popover').evaluate(x=>x.getBoundingClientRect().right<=innerWidth)).toBe(true);

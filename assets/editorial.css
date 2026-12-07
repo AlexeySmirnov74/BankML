@@ -14,8 +14,7 @@
   padding-top: 40px;
 }
 
-.home-provenance a,
-.site-footer nav a {
+.home-provenance a {
   color: var(--blue);
   text-decoration: underline;
   text-underline-offset: .2em;
@@ -36,6 +35,7 @@
   color: var(--ink);
   font-size: 24px;
   font-weight: 800;
+  text-decoration: none;
 }
 
 .footer-brand > a span {
@@ -56,14 +56,35 @@
 .site-footer nav ul {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: 4px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
-.site-footer button {
-  font-size: 14px;
+.site-footer nav :is(a, button) {
+  display: inline-block;
+  text-align: left;
+  min-height: 28px;
+  margin-left: -6px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font: inherit;
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.site-footer nav :is(a, button):is(:hover, :focus-visible) {
+  color: var(--blue-dark);
+  background: var(--soft-blue);
+}
+
+.scenario-row h2 a {
+  text-decoration: none;
+}
+
+.scenario-row h2 a:is(:hover, :focus-visible) {
+  color: var(--blue-dark);
 }
 
 #use-materials {

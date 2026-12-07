@@ -7,6 +7,11 @@
   display: inline-block;
   margin-bottom: 12px;
   font-size: 14px;
+  text-decoration: none;
+}
+
+.project-back:is(:hover, :focus-visible) {
+  color: var(--blue-dark);
 }
 
 .project-heading .idea-summary {
@@ -97,6 +102,16 @@
 .project-heading + .content-tabs {
   margin-top: 8px;
   margin-bottom: 16px;
+}
+
+.guide-export .button.secondary:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--soft-blue);
+  border-color: var(--blue);
+}
+
+.guide-export .button.secondary:focus-visible {
+  outline-color: #fff;
 }
 
 @media (max-width: 780px) {

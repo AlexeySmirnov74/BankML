@@ -10,7 +10,7 @@ const $=s=>document.querySelector(s),root=new URL('/',document.baseURI);
 const version=$('meta[name=bankml-version]')?.content;
 const loader=createDemoLoader(root,fetch,version);
 let saved={};try{saved=JSON.parse(localStorage.getItem('bankml-v1')||localStorage.getItem('specai-v1')||'{}')}catch{}
-const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:normalizeHardware(saved.hardware||{}),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:'',palette:normalizePalette(saved.palette)};
+const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:normalizeHardware(saved.hardware||{}),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:false,palette:normalizePalette(saved.palette)};
 const categories=['Клиенты','Операции','Риски','Корпоративный банк','Внутренние сервисы'];
 let searchIndex=[],indexPromise,searchTimer;
 const canonicalTab=t=>({team:'economics',controls:'quality'}[t]||(['overview','data','resources','economics','quality','requirements'].includes(t)?t:'overview'));
@@ -20,7 +20,7 @@ function rememberLocation(){history.replaceState({...history.state,filters:Objec
 function directoryURL(){const url=new URL('scenarios/',root);for(const key of filterKeys.filter(k=>k!=='limit'))if(state[key]&&state[key]!=='all')url.searchParams.set(key==='search'?'q':key,state[key]);history.replaceState(history.state,'',url);}
 function publicMeta(page){document.title=pageTitles[page]+(page==='home'?'':' · BankML');const url=new URL(page==='home'?'':page+'/',root).href;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':document.title,'og:url':url}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);}
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
- if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal='';
+ if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal=false;
  if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
  if(page==='glossary'){state.glossaryQuery=params.get('q')?.slice(0,160)||'';state.glossaryCategory=params.get('category')||'all';}
  if(page==='hardware')state.hardwareQuery=params.get('q')?.slice(0,160)||'';
@@ -64,12 +64,12 @@ function render(){
  if(state.view!=='print')workspace.insertAdjacentHTML('beforeend',siteFooter());
  if(state.scenarioError)workspace.insertAdjacentHTML('afterbegin',`<p class="calculation-warning" role="alert">${esc(state.scenarioError)}</p>`);
  annotateTerms(workspace);workspace.scrollTop=scroll;for(const cls of open){const d=workspace.querySelector(`details.${cls}`);if(d)d.open=true}
- if(state.reveal){const target=workspace.querySelector(state.reveal==='team'?'.budget-team':'.quality-controls');if(target){target.open=true;state.reveal='';}}
+ if(state.reveal){const target=workspace.querySelector('.quality-controls');if(target){target.open=true;state.reveal=false;}}
  if(focus){const input=document.getElementById(focus);if(input){input.focus({preventScroll:true});if(typeof selection==='number')try{input.setSelectionRange(selection,selection)}catch{}}}
 }
 function home(push=true){showPage('home',root.href,push)}
 async function select(id,historyMode='push',tab='overview'){
- if(!state.ideas.some(x=>x.id===id))return;const sequence=++state.selection;state.id=id;state.view='catalog';state.tab=canonicalTab(tab);state.reveal=['team','controls'].includes(tab)?tab:'';state.demoError='';state.scenarioError='';state.open.add(current().category);
+ if(!state.ideas.some(x=>x.id===id))return;const sequence=++state.selection;state.id=id;state.view='catalog';state.tab=canonicalTab(tab);state.reveal=tab==='controls';state.demoError='';state.scenarioError='';state.open.add(current().category);
  if(historyMode!=='none'){if(historyMode==='push')rememberLocation();const url=new URL(projectURL(id));if(state.tab!=='overview')url.searchParams.set('tab',state.tab);history[historyMode==='replace'?'replaceState':'pushState'](null,'',url);}meta(current());tree();render();$('#workspace').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');
  try{await loader.load(id);if(sequence!==state.selection)return;render();document.body.dataset.ready='true'}catch(e){if(sequence!==state.selection)return;state.demoError=e.message;render();document.body.dataset.ready='true'}
 }
@@ -106,7 +106,7 @@ document.addEventListener('click',async event=>{
  if(b.dataset.idea)await select(b.dataset.idea);
  if(b.dataset.compare)await compare(b.dataset.compare);
  if(b.dataset.view){if(b.dataset.view==='home'||b.dataset.view==='catalog'){home();return}state.view=b.dataset.view;if(state.view==='compare')await Promise.all(state.compare.map(id=>loader.load(id).catch(e=>toast(e.message))));render();$('#workspace').scrollTop=0}
- if(b.dataset.tab){state.tab=canonicalTab(b.dataset.tab);state.reveal=['team','controls'].includes(b.dataset.tab)?b.dataset.tab:'';const url=new URL(location.href);if(state.tab==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',state.tab);history.replaceState(history.state,'',url);render();$('#workspace').scrollTop=0}
+ if(b.dataset.tab){state.tab=canonicalTab(b.dataset.tab);state.reveal=b.dataset.tab==='controls';const url=new URL(location.href);if(state.tab==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',state.tab);history.replaceState(history.state,'',url);render();$('#workspace').scrollTop=0}
  if(b.hasAttribute('data-retry-demo'))await select(state.id,'none');
  if(b.dataset.volume){state.settings[state.id]={...result().settings,monthly:Number(b.dataset.volume)};save();render()}
  if(b.hasAttribute('data-brief'))openBrief();
