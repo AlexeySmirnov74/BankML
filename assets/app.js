@@ -8,11 +8,12 @@ import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}f
 import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'./scenario.js';
 import{llmView}from'./llm-view.js';
 import{llmFit,normalizeLlmOptions}from'./llm-fit.js';
+import{buildPilotPreparation}from'./pilot-preparation.js';
 const $=s=>document.querySelector(s),root=new URL('/',document.baseURI);
 const version=$('meta[name=bankml-version]')?.content;
 const loader=createDemoLoader(root,fetch,version);
 let saved={};try{saved=JSON.parse(localStorage.getItem('bankml-v1')||localStorage.getItem('specai-v1')||'{}')}catch{}
-const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:initialHardware(saved.hardware),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:false,palette:normalizePalette(saved.palette)};
+const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:initialHardware(saved.hardware),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:false,palette:normalizePalette(saved.palette)};
 const llm={catalog:null,loading:false,error:'',options:saved.llmOptions||{},filters:{},project:null,selected:'',linked:''};
 const llmFilterValues={focus:['all','general','reasoning','code','ru','vision'],status:['all','fits','offload','insufficient','unknown','unsupported']};
 let hardwareChosen=Boolean(saved.hardware),transferredBenchmark=saved.transferredBenchmark||null;
@@ -73,7 +74,7 @@ const current=()=>loader.cache.get(state.id)?.project||state.ideas.find(x=>x.id=
 const demo=()=>loader.cache.get(state.id);
 const result=(idea=current())=>estimate(loader.cache.get(idea.id)?.project||idea,state.salary,state.settings[idea.id]||{});
 const projectURL=id=>new URL(`projects/${id}/`,root).href;
-function save(){try{localStorage.setItem('bankml-v1',JSON.stringify({settings:state.settings,readiness:state.readiness,compare:state.compare,theme:state.theme,...(hardwareChosen?{hardware:state.hardware}:{}),palette:state.palette,llmOptions:llm.options,transferredBenchmark}))}catch{}}
+function save(){try{localStorage.setItem('bankml-v1',JSON.stringify({settings:state.settings,compare:state.compare,theme:state.theme,...(hardwareChosen?{hardware:state.hardware}:{}),palette:state.palette,llmOptions:llm.options,transferredBenchmark}))}catch{}}
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('visible');setTimeout(()=>$('#toast').classList.remove('visible'),4200)}
 function theme(){document.documentElement.dataset.theme=state.theme;$('#theme-toggle').textContent=state.theme==='dark'?'☀':'☾';$('#theme-toggle').setAttribute('aria-label',state.theme==='dark'?'Включить светлую тему':'Включить тёмную тему')}
 function meta(i){const title=i?i.title+' · BankML':'BankML — от идеи с ИИ к понятному проекту',url=i?projectURL(i.id):root.href;document.title=title;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':title,'og:url':url,'og:description':i?.summary||'Практический справочник банковских ИИ-проектов: данные, ресурсы, команда и стоимость.'}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);if(i)document.querySelector('meta[property="og:image"]')?.setAttribute('content',new URL(`assets/social/${i.id}.png`,root).href)}
@@ -129,12 +130,12 @@ async function ensureIndex(){
 }
 async function compare(id){if(state.compare.includes(id))state.compare=state.compare.filter(x=>x!==id);else if(state.compare.length<3)state.compare.push(id);else{toast('Можно сравнить до трёх идей');return}save();tree();render()}
 function openBrief(){if(!demo())return;$('#project-name').value=current().title;$('#project-context').value='';$('#project-goal').value='';$('#brief-dialog').showModal()}
-function brief(){const r=result();return createBrief(current(),r,{title:$('#project-name').value||current().title,context:$('#project-context').value,goal:$('#project-goal').value})+demoBrief(demo())+bankBrief(current(),r,demo())}
+function brief(){const r=result(),idea=current(),d=demo();return createBrief(idea,r,{title:$('#project-name').value||idea.title,context:$('#project-context').value,goal:$('#project-goal').value,preparation:buildPilotPreparation(idea,d)})+demoBrief(d)+bankBrief(idea,r,d)}
 function download(data,type,filename){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-function scenario(){return scenarioFor(current(),result().settings,state.readiness[state.id]||[])}
+function scenario(){return scenarioFor(current(),result().settings)}
 async function importScenario(value,push=true){
  if(!state.ideas.some(i=>i.id===value.id))throw Error('Этого проекта нет в текущем каталоге.');
- const data=await loader.load(value.id),valid=validateScenario(value,data.project);state.settings[value.id]=valid.settings;state.readiness[value.id]=valid.readiness;save();await select(value.id,push?'push':'none');state.tab='economics';render();toast('Параметры сценария применены. Проверьте вводные расчёта.');
+ const data=await loader.load(value.id),valid=validateScenario(value,data.project);state.settings[value.id]=valid.settings;save();await select(value.id,push?'push':'none');state.tab='economics';render();toast('Параметры сценария применены. Проверьте вводные расчёта.');
 }
 document.addEventListener('click',async event=>{
  const pageLink=event.target.closest('a[data-page],a[data-term-page]');if(pageLink&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&event.button===0){event.preventDefault();closeTerm(false);showPage(pageLink.dataset.page||'glossary',new URL(pageLink.href));return;}
@@ -268,7 +269,6 @@ document.addEventListener('change',event=>{
   if(shown&&!transferredBenchmark)$('[data-model-benchmark-note]')?.remove();
  }
  if(field.id==='glossary-category'){state.glossaryCategory=field.value;render()}
- if(field.hasAttribute('data-readiness')&&state.id){const rows=state.readiness[state.id]||Array(6).fill('unknown');rows[Number(field.dataset.readiness)]=field.value;state.readiness[state.id]=rows;save()}
 });
 $('#scenario-file').onchange=async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{if(file.size>24000)throw Error('Файл сценария слишком большой. Нужен экспорт настроек, а не данные проекта.');await importScenario(parseScenario(await file.text()))}catch(e){state.scenarioError=e.message;render();toast(e.message)}};
 $('#implementation-filter').onchange=event=>{state.type=event.target.value;if(state.type==='idea'){state.bank='all';$('#bank-filter').value='all'}$('#bank-filter').disabled=state.type==='idea';tree();if(['home','scenarios'].includes(state.view))render()};

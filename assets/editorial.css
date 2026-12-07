@@ -87,6 +87,21 @@
   color: var(--blue-dark);
 }
 
+.bank-cases-link {
+  color: var(--blue);
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+
+.bank-cases-link:is(:hover, :focus-visible) {
+  color: var(--blue-dark);
+}
+
+.project-bank-footer {
+  margin: 20px 0 0;
+  font-size: 15px;
+}
+
 .case-grid > .empty-state {
   grid-column: 1 / -1;
 }

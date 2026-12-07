@@ -11,14 +11,26 @@ export function artifactView(d,a,{limit=5,schema=false}={}){
  if(a.kind==='text')return `<article class="demo-artifact"><div class="artifact-heading"><h3>${safe(a.title)}</h3></div><pre class="sample-text">${safe(a.content)}</pre></article>`;
  return `<article class="demo-artifact" data-artifact="${safe(a.id)}"><div class="artifact-heading"><h3>${safe(a.title)}</h3><button class="text-button" data-csv="${safe(a.id)}">Скачать CSV</button></div>${a.note?`<p class="artifact-note">${safe(a.note)}</p>`:''}<div class="table-scroll" tabindex="0" role="region" aria-label="${safe(a.title)}"><table class="sample-table"><thead><tr>${a.columns.map(c=>`<th scope="col" data-field="${safe(c.key)}">${safe(c.label)}<code>${safe(c.key)} · ${safe(c.type)}</code></th>`).join('')}</tr></thead><tbody>${a.rows.slice(0,limit).map(r=>`<tr>${a.columns.map(c=>`<td data-field="${safe(c.key)}">${safe(value(r[c.key]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${a.rows.length>limit?`<p class="artifact-note">Показано ${limit} из ${a.rows.length} строк. В CSV — полный набор.</p>`:''}${schema?`<details class="schema-details"><summary>Схема полей и типы</summary><pre>${safe(JSON.stringify(artifactSchema(a),null,2))}</pre></details>`:''}</article>`;
 }
-export function processPicture(d){
- const query=d.diagram.version?`?v=${encodeURIComponent(d.diagram.version)}`:'';
- const desktop=safe(d.diagram.desktop+query),mobile=safe(d.diagram.mobile+query),alt=safe(d.diagram.alt);
- return `<figure class="process-picture"><img class="process-image-wide" src="./${desktop}" alt="${alt}" decoding="async"><img class="process-image-mobile" src="./${mobile}" alt="${alt}" decoding="async"><figcaption>Схема проектного примера: последовательность обработки и место проверки человеком. <a href="./${desktop}" download="${safe(d.id)}-process.svg">Скачать схему SVG</a></figcaption></figure>`;
+export function processSequence(d){
+ const titles=new Map(d.artifacts.map(artifact=>[artifact.id,artifact.title]));
+ return `<ol class="process-sequence" role="list" aria-label="Последовательность обработки">
+   ${d.stages.map((stage,index)=>`<li class="process-step">
+    <span class="process-step-number" aria-hidden="true">${index+1}</span>
+    <div class="process-step-action">
+     <h3>${safe(stage.title)}</h3>
+     <p class="process-step-actor">${safe(stage.actor)}</p>
+     <p class="process-step-description">${safe(stage.description)}</p>
+    </div>
+    <dl class="process-step-data">
+     <div><dt>Вход</dt><dd>${safe(stage.inputs.map(id=>titles.get(id)).join(' · '))}</dd></div>
+     <div><dt>Выход</dt><dd>${safe(titles.get(stage.output))}</dd></div>
+    </dl>
+   </li>`).join('')}
+  </ol>`;
 }
 export function demoOverview(idea,d){
  const result=d.artifacts.find(a=>a.id===d.result);
- return `${note}<section class="demo-intro"><span class="eyebrow">${safe(d.family)}</span><h2>${safe(d.title)}</h2><p>${safe(d.context)}</p><div class="demo-outcome"><span>Что получаем</span><strong>${safe(d.outcome)}</strong></div></section>${processPicture(d)}${block('Готовый результат на примере',artifactView(d,result))}<div class="demo-navigation"><button class="button primary" data-tab="data">Разобрать данные и этапы</button><button class="button secondary" data-tab="quality">Посмотреть качество</button></div><div class="two-columns">${block('Задача бизнеса',`<p>${safe(idea.problem)}</p>`)}${block('Границы автоматизации',`<p>${safe(d.technical.automation)}</p>`)}</div>`;
+ return `${note}<section class="demo-intro"><span class="eyebrow">${safe(d.family)}</span><h2>${safe(d.title)}</h2><p>${safe(d.context)}</p><div class="demo-outcome"><span>Что получаем</span><strong>${safe(d.outcome)}</strong></div></section>${processSequence(d)}${block('Готовый результат на примере',artifactView(d,result))}<div class="demo-navigation"><button class="button primary" data-tab="data">Разобрать данные и этапы</button><button class="button secondary" data-tab="quality">Посмотреть качество</button></div><div class="two-columns">${block('Задача бизнеса',`<p>${safe(idea.problem)}</p>`)}${block('Границы автоматизации',`<p>${safe(d.technical.automation)}</p>`)}</div>`;
 }
 export function demoData(d){return `${note}${block('Исходные материалы',d.artifacts.slice(0,2).map(a=>artifactView(d,a,{schema:true})).join(''))}<div class="stage-list">${d.stages.map((s,i)=>`<section class="content-card demo-stage" id="stage-${i+1}"><div class="stage-heading"><span class="stage-number">${i+1}</span><div><h2>${safe(s.title)}</h2><p>${safe(s.actor)}</p></div></div><p>${safe(s.description)}</p><details class="stage-input"><summary>Что поступает на этот этап</summary>${s.inputs.map(id=>artifactView(d,d.artifacts.find(a=>a.id===id))).join('')}</details><div class="stage-output"><span class="eyebrow">РЕЗУЛЬТАТ ЭТАПА</span>${artifactView(d,d.artifacts.find(a=>a.id===s.output),{schema:true})}</div><div class="stage-check"><strong>Как проверяем</strong><p>${safe(s.check)}</p></div><div class="stage-exception"><strong>Если что-то пошло не так</strong><p>${safe(s.exception)}</p></div></section>`).join('')}</div><button class="button secondary" data-demo-json>Скачать все данные проекта · JSON</button>`;}
 export function demoQuality(idea,d){return `${note}${block('Как устроена проверка',`<p>${safe(d.validation)}</p>`)}${block('Пример отчёта о качестве',`<p>Значения ниже иллюстрируют отчёт и не являются результатами проведённого пилота. Формулы ссылаются на учебные строки или явно заданный размер примера.</p><div class="quality-grid">${d.metrics.map(m=>`<article class="quality-metric"><span class="metric-kind">Учебный пример</span><h3>${safe(m.name)}</h3><strong>${safe(m.value)} <small>${safe(m.unit)}</small></strong><code>${safe(m.formula)}</code><p>${safe(m.method)}</p><div class="metric-target"><b>Критерий для согласования</b><p>${safe(m.target)}</p></div></article>`).join('')}</div>`)}${block('Приёмка на настоящих данных',`<p>Это план испытаний, а не отметка о прохождении.</p><ul class="detail-list">${idea.acceptance.map(x=>`<li>${safe(x)}</li>`).join('')}</ul>`)}${block('Польза для бизнеса',`<ul class="detail-list">${idea.outcomes.map(x=>`<li>${safe(x)}</li>`).join('')}</ul><p class="artifact-note">Исходные значения, время проверки сотрудником и стоимость ошибки замеряются до пилота. Нельзя считать экономию только по скорости модели.</p>`)}`;}

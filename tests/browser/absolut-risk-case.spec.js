@@ -25,14 +25,16 @@ test('В карточке Абсолют Банка все представле�
   expect(new Set(applications).size).toBe(5);
   await page.goto(`/projects/${project}/`);
   await page.locator('body[data-ready=true]').waitFor();
-  await expect(page.locator('#workspace')).toContainText('Учебные записи');
+  await expect(page.locator('.process-example-heading')).toHaveText('Учебный пример входа и результата');
   await checkTables(page, applications);
+  const preparation = page.locator('#pilot-preparation');
+  await expect(preparation).toContainText('Заморозить более поздний период');
+  await expect(preparation).toContainText('feature_available_at');
+  await expect(preparation).toContainText('bad_90d_6m');
 
   const base = await page.evaluate(() => document.baseURI);
-  for (const image of ['.process-image-wide', '.process-image-mobile']) {
-    const url = await page.locator(image).getAttribute('src');
-    expect(url).toBeTruthy();
-    const diagram = await request.get(new URL(url, base).href);
+  for (const path of [demo.diagram.desktop, demo.diagram.mobile]) {
+    const diagram = await request.get(new URL(path, base).href);
     expect(diagram.ok()).toBe(true);
     const svg = await diagram.text();
     expect(svg).toContain('<svg');

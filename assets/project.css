@@ -120,8 +120,168 @@
   outline-color: #fff;
 }
 
-.process-picture figcaption {
+.process-example-heading {
+  margin: 24px 0 8px;
+}
+
+.process-sequence {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.process-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.process-step-number {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--soft-blue);
+  color: var(--blue);
+  font-weight: 750;
+}
+
+.process-step h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.process-step .process-step-actor {
+  margin: 2px 0 5px;
   color: var(--muted);
+  font-size: 14px;
+}
+
+.process-step .process-step-description {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.process-step-data {
+  align-self: start;
+  margin: 0;
+  padding: 9px 14px;
+  border-left: 2px solid var(--line);
+  background: var(--paper);
+  border-radius: 0 6px 6px 0;
+}
+
+.process-step-data > div + div {
+  margin-top: 6px;
+}
+
+.process-step-data dt,
+.pilot-preparation-card dt,
+.pilot-preparation-fields h4 {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.process-step-data dd,
+.pilot-preparation-card dd {
+  margin: 2px 0 0;
+  line-height: 1.55;
+}
+
+.process-step-data dd {
+  font-size: 14px;
+}
+
+.pilot-preparation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.pilot-preparation-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.pilot-preparation-card h3 {
+  margin: 0 0 14px;
+}
+
+.pilot-preparation-card dl,
+.pilot-preparation-fields h4 {
+  margin: 0;
+}
+
+.pilot-preparation-card dl > div + div,
+.pilot-preparation-fields {
+  margin-top: 12px;
+}
+
+.pilot-preparation-fields ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pilot-preparation-fields li {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+}
+
+.pilot-preparation-fields code {
+  font-size: 12px;
+}
+
+.pilot-preparation-fields li span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 780px) {
+  .process-step {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .process-step-data {
+    grid-column: 2;
+  }
+
+  .pilot-preparation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .process-step,
+  .pilot-preparation-card {
+    break-inside: avoid;
+  }
+
+  .print-document .pilot-preparation-grid {
+    display: block;
+  }
+
+  .print-document .pilot-preparation-card {
+    margin-bottom: 10px;
+  }
 }
 
 @media (max-width: 360px) {

@@ -172,12 +172,13 @@ test('Окна палитры, подсказки и требований пом
   await expect(page.locator('.print-document h1')).toBeInViewport();
 });
 
-test('Подписи схемы и подсказка поиска читаются в тёмных палитрах', async ({ page }) => {
+test('Подписи этапов и подсказка поиска читаются в тёмных палитрах', async ({ page }) => {
   await open(page, projectPath);
   await page.locator('#theme-toggle').click();
   for (const palette of ['blue', 'emerald', 'indigo', 'graphite']) {
     await setPalette(page, palette);
-    expect(await textContrast(page.locator('.process-picture figcaption')), `${palette}: подпись схемы`).toBeGreaterThanOrEqual(4.5);
+    expect(await textContrast(page.locator('.process-step-actor').first()), `${palette}: исполнитель этапа`).toBeGreaterThanOrEqual(4.5);
+    expect(await textContrast(page.locator('.process-step-data dt').first()), `${palette}: подпись входа`).toBeGreaterThanOrEqual(4.5);
   }
   await open(page, '/scenarios/');
   for (const palette of ['blue', 'emerald', 'indigo', 'graphite']) {
@@ -243,6 +244,8 @@ test('План казначейства показывает конкретны�
   ]);
   const markdown = await downloadText(download);
   expect(markdown).toContain('Сверяем проверяемые события с источниками.');
+  expect(markdown).toContain('## Что подготовить до старта');
+  expect(markdown).toContain('### Ручной маршрут и допуск');
   for (const title of headings) expect(markdown).toContain(title);
   expect(markdown).toContain('published_at, received_at');
   expect(markdown).toContain('DOC-DEMO-17');

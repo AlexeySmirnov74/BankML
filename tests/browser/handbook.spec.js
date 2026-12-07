@@ -45,8 +45,8 @@ test('После публикации вся страница используе
  expect((await index).ok()).toBe(true);
  await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();
  await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');
- await expect(page.locator('.process-image-wide')).toHaveAttribute('src',/employee-knowledge\.svg\?v=[0-9a-f]{12}$/);
- await expect(page.locator('.process-image-mobile')).toHaveAttribute('src',/employee-knowledge-mobile\.svg\?v=[0-9a-f]{12}$/);
+ await expect(page.locator('.process-sequence')).toBeVisible();
+ expect(resources.some(({pathname})=>pathname.startsWith('/assets/processes/'))).toBe(false);
  const symbol=page.locator('.project-lead svg.project-thumbnail use');
  await expect.poll(()=>symbol.evaluate(use=>use.getBBox().width)).toBeGreaterThan(0);
 
@@ -63,9 +63,9 @@ test('После публикации вся страница используе
 test('Главная — справочник: без загрузки демо, выбор задачи и поиск внутри данных',async({page})=>{
  const demos=[];page.on('request',r=>{if(r.url().includes('/data/demos/'))demos.push(r.url())});await open(page);await expect(page.locator('.home-hero')).toBeVisible();await expect(page.locator('.task-card')).toHaveCount(6);expect(demos).toEqual([]);await page.locator('[data-task="Найти знания"]').click();await expect(page.locator('[data-filter=task]')).toHaveValue('Найти знания');await expect(page.locator('.case-card')).not.toHaveCount(0);await page.locator('[data-reset-filters]').click();await page.locator('#home-search').fill('Q-DEMO-42');await expect(page.locator('.case-card h3 a[data-project=employee-knowledge]')).toBeVisible();await expect(page.locator('.case-card:has(a[data-project=employee-knowledge]) .search-match')).toContainText('Исходные данные');await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();await expect(page.locator('.demo-intro')).toBeVisible();expect(demos).toHaveLength(1);
 });
-test('Передача сценария в новый браузер сохраняет параметры и чек-лист',async({page,browser})=>{
- await open(page,'/projects/employee-knowledge/');await page.locator('[data-readiness="0"]').selectOption('yes');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('[data-econ=environment]').selectOption('cpu');const pending=page.waitForEvent('download');await page.locator('.export-menu>summary').click();await page.locator('[data-scenario-export]').click();const data=JSON.parse(await textDownload(await pending));expect(data.version).toBe(1);expect(data.settings.monthly).toBe(12345);expect(data.readiness[0]).toBe('yes');
- const encoded=Buffer.from(JSON.stringify(data)).toString('base64url'),context=await browser.newContext(),p=await context.newPage();await open(p,`/projects/employee-knowledge/#s=${encoded}`);await expect(p.locator('[data-econ=environment]')).toHaveValue('cpu');await expect(p.locator('input[type=number][data-econ=monthly]')).toHaveValue('12345');await p.locator('.content-tabs [data-tab=overview]').click();await expect(p.locator('[data-readiness="0"]')).toHaveValue('yes');await context.close();
+test('Старый сценарий с чек-листом передаёт настройки в новый браузер',async({page,browser})=>{
+ await open(page,'/projects/employee-knowledge/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('[data-econ=environment]').selectOption('cpu');const pending=page.waitForEvent('download');await page.locator('.export-menu>summary').click();await page.locator('[data-scenario-export]').click();const data=JSON.parse(await textDownload(await pending));expect(data.version).toBe(1);expect(data.settings.monthly).toBe(12345);expect(data).not.toHaveProperty('readiness');
+ const encoded=Buffer.from(JSON.stringify({...data,readiness:['yes','no','unknown']})).toString('base64url'),context=await browser.newContext(),p=await context.newPage();await open(p,`/projects/employee-knowledge/#s=${encoded}`);await expect(p.locator('[data-econ=environment]')).toHaveValue('cpu');await expect(p.locator('input[type=number][data-econ=monthly]')).toHaveValue('12345');await p.locator('.content-tabs [data-tab=overview]').click();await expect(p.locator('#pilot-preparation')).toBeVisible();await expect(p.locator('[data-readiness]')).toHaveCount(0);await context.close();
 });
 test('Импорт настроек проверяет формат и не исполняет произвольные поля',async({page})=>{
  await open(page,'/projects/employee-knowledge/');
@@ -117,5 +117,24 @@ test('Кнопка PDF сохраняет контраст при наведен
  }
 });
 test('Главная и проект читаются на телефоне без горизонтального переполнения',async({page})=>{
- await page.setViewportSize({width:390,height:844});await open(page);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('.hero-actions [data-page=scenarios]').click();await page.locator('.scenario-row h2 a').first().click();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await expect(page.locator('.process-image-mobile')).toBeVisible();
+ await page.setViewportSize({width:390,height:844});await open(page);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('.hero-actions [data-page=scenarios]').click();await page.locator('.scenario-row h2 a').first().click();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await expect(page.locator('.process-sequence')).toBeVisible();
+});
+
+test('Кейс ВТБ показывает техническую подготовку и маршрут данных',async({page,request})=>{
+ const path='/projects/ru-vtb-mobile-identity-ocr/';
+ const html=await (await request.get(path)).text();
+ expect(html).toContain('class="process-sequence"');
+ expect(html).not.toContain('assets/processes/');
+ expect(html).toContain('id="pilot-preparation"');
+ await page.setViewportSize({width:320,height:780});
+ await open(page,path);
+ await expect(page.locator('.process-step')).toHaveCount(5);
+ const preparation=page.locator('#pilot-preparation');
+ await expect(preparation).toContainText('1 000 отложенных фото');
+ await expect(preparation).toContainText('синхронизац');
+ await expect(preparation.locator('code')).toContainText(['case_id','birth_date','issue_date']);
+ expect(await preparation.evaluate(section=>section.scrollWidth<=section.clientWidth)).toBe(true);
+ expect(await page.locator('.process-sequence').evaluate(list=>list.scrollWidth<=list.clientWidth)).toBe(true);
+ await page.getByRole('button',{name:'Разобрать все 5 этапов и данные'}).click();
+ await expect(page.locator('.stage-exception').nth(2)).toContainText('Блик на идентификаторе');
 });

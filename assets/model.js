@@ -100,7 +100,7 @@ export const money=value=>new Intl.NumberFormat('ru-RU',{style:'currency',curren
 export const compactMoney=value=>value>=1000000?`${new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(value/1000000)} млн ₽`:`${new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(value/1000)} тыс. ₽`;
 export const num=(value,digits=0)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:digits}).format(value);
 
-export function createBrief(idea,result,{title=idea.title,context='',goal=''}={}) {
+export function createBrief(idea,result,{title=idea.title,context='',goal='',preparation}={}) {
   const {staffing:{pilot,transition,operations},resources:r,settings:s}=result;
   const source=idea.implementation;
   const publication=source&&[
@@ -108,6 +108,12 @@ export function createBrief(idea,result,{title=idea.title,context='',goal=''}={}
     source.sourcePublisher||source.bank,
     source.publishedAt?.split('-').reverse().join('.')
   ].filter(Boolean).join(' · ');
+  const preparationLines=preparation
+    ? ['## Что подготовить до старта',preparation.summary,...preparation.sections.flatMap(({title,items,fieldGroups=[]})=>[
+      '',`### ${title}`,...items.map(({label,text})=>`- **${label}** — ${text}`),
+      ...fieldGroups.map(({title,fields})=>`- **${title}** — ${fields.map(({key,type})=>`\`${key}\` (${type})`).join(', ')}`)
+    ])]
+    : ['## Подготовка данных',...idea.readiness.map(x=>`- ${x}`)];
   const lines=[`# ${title}`, '', 'Проектный brief · BankML · расчётная модель на 06.12.2026', '',
     ...(source?[`## Публичный пример · ${source.bank}`,publication,'',source.evidence,'','Дальше описан проект-аналог. Данные, архитектура и расчёты подготовлены BankML.','']:[]),
     '## Проблема и контекст', context||idea.problem,'','## Гипотеза решения',idea.solution,'','## Цель и измерение',
@@ -125,7 +131,7 @@ export function createBrief(idea,result,{title=idea.title,context='',goal=''}={}
     `- Переход к эксплуатации (${num(transition.months,2)} мес.) — ${money(transition.gross)} gross, бюджет работодателя ${money(transition.budget)} за этап.`,
     `- Промышленная эксплуатация — ${num(operations.fte,2)} FTE. В месяц ${money(operations.monthlyGross)} gross, бюджет работодателя ${money(operations.monthlyEmployer)}.`,
     '','## Первичные требования',...idea.acceptance.map((x,i)=>`- FR-${String(i+1).padStart(3,'0')}: ${x}`),
-    '','## Подготовка данных',...idea.readiness.map(x=>`- ${x}`),'','## План пилота',...idea.pilot.map(x=>`- ${x}`),
+    '',...preparationLines,'','## План пилота',...idea.pilot.map(x=>`- ${x}`),
     '','## Ограничения и риски',...idea.risks.map(x=>`- ${x}`),'','## Допущения расчёта',
     `22 рабочих дня × ${s.hours} часов; утилизация ${num(s.utilization*100)}%; плановые prefill ${s.prefill} ток/с, decode ${s.decode} ток/с, OCR ${ASSUMPTIONS.ocrPagesSec} стр/с.`,
     'Мощности — предварительный sizing, а не бенчмарк. Контекст, KV-cache, модель, параллелизм, качество OCR и инфраструктуру нужно проверить на своей выборке.',

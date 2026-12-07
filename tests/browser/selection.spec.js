@@ -72,6 +72,7 @@ test('Четыре палитры сохраняются вместе с тём�
 test('Сквозной футер ведёт к текстовому списку банков и разделам справочника',async({page})=>{
  await open(page,'/projects/employee-knowledge/');
  const footer=page.locator('.site-footer');
+ await expect(footer.getByRole('link',{name:'Сообщить о неточности'})).toHaveAttribute('href','mailto:mail@bankml.ru');
  const compare=footer.getByRole('button',{name:'Сравнить проекты'});
  const link=footer.getByRole('link',{name:'Мои ресурсы'});
  const style=el=>{
@@ -91,6 +92,28 @@ test('Сквозной футер ведёт к текстовому списк�
  await expect(page.locator('.bank-strip, img[src*="assets/banks/"]')).toHaveCount(0);
  await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('[data-page=scenarios]').click();
  await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
+});
+test('Ссылки внизу банковских карточек открывают все кейсы банка',async({page})=>{
+ const bank='ПСБ',id='ru-psb-payment-scan';
+ const bankHref='./scenarios/?type=production&bank='+encodeURIComponent(bank);
+ const projectSelector=`[data-project=${id}]`;
+ async function openBank(link){
+  await expect(link).toHaveAttribute('href',bankHref);
+  await link.click();
+  await expect(page.locator('.directory-controls [data-filter=bank]')).toHaveValue(bank);
+  await expect(page.locator('.scenario-row')).toHaveCount(casesForBank(bank));
+ }
+ await open(page,'/');
+ await page.locator('.home-filters [data-filter=bank]').selectOption(bank);
+ await openBank(page.locator('.case-card-bottom .bank-cases-link').first());
+
+ await open(page,'/scenarios/?q=ПСБ');
+ await openBank(page.locator('.scenario-row').filter({has:page.locator('h2 '+projectSelector)}).locator('.scenario-row-meta .bank-cases-link'));
+ await page.locator('.scenario-row h2 '+projectSelector).click();
+ await openBank(page.locator('.project-bank-footer .bank-cases-link'));
+
+ const staticPage=await page.request.get(`/projects/${id}/`);
+ expect(await staticPage.text()).toContain(`href="${bankHref.replace('&','&amp;')}" data-page="scenarios"`);
 });
 test('Заголовок проекта в каталоге и на главной читается без подчёркивания',async({page})=>{
  const title='a[data-project=treasury-market-briefing]';

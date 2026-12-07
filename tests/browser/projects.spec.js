@@ -9,7 +9,13 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
  test.setTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/projects/employee-knowledge/');await page.locator('body[data-ready=true]').waitFor();await expect(page.locator('.demo-intro')).toBeVisible();
  for(const i of projects){
   const d=demosById.get(i.id);await page.evaluate(id=>{location.hash=id},i.id);await expect(page.locator('h1')).toHaveText(i.title);
-  await page.locator('[data-tab=overview]').click();await expect(page.locator('.demo-intro')).toContainText(d.context);const img=page.locator('.process-picture img:visible');await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(x=>x.complete&&x.naturalWidth>0)).toBe(true);
+  await page.locator('[data-tab=overview]').click();
+  await expect(page.locator('.demo-intro')).toContainText(d.context);
+  await expect(page.locator('.process-sequence .process-step h3')).toHaveText(d.stages.map(stage=>stage.title));
+  await expect(page.locator('.process-step-description')).toHaveText(d.stages.map(stage=>stage.description));
+  await expect(page.locator('.process-step-data > div:last-child dd')).toHaveText(d.stages.map(stage=>d.artifacts.find(artifact=>artifact.id===stage.output).title));
+  await expect(page.locator('#pilot-preparation .pilot-preparation-card')).toHaveCount(4);
+  await expect(page.locator('#pilot-preparation select, img[src*="/processes/"]')).toHaveCount(0);
   await expect(page.locator('[data-play],[data-step],[data-process-speed]')).toHaveCount(0);
   await page.locator('.content-tabs [data-tab=data]').click();
   const stages=page.locator('.demo-stage');
