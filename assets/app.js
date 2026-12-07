@@ -1,5 +1,5 @@
 import{normalizePalette,applyPalette}from'./appearance.js';
-import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,startView,pageTitles,siteFooter}from'./pages.js';
+import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
 import{esc,icon,catalogView,compareView,methodView}from'./views.js';
 import{demoBrief,csvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
@@ -56,7 +56,7 @@ function render(){
  else if(state.view==='hardware')workspace.innerHTML=hardwareView(state.ideas,state.hardware,{result:state.hardwareResult,query:state.hardwareQuery,filter:state.hardwareFilter,limit:state.hardwareLimit});
  else if(state.view==='catalog')workspace.innerHTML=demo()?catalogView(current(),result(),state,demo()):`<div class="workspace-heading"><h1>${esc(current().title)}</h1></div><div class="empty-state large"><h2>${state.demoError?'Не удалось загрузить пример':'Загружаем данные проекта'}</h2><p>${esc(state.demoError||'Загружается только выбранная карточка.')}</p>${state.demoError?'<button class="button primary" data-retry-demo>Повторить загрузку проекта</button>':''}</div>`;
  else if(state.view==='compare')workspace.innerHTML=compareView(state.compare.map(id=>loader.cache.get(id)?.project||state.ideas.find(x=>x.id===id)).filter(Boolean),result);
- else if(state.view==='changes')workspace.innerHTML=changesView();
+ else if(state.view==='changes')workspace.innerHTML=changesView(state.ideas);
  else if(state.view==='print'&&demo())workspace.innerHTML=printView(current(),demo(),result(),state,state.printFull);
  else workspace.innerHTML=methodView(state.salary);
  if(state.view!=='print')workspace.insertAdjacentHTML('beforeend',siteFooter());
@@ -173,6 +173,8 @@ $('#term-popover').addEventListener('toggle',event=>{if(event.newState==='closed
  applyPalette(state.palette);theme();new ResizeObserver(([e])=>document.documentElement.style.setProperty('--header-height',e.target.getBoundingClientRect().height+'px')).observe($('.topbar'));
 try{
  const signal=AbortSignal.timeout(20000),responses=await Promise.all([fetch(new URL('data/catalog.json',root),{signal}),fetch(new URL('data/salaries.json',root),{signal})]);if(responses.some(r=>!r.ok))throw Error('Не удалось загрузить каталог');[state.ideas,state.salary]=await Promise.all(responses.map(r=>r.json()));
- state.compare=state.compare.filter(id=>state.ideas.some(x=>x.id===id));$('#bank-filter').innerHTML='<option value="all">Все банки</option>'+[...new Set(state.ideas.map(x=>x.implementation?.bank).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(bank=>`<option value="${esc(bank)}">${esc(bank)}</option>`).join('');
- $('.sidebar-intro').textContent=`100 сценариев: данные, ресурсы и стоимость. 70 — по публикациям банков.`;await route();
+ const {banks,caseCount}=catalogStats(state.ideas);
+ state.compare=state.compare.filter(id=>state.ideas.some(x=>x.id===id));$('#bank-filter').innerHTML='<option value="all">Все банки</option>'+banks.map(bank=>`<option value="${esc(bank)}">${esc(bank)}</option>`).join('');
+ const total=state.ideas.length;
+ $('.sidebar-intro').textContent=`${total} ${quantityForm(total,'сценарий','сценария','сценариев')}: данные, ресурсы и стоимость. ${caseCount} — по публикациям банков.`;await route();
 }catch(e){$('#workspace').innerHTML=`<div class="empty-state large"><h1>Не удалось открыть каталог</h1><p>${esc(e.message)}</p><button class="button primary" id="retry-load">Повторить</button></div>`;$('#retry-load').onclick=()=>location.reload();document.body.dataset.ready='true';console.error(e)}

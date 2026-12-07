@@ -2,8 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {artifactSchema,demoOverview,demoData,demoQuality,demoControls,demoBrief,csvFor} from '../assets/demo.js';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));
 const ideas=read('data/ideas.json'),demos=read('data/demos.json');
-test('У всех 100 идей отдельный связный сценарий с данными каждого этапа',()=>{
- assert.equal(demos.length,100);assert.equal(new Set(demos.map(d=>d.id)).size,100);assert.equal(new Set(demos.map(d=>d.context)).size,100);
+test('У каждого проекта свой связный сценарий с данными каждого этапа',()=>{
+ assert.equal(demos.length,ideas.length);assert.equal(new Set(demos.map(d=>d.id)).size,ideas.length);assert.equal(new Set(demos.map(d=>d.context)).size,ideas.length);
  for(const i of ideas){const d=demos.find(d=>d.id===i.id);assert.ok(d);assert.equal(d.provenance,'synthetic');assert.ok(d.stages.length>=4);assert.deepEqual(i.architecture,d.stages.map(s=>s.description));const ids=d.artifacts.map(a=>a.id);assert.equal(new Set(ids).size,ids.length);assert.ok(ids.includes(d.result));assert.ok(d.outcome.length>30);for(const s of d.stages){assert.ok(s.title&&s.description&&s.actor&&s.check&&s.exception);assert.ok(ids.includes(s.output));assert.ok(s.inputs.every(id=>ids.includes(id)));assert.ok(s.inputs.length)}assert.ok(!i.architecture.some(s=>/Планируемая схема аналогичного|опубликованный факт/.test(s)))}
 });
 test('Схемы таблиц покрывают реальные типы строк и запрещают лишние поля',()=>{
@@ -22,7 +22,7 @@ test('Ранжирование резюме использует NDCG и рел�
 test('Каждый технический проект имеет запреты, обработку отказов, владельцев и испытания',()=>{
  for(const d of demos){const t=d.technical;assert.ok(t.controls.length>=7);assert.ok(t.tests.length>=6);assert.ok(t.risks.length>=2);assert.equal(t.launch.length,4);assert.equal(t.acceptanceMatrix.length,4);for(const r of t.risks)assert.ok(r.owner&&r.detection&&r.response);assert.ok(t.tests.some(t=>t.id==='AT-03'));assert.ok(t.tests.some(t=>t.id==='AT-05'));assert.match(t.assurance,/не доказывают абсолютную/);assert.ok(t.openDecisions.length>=5)}
 });
-test('Все 200 схем статичны, содержат этапы и уникальный предметный пример',()=>{
+test('Обе схемы каждого проекта содержат этапы и предметный пример',()=>{
  for(const d of demos)for(const p of [d.diagram.desktop,d.diagram.mobile]){const svg=fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');assert.match(svg,/<svg /);assert.match(svg,/Пример:/);assert.ok(svg.includes(d.title.replaceAll('&','&amp;')));assert.doesNotMatch(svg,/<script|<animate|onload=/i);for(const s of d.stages)assert.ok(svg.includes(s.title.replaceAll('&','&amp;')))}
 });
 test('HTML и выгрузка данных экранируют контент, CSV не исполняет формулы',()=>{

@@ -1,10 +1,12 @@
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
 import{estimate}from'../assets/model.js';import{annualIncomeTax,grossFromNet}from'../assets/economics.js';import{validateIdeasSchema}from'../scripts/validate-content.mjs';import{enrichIdeas}from'../scripts/bank-profiles.mjs';import{createDemoLoader}from'../assets/loader.js';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),salary=read('data/salaries.json'),demos=read('data/demos.json');
-test('Шаг 1: схема принимает 100 Business Case, отклоняет пропущенные блоки и неверные планы',async()=>{
- await validateIdeasSchema(ideas);for(const field of['attribution','economics','discovery_nogo','architecture_ru','compliance_bank_ru','action_plan_6w','adr']){const bad=structuredClone(ideas);delete bad[0][field];await assert.rejects(validateIdeasSchema(bad),/ideas.schema/)}const bad=structuredClone(ideas);bad[0].action_plan_6w.pop();await assert.rejects(validateIdeasSchema(bad));const gpu=structuredClone(ideas);gpu[0].architecture_ru.hardware_presets[0].gpu_max=1;await assert.rejects(validateIdeasSchema(gpu),/CPU-only/);
+test('Схема принимает расширение каталога и проверяет обязательные блоки',async()=>{
+ await validateIdeasSchema(ideas);
+ await validateIdeasSchema([...ideas,{...ideas.at(-1),id:'expansion-schema-test'}]);
+ for(const field of['attribution','economics','discovery_nogo','architecture_ru','compliance_bank_ru','action_plan_6w','adr']){const bad=structuredClone(ideas);delete bad[0][field];await assert.rejects(validateIdeasSchema(bad),/ideas.schema/)}const bad=structuredClone(ideas);bad[0].action_plan_6w.pop();await assert.rejects(validateIdeasSchema(bad));const gpu=structuredClone(ideas);gpu[0].architecture_ru.hardware_presets[0].gpu_max=1;await assert.rejects(validateIdeasSchema(gpu),/CPU-only/);
 });
-test('Шаг 2: миграция идемпотентна и сохраняет все 70 банковских источников',()=>{
+test('Миграция идемпотентна и сохраняет каждый банковский источник',()=>{
  const a=structuredClone(ideas),sources=a.map(i=>i.implementation);enrichIdeas(a,demos);const once=JSON.stringify(a);enrichIdeas(a,demos);assert.equal(JSON.stringify(a),once);assert.deepEqual(a.map(i=>i.implementation),sources);for(const i of a){assert.equal(i.adr.status,'proposed');assert.equal(i.action_plan_6w.length,6);assert.ok(i.discovery_nogo.stop_factors.length>=3);assert.ok(i.attribution.maturity.basis.includes('не аудит'))}
 });
 test('Net → Gross: прогрессивная годовая шкала; готовые gross-оклады не конвертируются повторно',()=>{
@@ -19,7 +21,7 @@ test('Высвобождение FTE не объявляется денежно�
 test('Включённый прямой эффект атрибутируется отдельно; нулевая команда не создаёт FTE',()=>{
  const e=estimate(ideas[0],salary,{employees:0,impactEnabled:true,baselineLoss:1000000,lossReduction:.1,impactAttribution:.5}).economics;assert.equal(e.releasedFte,0);assert.equal(e.direct,50000);assert.equal(e.annualBenefit,600000);
 });
-test('100 проектов × 3 контура: конечные суммы, CPU/cloud без собственных GPU',()=>{
+test('Три контура каждого проекта дают конечные суммы и корректный расчёт GPU',()=>{
  for(const i of ideas)for(const environment of['onprem','cpu','cloud']){const r=estimate(i,salary,{environment}),e=r.economics;for(const value of[e.tco36,e.opex,e.annualBenefit,e.buildCost,e.infraCapex])assert.ok(Number.isFinite(value));assert.ok(e.tco36>0);if(environment!=='onprem')assert.equal(r.resources.min.gpu,0);if(environment==='cloud')assert.equal(e.infraCapex,0);if(i.workload.llmShare===0&&i.workload.kind!=='audio')assert.equal(r.resources.min.gpu,0)}
 });
 test('Lazy-loader загружает только выбранный slug, кеширует и объединяет параллельные запросы',async()=>{

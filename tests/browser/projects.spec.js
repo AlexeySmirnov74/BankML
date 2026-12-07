@@ -1,10 +1,14 @@
 import{test,expect}from'@playwright/test';import fs from'node:fs';
-const ideas=JSON.parse(fs.readFileSync(new URL('../../data/ideas.json',import.meta.url)));
+import{ideas}from'./catalog-fixture.js';
 const demos=JSON.parse(fs.readFileSync(new URL('../../data/demos.json',import.meta.url)));
-for(let group=0;group<10;group++)test(`Все разделы проектов ${group*10+1}–${group*10+10}`,async({page})=>{
+const demosById=new Map(demos.map(d=>[d.id,d]));
+const groupSize=10;
+for(let offset=0;offset<ideas.length;offset+=groupSize){
+ const projects=ideas.slice(offset,offset+groupSize);
+ test(`Все разделы проектов ${offset+1}–${offset+projects.length}`,async({page})=>{
  test.setTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/projects/employee-knowledge/');await page.locator('body[data-ready=true]').waitFor();await expect(page.locator('.demo-intro')).toBeVisible();
- for(const i of ideas.slice(group*10,group*10+10)){
-  const d=demos.find(d=>d.id===i.id);await page.evaluate(id=>{location.hash=id},i.id);await expect(page.locator('h1')).toHaveText(i.title);
+ for(const i of projects){
+  const d=demosById.get(i.id);await page.evaluate(id=>{location.hash=id},i.id);await expect(page.locator('h1')).toHaveText(i.title);
   await page.locator('[data-tab=overview]').click();await expect(page.locator('.demo-intro')).toContainText(d.context);const img=page.locator('.process-picture img:visible');await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(x=>x.complete&&x.naturalWidth>0)).toBe(true);
   await expect(page.locator('[data-play],[data-step],[data-process-speed]')).toHaveCount(0);
   await page.locator('.content-tabs [data-tab=data]').click();await expect(page.locator('.demo-stage')).toHaveCount(d.stages.length);await expect(page.locator('.demo-stage').last()).toContainText(d.artifacts.find(a=>a.id===d.result).title);
@@ -14,7 +18,8 @@ for(let group=0;group<10;group++)test(`Все разделы проектов ${
   await page.locator('[data-tab=requirements]').click();await expect(page.locator('.six-week-plan>article')).toHaveCount(6);await expect(page.locator('.tab-content')).toContainText(i.acceptance[0]);expect(await page.locator('#workspace').innerText()).not.toMatch(/undefined|NaN/);
  }
  expect(errors).toEqual([]);
-});
+ });
+}
 
 test('Обе версии всех SVG загружаются и текст не выходит за блоки',async({page})=>{
  test.setTimeout(60000);await page.goto('/');await page.locator('body[data-ready=true]').waitFor();

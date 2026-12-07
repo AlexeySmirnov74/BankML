@@ -1,8 +1,9 @@
 import{test,expect}from'@playwright/test';
+import{scenarioCount,caseCount,ideaCount,casesForBank}from'./catalog-fixture.js';
 async function open(page,path='/projects/employee-knowledge/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 async function downloadText(download){const stream=await download.createReadStream();let body='';for await(const chunk of stream)body+=chunk.toString();return body}
 test('Поиск и CPU-сценарий',async({page})=>{
- await open(page);await expect(page.locator('#idea-count')).toHaveText('100 / 100');await page.locator('#search').fill('антифрод');await page.locator('#catalog-tree [data-idea=transaction-fraud-scoring]').click();await page.locator('.content-tabs [data-tab=resources]').click();await expect(page.locator('.tab-content')).toContainText('Не требуются');await expect(page.locator('.estimate-strip')).toContainText('Без GPU');
+ await open(page);await expect(page.locator('#idea-count')).toHaveText(`${scenarioCount} / ${scenarioCount}`);await page.locator('#search').fill('антифрод');await page.locator('#catalog-tree [data-idea=transaction-fraud-scoring]').click();await page.locator('.content-tabs [data-tab=resources]').click();await expect(page.locator('.tab-content')).toContainText('Не требуются');await expect(page.locator('.estimate-strip')).toContainText('Без GPU');
 });
 test('Нагрузка, производительность, оклады и сохранение открытых настроек',async({page})=>{
  await open(page);await page.locator('.content-tabs [data-tab=resources]').click();await page.locator('.calculation-settings>summary').click();const original=await page.locator('.estimate-strip').innerText();await page.locator('#param-monthly').fill('1000000');await page.locator('#param-monthly').press('Tab');await expect(page.locator('.estimate-strip')).not.toHaveText(original);await expect(page.locator('.calculation-settings')).toHaveAttribute('open','');
@@ -34,13 +35,13 @@ test('Мобильная схема, таблицы и форма не расш�
 test('Ошибка загрузки и повторная попытка',async({page})=>{
  await page.route('**/data/catalog.json',r=>r.abort());await open(page);await expect(page.getByRole('heading',{name:'Не удалось открыть каталог'})).toBeVisible();await page.unroute('**/data/catalog.json');await page.locator('#retry-load').click();await expect(page.locator('.demo-intro')).toBeVisible();
 });
-test('Фильтры банка и типа сохраняют 70 публикаций',async({page})=>{
+test('Фильтры банка и типа выбирают кейсы из текущего каталога',async({page})=>{
  await open(page);
  await expect(page.locator('.project-heading .implementation-card')).toHaveCount(0);
  await page.locator('#implementation-filter').selectOption('production');
- await expect(page.locator('#idea-count')).toHaveText('70 / 100');
+ await expect(page.locator('#idea-count')).toHaveText(`${caseCount} / ${scenarioCount}`);
  await page.locator('#bank-filter').selectOption('ПСБ');
- await expect(page.locator('#idea-count')).toHaveText('5 / 100');
+ await expect(page.locator('#idea-count')).toHaveText(`${casesForBank('ПСБ')} / ${scenarioCount}`);
  await page.locator('[data-idea=ru-psb-payment-scan]').click();
  const publication=page.locator('.project-heading .implementation-card');
  await expect(publication.getByRole('heading')).toHaveText('Публичный пример · ПСБ');
@@ -53,7 +54,7 @@ test('Фильтры банка и типа сохраняют 70 публика
  await page.locator('.content-tabs [data-tab=data]').click();
  await expect(publication).toBeVisible();
  await page.locator('#implementation-filter').selectOption('idea');
- await expect(page.locator('#idea-count')).toHaveText('30 / 100');
+ await expect(page.locator('#idea-count')).toHaveText(`${ideaCount} / ${scenarioCount}`);
  await expect(page.locator('#bank-filter')).toBeDisabled();
 });
 test('CSV содержит полный набор, JSON — этапы и техническую спецификацию',async({page})=>{

@@ -498,5 +498,1005 @@
     "shape": "umbrella",
     "cue": "answer",
     "description": "Голосовой ответ на вопрос о продлении страховки"
+  },
+  "ru-absolut-risk-model-factory": {
+    "shape": "gauge",
+    "cue": "sync",
+    "description": "Шкала и знак обновления"
+  },
+  "ru-avtotorgbank-auto-loan-application-ocr": {
+    "shape": "gauge",
+    "cue": "scan",
+    "description": "Шкала и знак сканирования"
+  },
+  "ru-atb-complaint-root-causes": {
+    "shape": "clipboard",
+    "cue": "answer",
+    "description": "Бланк и знак ответа"
+  },
+  "ru-atb-contract-voice-assistant": {
+    "shape": "phone",
+    "cue": "transcript",
+    "description": "Телефон и знак текстовых строк"
+  },
+  "ru-atb-loan-face-match": {
+    "shape": "people",
+    "cue": "scan",
+    "description": "Силуэты людей и знак сканирования"
+  },
+  "ru-atb-office-passport-ocr": {
+    "shape": "document",
+    "cue": "scan",
+    "description": "Документ и знак сканирования"
+  },
+  "ru-akbars-omnichannel-service-bot": {
+    "shape": "chat",
+    "cue": "answer",
+    "description": "Реплика и знак ответа"
+  },
+  "ru-aeb-speech-service-quality": {
+    "shape": "waveform",
+    "cue": "answer",
+    "description": "Звуковая волна и знак ответа"
+  },
+  "ru-aeb-voice-customer-intake": {
+    "shape": "microphone",
+    "cue": "transcript",
+    "description": "Микрофон и знак текстовых строк"
+  },
+  "ru-alfa-alfagen-deep-research": {
+    "shape": "table",
+    "cue": "answer",
+    "description": "Таблица и знак ответа"
+  },
+  "ru-alfa-alfaqms-quality-assurance": {
+    "shape": "chat",
+    "cue": "category",
+    "description": "Реплика и знак категорий"
+  },
+  "ru-alfa-aml-operation-monitoring": {
+    "shape": "gauge",
+    "cue": "category",
+    "description": "Шкала и знак категорий"
+  },
+  "ru-alfa-arteml-model-retraining": {
+    "shape": "server",
+    "cue": "sync",
+    "description": "Сервер и знак обновления"
+  },
+  "ru-alfa-atm-cash-forecast": {
+    "shape": "atm",
+    "cue": "forecast",
+    "description": "Банкомат и знак прогноза"
+  },
+  "ru-alfa-atm-usability-vision-research": {
+    "shape": "atm",
+    "cue": "scan",
+    "description": "Банкомат и знак сканирования"
+  },
+  "ru-alfa-b2b-decision-maker": {
+    "shape": "clipboard",
+    "cue": "priority",
+    "description": "Бланк и знак приоритета"
+  },
+  "ru-alfa-bank-services-mcp": {
+    "shape": "clipboard",
+    "cue": "search",
+    "description": "Бланк и знак поиска"
+  },
+  "ru-alfa-card-delivery-routing": {
+    "shape": "gear",
+    "cue": "fields",
+    "description": "Шестерня и знак полей"
+  },
+  "ru-alfa-cash-register-voice-assistant": {
+    "shape": "phone",
+    "cue": "answer",
+    "description": "Телефон и знак ответа"
+  },
+  "ru-alfa-cashback-radar": {
+    "shape": "storefront",
+    "cue": "search",
+    "description": "Витрина и знак поиска"
+  },
+  "ru-alfa-contact-center-examiner": {
+    "shape": "folder",
+    "cue": "answer",
+    "description": "Папка и знак ответа"
+  },
+  "ru-alfa-contact-center-live-copilot": {
+    "shape": "chat",
+    "cue": "search",
+    "description": "Реплика и знак поиска"
+  },
+  "ru-alfa-customer-churn-prediction": {
+    "shape": "clipboard",
+    "cue": "category",
+    "description": "Бланк и знак категорий"
+  },
+  "ru-alfa-customer-feedback-topic-summary": {
+    "shape": "table",
+    "cue": "category",
+    "description": "Таблица и знак категорий"
+  },
+  "ru-alfa-digital-product-smart-search": {
+    "shape": "table",
+    "cue": "search",
+    "description": "Таблица и знак поиска"
+  },
+  "ru-alfa-enforcement-document-agents": {
+    "shape": "document",
+    "cue": "answer",
+    "description": "Документ и знак ответа"
+  },
+  "ru-alfa-genai-service-safety": {
+    "shape": "shield",
+    "cue": "category",
+    "description": "Щит и знак категорий"
+  },
+  "ru-alfa-gpu-as-a-service": {
+    "shape": "database",
+    "cue": "sync",
+    "description": "База данных и знак обновления"
+  },
+  "ru-alfa-hr-autofaq-help": {
+    "shape": "people",
+    "cue": "search",
+    "description": "Силуэты людей и знак поиска"
+  },
+  "ru-alfa-income-model-debt-burden": {
+    "shape": "gauge",
+    "cue": "compare",
+    "description": "Шкала и знак сверки"
+  },
+  "ru-alfa-innovation-assistant-pipeline": {
+    "shape": "headset",
+    "cue": "search",
+    "description": "Гарнитура и знак поиска"
+  },
+  "ru-alfa-internal-file-analysis": {
+    "shape": "tablet",
+    "cue": "answer",
+    "description": "Экран и знак ответа"
+  },
+  "ru-alfa-invest-content-production": {
+    "shape": "briefcase",
+    "cue": "answer",
+    "description": "Портфель и знак ответа"
+  },
+  "ru-alfa-investment-terminal-agent-interface": {
+    "shape": "document",
+    "cue": "search",
+    "description": "Документ и знак поиска"
+  },
+  "ru-alfa-ivr-voice-routing": {
+    "shape": "table",
+    "cue": "transcript",
+    "description": "Таблица и знак текстовых строк"
+  },
+  "ru-alfa-ml-data-source-evaluation": {
+    "shape": "clipboard",
+    "cue": "sync",
+    "description": "Бланк и знак обновления"
+  },
+  "ru-alfa-operator-ai-coaching": {
+    "shape": "book",
+    "cue": "priority",
+    "description": "Книга и знак приоритета"
+  },
+  "ru-alfa-passport-vision-ocr": {
+    "shape": "contract",
+    "cue": "scan",
+    "description": "Договор и знак сканирования"
+  },
+  "ru-alfa-phygital-biometric-queue": {
+    "shape": "shield",
+    "cue": "scan",
+    "description": "Щит и знак сканирования"
+  },
+  "ru-alfa-process-mining-insights": {
+    "shape": "calculator",
+    "cue": "answer",
+    "description": "Калькулятор и знак ответа"
+  },
+  "ru-alfa-retail-credit-documents-ocr": {
+    "shape": "clipboard",
+    "cue": "scan",
+    "description": "Бланк и знак сканирования"
+  },
+  "ru-alfa-support-dialogue-registration": {
+    "shape": "headset",
+    "cue": "category",
+    "description": "Гарнитура и знак категорий"
+  },
+  "ru-alfa-website-product-recommendations": {
+    "shape": "storefront",
+    "cue": "priority",
+    "description": "Витрина и знак приоритета"
+  },
+  "ru-otkritie-delivery-passport-ocr": {
+    "shape": "table",
+    "cue": "scan",
+    "description": "Таблица и знак сканирования"
+  },
+  "ru-hlynov-atm-cash-forecast": {
+    "shape": "map",
+    "cue": "forecast",
+    "description": "Карта и знак прогноза"
+  },
+  "ru-centrinvest-antifraud-monitoring": {
+    "shape": "calculator",
+    "cue": "category",
+    "description": "Калькулятор и знак категорий"
+  },
+  "ru-centrinvest-ataman-knowledge": {
+    "shape": "tablet",
+    "cue": "search",
+    "description": "Экран и знак поиска"
+  },
+  "ru-centrinvest-credit-scoring": {
+    "shape": "book",
+    "cue": "category",
+    "description": "Книга и знак категорий"
+  },
+  "ru-centrinvest-voice-service": {
+    "shape": "chat",
+    "cue": "transcript",
+    "description": "Реплика и знак текстовых строк"
+  },
+  "ru-domrf-fx-contract-intake": {
+    "shape": "chat",
+    "cue": "scan",
+    "description": "Реплика и знак сканирования"
+  },
+  "ru-domrf-inbound-mortgage-voice": {
+    "shape": "microphone",
+    "cue": "answer",
+    "description": "Микрофон и знак ответа"
+  },
+  "ru-domrf-mobile-support-chat": {
+    "shape": "envelope",
+    "cue": "category",
+    "description": "Письмо и знак категорий"
+  },
+  "ru-domrf-retail-credit-documents": {
+    "shape": "coins",
+    "cue": "scan",
+    "description": "Монеты и знак сканирования"
+  },
+  "ru-rsb-consumer-loan-scoring": {
+    "shape": "contract",
+    "cue": "category",
+    "description": "Договор и знак категорий"
+  },
+  "ru-rsb-office-passport-loan-ocr": {
+    "shape": "briefcase",
+    "cue": "scan",
+    "description": "Портфель и знак сканирования"
+  },
+  "ru-sinara-mobile-passport-card-ocr": {
+    "shape": "book",
+    "cue": "scan",
+    "description": "Книга и знак сканирования"
+  },
+  "ru-vtb-account-access-safeguards": {
+    "shape": "network",
+    "cue": "priority",
+    "description": "Сеть и знак приоритета"
+  },
+  "ru-vtb-branch-knowledge-rag": {
+    "shape": "briefcase",
+    "cue": "search",
+    "description": "Портфель и знак поиска"
+  },
+  "ru-vtb-customer-embedding-profile": {
+    "shape": "clipboard",
+    "cue": "fields",
+    "description": "Бланк и знак полей"
+  },
+  "ru-vtb-geo-infrastructure-demand": {
+    "shape": "chart",
+    "cue": "forecast",
+    "description": "График и знак прогноза"
+  },
+  "ru-vtb-live-antifraud-scoring": {
+    "shape": "network",
+    "cue": "category",
+    "description": "Сеть и знак категорий"
+  },
+  "ru-vtb-meeting-search-dion": {
+    "shape": "book",
+    "cue": "source",
+    "description": "Книга и знак источника"
+  },
+  "ru-vtb-mlops-release": {
+    "shape": "table",
+    "cue": "sync",
+    "description": "Таблица и знак обновления"
+  },
+  "ru-vtb-online-chat-intent": {
+    "shape": "document",
+    "cue": "category",
+    "description": "Документ и знак категорий"
+  },
+  "ru-vtb-sms-template-optimization": {
+    "shape": "book",
+    "cue": "answer",
+    "description": "Книга и знак ответа"
+  },
+  "ru-vtb-voice-banking-alice": {
+    "shape": "receipt",
+    "cue": "transcript",
+    "description": "Чек и знак текстовых строк"
+  },
+  "ru-gazprombank-aml-payment-ner": {
+    "shape": "receipt",
+    "cue": "answer",
+    "description": "Чек и знак ответа"
+  },
+  "ru-gazprombank-campaign-budget-optimizer": {
+    "shape": "megaphone",
+    "cue": "priority",
+    "description": "Мегафон и знак приоритета"
+  },
+  "ru-gazprombank-counterparty-news": {
+    "shape": "folder",
+    "cue": "category",
+    "description": "Папка и знак категорий"
+  },
+  "ru-gazprombank-dialogue-quality": {
+    "shape": "chart",
+    "cue": "transcript",
+    "description": "График и знак текстовых строк"
+  },
+  "ru-gazprombank-ecl-reserving": {
+    "shape": "clipboard",
+    "cue": "forecast",
+    "description": "Бланк и знак прогноза"
+  },
+  "ru-gazprombank-employee-hr-chat": {
+    "shape": "calendar",
+    "cue": "search",
+    "description": "Календарь и знак поиска"
+  },
+  "ru-gazprombank-feature-data-quality": {
+    "shape": "tablet",
+    "cue": "priority",
+    "description": "Экран и знак приоритета"
+  },
+  "ru-gazprombank-genai-report-analysis": {
+    "shape": "table",
+    "cue": "rewrite",
+    "description": "Таблица и знак правки"
+  },
+  "ru-gazprombank-model-retraining": {
+    "shape": "code",
+    "cue": "sync",
+    "description": "Код и знак обновления"
+  },
+  "ru-gazprombank-retail-churn": {
+    "shape": "folder",
+    "cue": "priority",
+    "description": "Папка и знак приоритета"
+  },
+  "ru-gazprombank-retail-credit-income": {
+    "shape": "coins",
+    "cue": "compare",
+    "description": "Монеты и знак сверки"
+  },
+  "ru-gazprombank-service-desk-voice": {
+    "shape": "folder",
+    "cue": "transcript",
+    "description": "Папка и знак текстовых строк"
+  },
+  "ru-ceb-mobile-passport-renewal": {
+    "shape": "tablet",
+    "cue": "fields",
+    "description": "Экран и знак полей"
+  },
+  "ru-mkb-call-quality-analytics": {
+    "shape": "calculator",
+    "cue": "transcript",
+    "description": "Калькулятор и знак текстовых строк"
+  },
+  "ru-modulbank-em-chat-assistant": {
+    "shape": "envelope",
+    "cue": "search",
+    "description": "Письмо и знак поиска"
+  },
+  "ru-mtsbank-business-analytics-agent": {
+    "shape": "clipboard",
+    "cue": "source",
+    "description": "Бланк и знак источника"
+  },
+  "ru-mtsbank-client-ai-agent": {
+    "shape": "envelope",
+    "cue": "source",
+    "description": "Письмо и знак источника"
+  },
+  "ru-mtsbank-corporate-copilot": {
+    "shape": "contract",
+    "cue": "answer",
+    "description": "Договор и знак ответа"
+  },
+  "ru-mtsbank-gnn-security-monitoring": {
+    "shape": "tablet",
+    "cue": "category",
+    "description": "Экран и знак категорий"
+  },
+  "ru-mtsbank-personal-offers-ranking": {
+    "shape": "document",
+    "cue": "priority",
+    "description": "Документ и знак приоритета"
+  },
+  "ru-mtsbank-precollection-voice": {
+    "shape": "card",
+    "cue": "transcript",
+    "description": "Карта оплаты и знак текстовых строк"
+  },
+  "ru-otp-collections-call-summary": {
+    "shape": "coins",
+    "cue": "answer",
+    "description": "Монеты и знак ответа"
+  },
+  "ru-otp-contact-quality-hybrid": {
+    "shape": "envelope",
+    "cue": "answer",
+    "description": "Письмо и знак ответа"
+  },
+  "ru-otp-generative-ad-video": {
+    "shape": "megaphone",
+    "cue": "scan",
+    "description": "Мегафон и знак сканирования"
+  },
+  "ru-otp-process-diagnostics-agent": {
+    "shape": "chat",
+    "cue": "rewrite",
+    "description": "Реплика и знак правки"
+  },
+  "ru-otp-staff-attrition-forecast": {
+    "shape": "table",
+    "cue": "forecast",
+    "description": "Таблица и знак прогноза"
+  },
+  "ru-pochtabank-retail-passport-ocr": {
+    "shape": "table",
+    "cue": "fields",
+    "description": "Таблица и знак полей"
+  },
+  "ru-postbank-sbp-phone-camera": {
+    "shape": "chat",
+    "cue": "fields",
+    "description": "Реплика и знак полей"
+  },
+  "ru-psb-business-invoice-draft": {
+    "shape": "calculator",
+    "cue": "scan",
+    "description": "Калькулятор и знак сканирования"
+  },
+  "ru-psb-crm-product-recommendations": {
+    "shape": "chat",
+    "cue": "priority",
+    "description": "Реплика и знак приоритета"
+  },
+  "ru-psb-ml-transaction-antifraud": {
+    "shape": "calendar",
+    "cue": "category",
+    "description": "Календарь и знак категорий"
+  },
+  "ru-psb-online-sme-credit-scoring": {
+    "shape": "coins",
+    "cue": "category",
+    "description": "Монеты и знак категорий"
+  },
+  "ru-psb-payment-product-classification": {
+    "shape": "receipt",
+    "cue": "check",
+    "description": "Чек и знак проверки"
+  },
+  "ru-psb-sme-marketplace-content": {
+    "shape": "clipboard",
+    "cue": "rewrite",
+    "description": "Бланк и знак правки"
+  },
+  "ru-raiffeisen-assisted-software-delivery": {
+    "shape": "code",
+    "cue": "answer",
+    "description": "Код и знак ответа"
+  },
+  "ru-raiffeisen-cash-demand-forecast": {
+    "shape": "gauge",
+    "cue": "forecast",
+    "description": "Шкала и знак прогноза"
+  },
+  "ru-rencredit-remote-loan-ocr": {
+    "shape": "contract",
+    "cue": "fields",
+    "description": "Договор и знак полей"
+  },
+  "ru-rencredit-roman-voice-assistant": {
+    "shape": "book",
+    "cue": "transcript",
+    "description": "Книга и знак текстовых строк"
+  },
+  "ru-rosbank-account-opening-ocr": {
+    "shape": "people",
+    "cue": "fields",
+    "description": "Силуэты людей и знак полей"
+  },
+  "ru-rosbank-corporate-report-ingestion": {
+    "shape": "chart",
+    "cue": "scan",
+    "description": "График и знак сканирования"
+  },
+  "ru-rosbank-fns-intake": {
+    "shape": "briefcase",
+    "cue": "fields",
+    "description": "Портфель и знак полей"
+  },
+  "ru-rshb-cash-balance-limits": {
+    "shape": "calculator",
+    "cue": "forecast",
+    "description": "Калькулятор и знак прогноза"
+  },
+  "ru-rshb-collection-stage-routing": {
+    "shape": "atm",
+    "cue": "category",
+    "description": "Банкомат и знак категорий"
+  },
+  "ru-rshb-document-knowledge-advisor": {
+    "shape": "tablet",
+    "cue": "source",
+    "description": "Экран и знак источника"
+  },
+  "ru-rshb-mobile-stories-generation": {
+    "shape": "folder",
+    "cue": "rewrite",
+    "description": "Папка и знак правки"
+  },
+  "ru-rshb-raisa-model-operations": {
+    "shape": "document",
+    "cue": "sync",
+    "description": "Документ и знак обновления"
+  },
+  "ru-rshb-retail-chat-intents": {
+    "shape": "document",
+    "cue": "check",
+    "description": "Документ и знак проверки"
+  },
+  "ru-rshb-satellite-collateral-monitoring": {
+    "shape": "map",
+    "cue": "scan",
+    "description": "Карта и знак сканирования"
+  },
+  "ru-rshb-test-code-assistant": {
+    "shape": "headset",
+    "cue": "rewrite",
+    "description": "Гарнитура и знак правки"
+  },
+  "ru-sber-atm-inactivity-forecast": {
+    "shape": "folder",
+    "cue": "forecast",
+    "description": "Папка и знак прогноза"
+  },
+  "ru-sber-atm-incident-agent": {
+    "shape": "atm",
+    "cue": "search",
+    "description": "Банкомат и знак поиска"
+  },
+  "ru-sber-atm-placement-planning": {
+    "shape": "atm",
+    "cue": "priority",
+    "description": "Банкомат и знак приоритета"
+  },
+  "ru-sber-biometric-payments": {
+    "shape": "shield",
+    "cue": "pin",
+    "description": "Щит и знак точки на карте"
+  },
+  "ru-sber-branch-avatar-adviser": {
+    "shape": "document",
+    "cue": "transcript",
+    "description": "Документ и знак текстовых строк"
+  },
+  "ru-sber-branch-cash-discrepancies": {
+    "shape": "coins",
+    "cue": "transcript",
+    "description": "Монеты и знак текстовых строк"
+  },
+  "ru-sber-business-dialog-assistant": {
+    "shape": "book",
+    "cue": "rewrite",
+    "description": "Книга и знак правки"
+  },
+  "ru-sber-business-edo-drafts": {
+    "shape": "calculator",
+    "cue": "rewrite",
+    "description": "Калькулятор и знак правки"
+  },
+  "ru-sber-business-hiring-assistant": {
+    "shape": "resume",
+    "cue": "answer",
+    "description": "Анкета и знак ответа"
+  },
+  "ru-sber-business-mcp-operations": {
+    "shape": "document",
+    "cue": "rewrite",
+    "description": "Документ и знак правки"
+  },
+  "ru-sber-caller-id-fraud-review": {
+    "shape": "shield",
+    "cue": "check",
+    "description": "Щит и знак проверки"
+  },
+  "ru-sber-career-preparation-gigachat": {
+    "shape": "tablet",
+    "cue": "rewrite",
+    "description": "Экран и знак правки"
+  },
+  "ru-sber-corporate-contact-history": {
+    "shape": "envelope",
+    "cue": "transcript",
+    "description": "Письмо и знак текстовых строк"
+  },
+  "ru-sber-executive-calendar-planning": {
+    "shape": "people",
+    "cue": "priority",
+    "description": "Силуэты людей и знак приоритета"
+  },
+  "ru-sber-founder-registration-navigator": {
+    "shape": "people",
+    "cue": "source",
+    "description": "Силуэты людей и знак источника"
+  },
+  "ru-sber-gigahr-interviews": {
+    "shape": "calendar",
+    "cue": "answer",
+    "description": "Календарь и знак ответа"
+  },
+  "ru-sber-hr-compensation-review": {
+    "shape": "card",
+    "cue": "compare",
+    "description": "Карта оплаты и знак сверки"
+  },
+  "ru-sber-invest-portfolio-explanations": {
+    "shape": "briefcase",
+    "cue": "rewrite",
+    "description": "Портфель и знак правки"
+  },
+  "ru-sber-marketing-management-marcus": {
+    "shape": "megaphone",
+    "cue": "answer",
+    "description": "Мегафон и знак ответа"
+  },
+  "ru-sber-mira-sign-translation": {
+    "shape": "tablet",
+    "cue": "pin",
+    "description": "Экран и знак точки на карте"
+  },
+  "ru-sber-mortgage-ai-appraisal": {
+    "shape": "scales",
+    "cue": "answer",
+    "description": "Весы и знак ответа"
+  },
+  "ru-sber-mortgage-client-support": {
+    "shape": "house",
+    "cue": "search",
+    "description": "Дом и знак поиска"
+  },
+  "ru-sber-mortgage-intake-ocr": {
+    "shape": "book",
+    "cue": "fields",
+    "description": "Книга и знак полей"
+  },
+  "ru-sber-org-network-analysis": {
+    "shape": "gear",
+    "cue": "category",
+    "description": "Шестерня и знак категорий"
+  },
+  "ru-sber-payment-recommendations": {
+    "shape": "receipt",
+    "cue": "priority",
+    "description": "Чек и знак приоритета"
+  },
+  "ru-sber-product-feedback-analysis": {
+    "shape": "clipboard",
+    "cue": "check",
+    "description": "Бланк и знак проверки"
+  },
+  "ru-sber-property-development-loan": {
+    "shape": "folder",
+    "cue": "compare",
+    "description": "Папка и знак сверки"
+  },
+  "ru-sber-retail-card-fraud": {
+    "shape": "card",
+    "cue": "check",
+    "description": "Карта оплаты и знак проверки"
+  },
+  "ru-sber-retail-cashback-categories": {
+    "shape": "card",
+    "cue": "priority",
+    "description": "Карта оплаты и знак приоритета"
+  },
+  "ru-sber-retail-service-resolution": {
+    "shape": "envelope",
+    "cue": "rewrite",
+    "description": "Письмо и знак правки"
+  },
+  "ru-sber-retail-smart-search": {
+    "shape": "briefcase",
+    "cue": "source",
+    "description": "Портфель и знак источника"
+  },
+  "ru-sber-retail-tax-deductions": {
+    "shape": "scales",
+    "cue": "category",
+    "description": "Весы и знак категорий"
+  },
+  "ru-sber-scenario-bank-stress": {
+    "shape": "document",
+    "cue": "forecast",
+    "description": "Документ и знак прогноза"
+  },
+  "ru-sber-sme-call-routing": {
+    "shape": "tablet",
+    "cue": "transcript",
+    "description": "Экран и знак текстовых строк"
+  },
+  "ru-sber-voice-directory-900": {
+    "shape": "people",
+    "cue": "transcript",
+    "description": "Силуэты людей и знак текстовых строк"
+  },
+  "ru-sber-workforce-retention": {
+    "shape": "tablet",
+    "cue": "forecast",
+    "description": "Экран и знак прогноза"
+  },
+  "ru-sovcombank-ameli-sme-loans": {
+    "shape": "storefront",
+    "cue": "category",
+    "description": "Витрина и знак категорий"
+  },
+  "ru-sovcombank-corporate-call-records": {
+    "shape": "contract",
+    "cue": "transcript",
+    "description": "Договор и знак текстовых строк"
+  },
+  "ru-sovcombank-document-routing-agent": {
+    "shape": "contract",
+    "cue": "check",
+    "description": "Договор и знак проверки"
+  },
+  "ru-sovcombank-retail-id-ocr": {
+    "shape": "passport",
+    "cue": "check",
+    "description": "Удостоверение и знак проверки"
+  },
+  "ru-sovcombank-sova-staff-assistant": {
+    "shape": "chat",
+    "cue": "filter",
+    "description": "Реплика и знак фильтра"
+  },
+  "ru-solid-account-opening-ocr": {
+    "shape": "tablet",
+    "cue": "check",
+    "description": "Экран и знак проверки"
+  },
+  "ru-tbank-city-recommendations": {
+    "shape": "briefcase",
+    "cue": "priority",
+    "description": "Портфель и знак приоритета"
+  },
+  "ru-tbank-external-portfolio-agent": {
+    "shape": "coins",
+    "cue": "rewrite",
+    "description": "Монеты и знак правки"
+  },
+  "ru-tbank-financial-health-score": {
+    "shape": "document",
+    "cue": "compare",
+    "description": "Документ и знак сверки"
+  },
+  "ru-tbank-junior-financial-literacy": {
+    "shape": "people",
+    "cue": "rewrite",
+    "description": "Силуэты людей и знак правки"
+  },
+  "ru-tbank-oleg-support": {
+    "shape": "chat",
+    "cue": "check",
+    "description": "Реплика и знак проверки"
+  },
+  "ru-tbank-operator-next-procedure": {
+    "shape": "chart",
+    "cue": "category",
+    "description": "График и знак категорий"
+  },
+  "ru-tbank-regression-qa-agent": {
+    "shape": "clipboard",
+    "cue": "pin",
+    "description": "Бланк и знак точки на карте"
+  },
+  "ru-tbank-safeliner-defensive-review": {
+    "shape": "storefront",
+    "cue": "answer",
+    "description": "Витрина и знак ответа"
+  },
+  "ru-tbank-smart-camera-payments": {
+    "shape": "table",
+    "cue": "check",
+    "description": "Таблица и знак проверки"
+  },
+  "ru-tbank-travel-assistant": {
+    "shape": "clipboard",
+    "cue": "filter",
+    "description": "Бланк и знак фильтра"
+  },
+  "ru-tochka-business-network-matching": {
+    "shape": "chart",
+    "cue": "compare",
+    "description": "График и знак сверки"
+  },
+  "ru-tochka-churn-model-drift": {
+    "shape": "tablet",
+    "cue": "sync",
+    "description": "Экран и знак обновления"
+  },
+  "ru-tochka-coach-chat-review": {
+    "shape": "briefcase",
+    "cue": "transcript",
+    "description": "Портфель и знак текстовых строк"
+  },
+  "ru-tochka-crm-topic-tags": {
+    "shape": "headset",
+    "cue": "check",
+    "description": "Гарнитура и знак проверки"
+  },
+  "ru-tochka-kyc-entry-scoring": {
+    "shape": "people",
+    "cue": "check",
+    "description": "Силуэты людей и знак проверки"
+  },
+  "ru-tochka-marketplace-product-graphics": {
+    "shape": "receipt",
+    "cue": "pin",
+    "description": "Чек и знак точки на карте"
+  },
+  "ru-tochka-merchant-site-compliance": {
+    "shape": "storefront",
+    "cue": "rewrite",
+    "description": "Витрина и знак правки"
+  },
+  "ru-tochka-seller-profit-assistant": {
+    "shape": "database",
+    "cue": "rewrite",
+    "description": "База данных и знак правки"
+  },
+  "ru-tochka-support-holiday-forecast": {
+    "shape": "chat",
+    "cue": "forecast",
+    "description": "Реплика и знак прогноза"
+  },
+  "ru-tochka-tax-notice-explainer": {
+    "shape": "scales",
+    "cue": "rewrite",
+    "description": "Весы и знак правки"
+  },
+  "ru-tochka-unpaid-invoice-assistant": {
+    "shape": "briefcase",
+    "cue": "check",
+    "description": "Портфель и знак проверки"
+  },
+  "ru-tochka-vitrina-content": {
+    "shape": "book",
+    "cue": "check",
+    "description": "Книга и знак проверки"
+  },
+  "ru-transstroybank-office-passport-ocr": {
+    "shape": "passport",
+    "cue": "tag",
+    "description": "Удостоверение и знак метки"
+  },
+  "ru-ubrr-inbound-voice-assistant": {
+    "shape": "headset",
+    "cue": "route",
+    "description": "Гарнитура и знак маршрута"
+  },
+  "ru-ubrr-mortgage-package-ocr": {
+    "shape": "map",
+    "cue": "fields",
+    "description": "Карта и знак полей"
+  },
+  "ru-ubrr-remote-debit-identity": {
+    "shape": "document",
+    "cue": "pin",
+    "description": "Документ и знак точки на карте"
+  },
+  "ru-ubrr-speech-quality-monitoring": {
+    "shape": "database",
+    "cue": "transcript",
+    "description": "База данных и знак текстовых строк"
+  },
+  "ru-homecredit-chatbot-request-statements": {
+    "shape": "envelope",
+    "cue": "check",
+    "description": "Письмо и знак проверки"
+  },
+  "ru-homecredit-realtime-offer-ranking": {
+    "shape": "tablet",
+    "cue": "compare",
+    "description": "Экран и знак сверки"
+  },
+  "ru-homecredit-speech-quality-collections": {
+    "shape": "atm",
+    "cue": "answer",
+    "description": "Банкомат и знак ответа"
+  },
+  "ru-energobank-speech-service-insights": {
+    "shape": "clipboard",
+    "cue": "route",
+    "description": "Бланк и знак маршрута"
+  },
+  "ru-ozonbank-post-issue-feedback-voicebot": {
+    "shape": "waveform",
+    "cue": "route",
+    "description": "Звуковая волна и знак маршрута"
+  },
+  "ru-sbi-mobile-point-document-ocr": {
+    "shape": "document",
+    "cue": "tag",
+    "description": "Документ и знак метки"
+  },
+  "ru-akbars-mortgage-ocr": {
+    "shape": "house",
+    "cue": "scan",
+    "description": "Дом и знак сканирования"
+  },
+  "ru-akbars-recruiting-agent": {
+    "shape": "chart",
+    "cue": "priority",
+    "description": "График и знак приоритета"
+  },
+  "ru-uralsib-business-contact-time": {
+    "shape": "table",
+    "cue": "priority",
+    "description": "Таблица и знак приоритета"
+  },
+  "ru-metallinvestbank-passport-recognition": {
+    "shape": "folder",
+    "cue": "fields",
+    "description": "Папка и знак полей"
+  },
+  "ru-otp-adaptation-kpi-agent": {
+    "shape": "table",
+    "cue": "source",
+    "description": "Таблица и знак источника"
+  },
+  "ru-otp-department-budget-agent": {
+    "shape": "folder",
+    "cue": "source",
+    "description": "Папка и знак источника"
+  },
+  "ru-postbank-itsm-incident-assistant": {
+    "shape": "people",
+    "cue": "category",
+    "description": "Силуэты людей и знак категорий"
+  },
+  "ru-postbank-natasha-voice-sales": {
+    "shape": "gauge",
+    "cue": "answer",
+    "description": "Шкала и знак ответа"
+  },
+  "ru-postbank-photo-liveness": {
+    "shape": "people",
+    "cue": "pin",
+    "description": "Силуэты людей и знак точки на карте"
+  },
+  "ru-raiffeisen-employee-search-llm": {
+    "shape": "document",
+    "cue": "source",
+    "description": "Документ и знак источника"
   }
 }

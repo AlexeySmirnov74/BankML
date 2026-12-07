@@ -3,7 +3,7 @@ const text={type:'string',minLength:1};const num={type:'number',minimum:0};const
 const obj=(properties,required=Object.keys(properties))=>({type:'object',properties,required,additionalProperties:false});
 const ref=name=>({$ref:'#/$defs/'+name});
 const schema={
- $schema:'https://json-schema.org/draft/2020-12/schema',$id:'https://bankml.ru/data/ideas.schema.json',title:'BankML: 100 банковских Business Case и ADR',type:'array',minItems:100,maxItems:100,
+ $schema:'https://json-schema.org/draft/2020-12/schema',$id:'https://bankml.ru/data/ideas.schema.json',title:'BankML: банковские Business Case и ADR',type:'array',minItems:100,
  items:{type:'object',required:['id','title','category','problem','solution','workload','attribution','economics','discovery_nogo','architecture_ru','compliance_bank_ru','action_plan_6w','adr'],properties:{id:{type:'string',pattern:'^[a-z0-9-]+$'},title:text,attribution:ref('attribution'),economics:ref('economics'),discovery_nogo:ref('discovery'),architecture_ru:ref('architecture'),compliance_bank_ru:ref('compliance'),action_plan_6w:list(ref('week'),6),adr:ref('adr')}},
  $defs:{
   attribution:obj({disclaimer:text,public_source:obj({title:text,url:{type:['string','null']},kind:{enum:['bank-publication','industry-pattern']},year:{type:['integer','null']}}),maturity:obj({as_is:{enum:['L0','L1','L2','L3','L4','L5']},to_be:{enum:['L0','L1','L2','L3','L4','L5']},basis:text})}),

@@ -1,0 +1,16 @@
+import {
+  compileNewBankCases, prepareCatalogueWrite, publishCatalogue,
+  readNewBankCases, readProjectFiles
+} from './bank-case-content.mjs';
+
+const [cases, [ideas, demos, designs]] = await Promise.all([readNewBankCases(), readProjectFiles()]);
+const catalogue = compileNewBankCases(cases, ideas, demos, designs);
+const files = await prepareCatalogueWrite(catalogue);
+const check = process.argv.includes('--check');
+if (!check) await publishCatalogue(files);
+console.log(JSON.stringify({
+  mode: check ? 'check' : 'write',
+  projects: catalogue.ideas.length,
+  verifiedCaseEntries: cases.length,
+  updatedDiagrams: catalogue.changedIds.size * 2
+}));

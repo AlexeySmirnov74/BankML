@@ -1,4 +1,5 @@
 import{test,expect}from'@playwright/test';
+import{scenarioCount}from'./catalog-fixture.js';
 async function open(page,path='/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 async function textDownload(d){let body='';for await(const chunk of await d.createReadStream())body+=chunk.toString();return body}
 test('Пиктограмма сценария загружается на телефоне и принимает цвета темы',async({page})=>{
@@ -6,7 +7,7 @@ test('Пиктограмма сценария загружается на тел
  const sprite=page.waitForResponse(response=>new URL(response.url()).pathname==='/assets/project-pictograms.svg');
  await open(page,'/scenarios/');
  expect((await sprite).ok()).toBe(true);
- await expect(page.locator('.scenario-row svg.project-thumbnail')).toHaveCount(100);
+ await expect(page.locator('.scenario-row svg.project-thumbnail')).toHaveCount(scenarioCount);
  const row=page.locator('.scenario-row').filter({has:page.locator('h2 [data-project=employee-knowledge]')});
  const preview=row.locator('svg.project-thumbnail');
  await expect(preview).toHaveAttribute('aria-hidden','true');

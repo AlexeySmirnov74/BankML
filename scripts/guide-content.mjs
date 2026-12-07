@@ -1,3 +1,4 @@
+import { analogApproaches } from './bank-case-approaches.mjs';
 // Editorial planning profiles, not measurements of the banks in the publications.
 const profiles={
  'Поиск и ответы':{task:'Найти знания',data:['Документы','Вопросы'],tech:['Поиск','RAG'],weeks:[4,8],blocker:'Нет актуального корпуса с владельцами, версиями и правами доступа.'},
@@ -9,10 +10,17 @@ const profiles={
  'ML-ранжирование':{task:'Поддержать решение',data:['История действий','Признаки'],tech:['Ранжирование'],weeks:[8,14],blocker:'Нет независимых оценок релевантности и проверки смещения исторического отбора.'},
  'ML-регрессия':{task:'Поддержать решение',data:['История операций','Числовая цель'],tech:['Регрессия'],weeks:[8,14],blocker:'Не согласованы горизонт цели, задержка меток и допустимая ошибка по сегментам.'},
  'Прогноз и аналитика':{task:'Спланировать работу',data:['Временные ряды','Справочники'],tech:['Прогноз','SQL'],weeks:[10,16],blocker:'Недостаточно истории для сезонности и независимого backtest на нужном горизонте.'},
- 'Сравнительная аналитика':{task:'Спланировать работу',data:['Таблицы','Справочники'],tech:['SQL','Правила'],weeks:[2,4],blocker:'Не согласованы единицы, периоды и правила сравнения показателей.'}
+ 'Сравнительная аналитика':{task:'Спланировать работу',data:['Таблицы','Справочники'],tech:['SQL','Правила'],weeks:[2,4],blocker:'Не согласованы единицы, периоды и правила сравнения показателей.'},
+ 'Прикладная оценка':{task:'Поддержать решение',data:['История действий','Признаки'],tech:['Прикладной ML'],weeks:[8,14],blocker:'Нужны воспроизводимые входы, независимые эталоны и стоимость ошибок.'},
+ 'Управление моделями':{task:'Провести операцию',data:['Модели','Отчёты проверок'],tech:['MLOps'],weeks:[8,14],blocker:'Нет реестра версий, воспроизводимого эталона и испытанного отката.'}
 };
 export const taskNames=[...new Set(Object.values(profiles).map(p=>p.task))];
 function aiRoleFor(i,d,input){
+ const analog=analogApproaches[d.analogApproach];
+ if(analog)return{component:analog.component,status:'model',action:analog.candidate,input:input.title,
+  output:d.artifacts.find(a=>a.id===d.result).title,deterministic:analog.baseline,human:d.technical.automation,
+  boundary:analog.sizingNote||'Подход описывает проверяемый проектный аналог. Факт использования опубликованного решения не подтверждает качество модели этого примера.',
+  ...(analog.sizingNote?{sizingNote:analog.sizingNote}:{})};
  const llm=i.workload.llmShare>0,asr=i.workload.kind==='audio',ocr=i.workload.ocrShare>0;
  const component=asr?(llm?'ASR и языковая модель':'ASR и профильный классификатор'):llm?(d.family==='Поиск и ответы'?'Поиск и языковая модель':'Языковая модель'+(ocr?' и OCR':'')):d.family.startsWith('ML')?'Модель машинного обучения':d.family==='Прогноз и аналитика'?'Модель прогноза':ocr?'Распознавание документа':'Аналитический baseline';
  const context=component==='Аналитический baseline';
@@ -24,10 +32,11 @@ function aiRoleFor(i,d,input){
 }
 export function guideFor(i,d){
  const p=profiles[d.family];if(!p)throw Error('Unknown guide family: '+d.family);
- const tech=[...p.tech];if(i.workload.llmShare>0&&!tech.includes('RAG'))tech.push('LLM');if(i.workload.ocrShare>0)tech.push('OCR');if(/graph|network|mule/.test(i.id))tech.push('Графы');
+ const analog=analogApproaches[d.analogApproach];
+ const tech=[...(analog?.technologies||p.tech)];if(i.workload.llmShare>0&&!tech.includes('RAG')&&!tech.includes('LLM'))tech.push('LLM');if(i.workload.ocrShare>0&&!tech.includes('OCR'))tech.push('OCR');if(/graph|network|mule/.test(i.id))tech.push('Графы');
  const topics=[];if(/kyc|aml|mule|tax-account/.test(i.id))topics.push('Финмониторинг');if(i.workload.kind==='audio')topics.push('Голосовые данные');if(/credit|loan|underwriting|scoring/.test(i.id))topics.push('Кредитные решения');if(d.family==='Поиск и ответы')topics.push('Доступ к документам');if(/client|customer|payment|transaction|fraud|card/.test(i.id))topics.push('Данные клиентов');
  const input=d.artifacts.find(a=>a.id===d.technical.inputContract)||d.artifacts[0];
- return{family:d.family,task:p.task,dataKinds:p.data,technologies:tech,topics,aiRole:aiRoleFor(i,d,input),pilotWeeks:/graph|network|mule/.test(i.id)?[10,16]:p.weeks,blocker:p.blocker,
+ return{family:d.family,task:p.task,dataKinds:d.analogApproach==='vision'?['Изображения','Разметка']:d.analogApproach==='forecast'?['Временные ряды','Справочники']:p.data,technologies:tech,topics,aiRole:aiRoleFor(i,d,input),pilotWeeks:/graph|network|mule/.test(i.id)?[10,16]:p.weeks,blocker:p.blocker,
   firstStep:`Назначить владельца процесса «${d.title}» и разобрать пример «${input.title}» на разрешённых исторических данных.`,
   inputTitle:input.title,resultTitle:d.artifacts.find(a=>a.id===d.result)?.title||d.outcome,
   rangeBasis:'Плановый диапазон для ограниченного MVP при готовых доступах. Закупки, согласования и промышленный выпуск оцениваются отдельно.',

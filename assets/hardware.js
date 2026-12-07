@@ -175,8 +175,9 @@ export function hardwareFit(idea, raw = {}) {
   if (asr && h.mode === 'prototype') needs.push('Проверьте память выбранной модели распознавания на своих записях.');
 
   const contextual = idea.guide?.aiRole?.status === 'context';
+  const sizingNote = idea.guide?.aiRole?.sizingNote;
   let status = 'ready';
-  if (contextual) status = 'unknown';
+  if (contextual || sizingNote) status = 'unknown';
   else if (!selected.ok) status = 'insufficient';
   else if (referenceMismatch) status = 'unknown';
   else if (!usesGpu && (h.cpu === null || h.ram === null)) status = 'unknown';
@@ -192,11 +193,11 @@ export function hardwareFit(idea, raw = {}) {
     : asr
       ? `${prototypeCandidate ? 'Можно рассмотреть для прототипа' : 'Распознавание речи'}: от ${num(h.asrVram, 1)} GB памяти GPU.`
       : 'GPU для описанного подхода не требуется.';
-  const reason = contextual
+  const reason = sizingNote || (contextual
     ? 'Описан расчёт показателей на CPU. Для оценки ИИ-компонента нужна спецификация.'
     : status === 'insufficient'
       ? selected.blockers.slice(0, 2).join(' ')
-      : [evidence, ...(referenceMismatch ? ['Уточните модель и длину контекста.'] : needs)].join(' ');
+      : [evidence, ...(referenceMismatch ? ['Уточните модель и длину контекста.'] : needs)].join(' '));
 
   let recommendedHosts = null;
   if ((!reference || mem.fits) && !memoryLimits.length && !nodeBlockers.length && h.cpu !== null && h.ram !== null) {
@@ -211,7 +212,7 @@ export function hardwareFit(idea, raw = {}) {
   return { id: idea.id, idea, llm, asr, usesGpu, monthly, prototypeMonthly, mem, protoMem,
     prototype, pilot, production, minGpu, minCpu, minRam, llmInstances, asrInstances,
     recommendedHosts, recommendedGpu: !usesGpu ? 0 : recommendedHosts === null ? null : recommendedHosts * h.perHost,
-    blockers, measured, storage: base.logicalGb, status, reason, reference, peak };
+    blockers, measured, storage: base.logicalGb, status, reason, reference, peak, sizingNote };
 }
 
 const select = (key, label, values, h) => `<label class="hardware-field">${label}
@@ -312,7 +313,7 @@ function hardwareResults(ideas, result, view) {
     ['cpu', 'Без GPU']
   ];
   const matching = options.some(([value]) => value === view.filter) ? view.filter : 'all';
-  const filtered = rows.filter(r => matching === 'all' || (matching === 'cpu' ? !r.usesGpu : r.status === matching));
+  const filtered = rows.filter(r => matching === 'all' || (matching === 'cpu' ? !r.usesGpu && !r.sizingNote : r.status === matching));
   const groups = Object.entries(labels).map(([status, title]) => ({ status, title, rows: filtered.filter(r => r.status === status) }))
     .filter(group => group.rows.length);
   const limit = Math.ceil((view.limit || 24) / Math.max(1, groups.length));
@@ -331,7 +332,7 @@ function hardwareResults(ideas, result, view) {
     </p>
     <div class="hardware-filters" role="group" aria-label="Группы результатов">
       ${options.map(([value, label]) => {
-        const count = value === 'all' ? rows.length : rows.filter(r => value === 'cpu' ? !r.usesGpu : r.status === value).length;
+        const count = value === 'all' ? rows.length : rows.filter(r => value === 'cpu' ? !r.usesGpu && !r.sizingNote : r.status === value).length;
         return `<button id="hardware-filter-${value}" class="button secondary" type="button" data-hardware-filter="${value}" aria-pressed="${matching === value}"><span>${label}</span><strong>${count}</strong></button>`;
       }).join('')}
     </div>

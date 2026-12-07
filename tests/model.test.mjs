@@ -2,15 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {capacity,estimate,normalizeSettings,createBrief} from '../assets/model.js';
+import {core} from '../scripts/demo-core.mjs';
+import {major} from '../scripts/demo-banks-major.mjs';
+import {other} from '../scripts/demo-banks-other.mjs';
 const ideas=JSON.parse(fs.readFileSync(new URL('../data/ideas.json',import.meta.url)));
 const salaries=JSON.parse(fs.readFileSync(new URL('../data/salaries.json',import.meta.url)));
-test('Каталог содержит 100 заполненных карточек без чужих GitHub и авторов',()=>{
- assert.equal(ideas.length,100);assert.equal(new Set(ideas.map(x=>x.id)).size,100);
+test('Каталог сохраняет исходные карточки и проверяет каждый сценарий',()=>{
+ const byId=new Map(ideas.map(idea=>[idea.id,idea]));
+ assert.equal(byId.size,ideas.length);
+ for(const {id} of core)assert.ok(byId.has(id)&&!byId.get(id).implementation,id);
+ for(const {id} of [...major,...other])assert.equal(byId.get(id)?.implementation?.status,'production',id);
  for(const i of ideas){for(const key of ['title','summary','problem','solution'])assert.ok(i[key]?.length>15,`${i.id}:${key}`);for(const [key,min] of Object.entries({inputs:2,departments:3,architecture:3,readiness:2,acceptance:2,risks:2,pilot:3}))assert.ok(i[key].length>=min,`${i.id}:${key}`);assert.ok(i.workload.llmShare>=0&&i.workload.llmShare<=1);assert.ok(i.workload.ocrShare>=0&&i.workload.ocrShare<=1);assert.ok(i.workload.defaultMonthly>0)}
  assert.doesNotMatch(JSON.stringify(ideas),/github\.com|"author"/i);
 });
-test('70 кейсов имеют банк, точную публикацию и факт внедрения; 30 идей отделены',()=>{
- const cases=ideas.filter(i=>i.implementation);assert.equal(cases.length,70);assert.equal(ideas.length-cases.length,30);
+test('Опубликованные кейсы имеют банк, точную публикацию и описанное внедрение',()=>{
+ const cases=ideas.filter(i=>i.implementation);assert.ok(cases.length>=major.length+other.length);assert.equal(ideas.length-cases.length,core.length);
  assert.ok(new Set(cases.map(i=>i.implementation.bank)).size>=15);
  for(const i of cases){
   const p=i.implementation;
@@ -20,8 +26,8 @@ test('70 кейсов имеют банк, точную публикацию и 
   assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password);assert.ok(!url.hostname.includes('github'));
   assert.equal(i.attribution.public_source.url,p.sourceUrl);
   assert.equal(i.attribution.public_source.title,p.sourceTitle);
-  assert.equal(p.checkedAt,'2026-12-06');
-  if(p.publishedAt){assert.match(p.publishedAt,/^\d{4}-\d{2}-\d{2}$/);assert.ok(p.publishedAt<='2026-12-06');assert.ok(!Number.isNaN(new Date(p.publishedAt).valueOf()))}
+  assert.match(p.checkedAt,/^\d{4}-\d{2}-\d{2}$/);
+  if(p.publishedAt){assert.match(p.publishedAt,/^\d{4}-\d{2}-\d{2}$/);assert.ok(p.publishedAt<=p.checkedAt);assert.ok(!Number.isNaN(new Date(p.publishedAt).valueOf()))}
  }
 });
 test('Brief кейса сохраняет источник и отделяет оценку аналога от факта внедрения',()=>{

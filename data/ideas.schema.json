@@ -1,10 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bankml.ru/data/ideas.schema.json",
-  "title": "BankML: 100 банковских Business Case и ADR",
+  "title": "BankML: банковские Business Case и ADR",
   "type": "array",
   "minItems": 100,
-  "maxItems": 100,
   "items": {
     "type": "object",
     "required": [
@@ -175,16 +174,16 @@
               "minimum": 0,
               "maximum": 1
             },
+            "eligible_share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
             "productive_hours_month": {
               "type": "number",
               "exclusiveMinimum": 0
             },
             "realization_rate": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            },
-            "eligible_share": {
               "type": "number",
               "minimum": 0,
               "maximum": 1
@@ -196,9 +195,9 @@
             "baseline_minutes",
             "assisted_minutes",
             "adoption",
+            "eligible_share",
             "productive_hours_month",
-            "realization_rate",
-            "eligible_share"
+            "realization_rate"
           ],
           "additionalProperties": false
         },

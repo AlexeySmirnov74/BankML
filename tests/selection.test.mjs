@@ -48,8 +48,8 @@ test('Без замеров поток остаётся неподтверждё
 test('ASR и LLM делят карту последовательно только в прототипе; в минимальном контуре считаются отдельно',()=>{
  const i=ideas.find(i=>i.id==='call-summary-quality'),r=hardwareFit(i,{perHost:1,hosts:1});assert.equal(r.llm,true);assert.equal(r.asr,true);assert.equal(r.prototype.gpu,1);assert.equal(r.minGpu,2);assert.equal(r.pilot.ok,false);
 });
-test('100 проектов × 8 GPU: конечные оценки, источники и роль ИИ сохранены',()=>{
- for(const i of ideas){assert.ok(i.guide.aiRole.component&&i.guide.aiRole.input&&i.guide.aiRole.output);for(const g of gpuCards){const r=hardwareFit(i,{gpu:g.id});for(const n of[r.minGpu,r.minCpu,r.minRam,r.mem.perGpu])assert.ok(Number.isFinite(n)&&n>=0);assert.ok(!r.production.ok||r.recommendedHosts>=2);}}assert.equal(ideas.filter(i=>i.implementation).length,70);
+test('Оценки на каждой GPU конечны, а роль ИИ указана для каждого проекта',()=>{
+ for(const i of ideas){assert.ok(i.guide.aiRole.component&&i.guide.aiRole.input&&i.guide.aiRole.output);for(const g of gpuCards){const r=hardwareFit(i,{gpu:g.id});for(const n of[r.minGpu,r.minCpu,r.minRam,r.mem.perGpu])assert.ok(Number.isFinite(n)&&n>=0);assert.ok(!r.production.ok||r.recommendedHosts>=2);}}
  const h=normalizeHardware({perHost:-2,hosts:1e9,ram:'bad',model:'unknown'});
  assert.equal(h.perHost,0);
  assert.equal(h.hosts,16);

@@ -1,7 +1,25 @@
 import{test,expect}from'@playwright/test';
+import{scenarioCount,caseCount,bankCount,casesForBank}from'./catalog-fixture.js';
 const open=async(p,path='/')=>{await p.goto(path);await p.locator('body[data-ready=true]').waitFor()};
-test('Счётчики открывают 100 сценариев, 70 публикаций и 19 банков',async({page})=>{
- await open(page);await page.locator('.hero-facts a').nth(0).click();await expect(page.locator('.scenario-row')).toHaveCount(100);await page.goBack();await expect(page.locator('.home-hero')).toBeVisible();await page.locator('.hero-facts a').nth(1).click();await expect(page.locator('.scenario-row')).toHaveCount(70);await expect(page.locator('.publication-link')).toHaveCount(70);await page.goBack();await page.locator('.hero-facts a').nth(2).click();await expect(page.locator('.bank-directory-card')).toHaveCount(19);await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('a[data-page=scenarios]').click();await expect(page.locator('.scenario-row')).toHaveCount(5);await expect(page.locator('[data-filter=bank]')).toHaveValue('ПСБ');
+test('Счётчики показывают текущий каталог и открывают соответствующие списки',async({page})=>{
+ await open(page);
+ const links=page.locator('.hero-facts a');
+ await expect(links.locator('strong')).toHaveText([String(scenarioCount),String(caseCount),String(bankCount)]);
+ await links.nth(0).click();
+ await expect(page.locator('.scenario-row')).toHaveCount(scenarioCount);
+ await page.goBack();await expect(page.locator('.home-hero')).toBeVisible();
+ await links.nth(1).click();
+ await expect(page.locator('.scenario-row')).toHaveCount(caseCount);
+ await expect(page.locator('.publication-link')).toHaveCount(caseCount);
+ await page.goBack();
+ await links.nth(2).click();
+ await expect(page.locator('.bank-directory-card')).toHaveCount(bankCount);
+ await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('a[data-page=scenarios]').click();
+ await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
+ await expect(page.locator('[data-filter=bank]')).toHaveValue('ПСБ');
+ await open(page,page.url());
+ await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
+ await expect(page.locator('[data-filter=bank]')).toHaveValue('ПСБ');
 });
 test('Термин открывается по нажатию и клавиатуре; Escape возвращает фокус',async({page})=>{
  await open(page,'/projects/employee-knowledge/');const fte=page.locator('[data-term=fte]').first();await fte.click();const box=page.locator('#term-popover');await expect(box).toBeVisible();await expect(box).toContainText('полной занятости');await expect(box).toContainText('Потенциал времени');await page.keyboard.press('Escape');await expect(box).not.toBeVisible();await expect(fte).toBeFocused();await page.keyboard.press('Enter');await expect(box).toBeVisible();await box.locator('[data-term-page]').click();await expect(page.locator('#term-fte')).toBeVisible();await expect(page).toHaveURL(/glossary\//);
@@ -59,10 +77,10 @@ test('Сквозной футер ведёт к текстовому списк�
  await expect(page).toHaveURL(/\/method\/#use-materials$/);
  await expect(page.locator('#use-materials')).toBeVisible();
  await footer.locator('[data-page=banks]').click();
- await expect(page.locator('.bank-directory-card')).toHaveCount(19);
+ await expect(page.locator('.bank-directory-card')).toHaveCount(bankCount);
  await expect(page.locator('.bank-strip, img[src*="assets/banks/"]')).toHaveCount(0);
  await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('[data-page=scenarios]').click();
- await expect(page.locator('.scenario-row')).toHaveCount(5);
+ await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
 });
 test('Страницы справочника читаются на телефоне',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});for(const path of['/','/hardware/','/glossary/?q=FTE','/banks/','/scenarios/','/start/','/method/','/changes/']){await open(page,path);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);}await open(page,'/projects/employee-knowledge/');await page.locator('[data-term=fte]').first().click();await expect(page.locator('#term-popover')).toBeVisible();expect(await page.locator('#term-popover').evaluate(x=>x.getBoundingClientRect().right<=innerWidth)).toBe(true);
