@@ -1,5 +1,5 @@
 import { safe } from '../assets/demo.js';
-import { projectPageUrl, publicPageUrl, socialMetadata, structuredPageData } from '../assets/page-metadata.js';
+import { bankPageUrl, projectPageUrl, publicPageUrl, socialMetadata, structuredPageData } from '../assets/page-metadata.js';
 
 export function renderPageHead(template, metadata, content = {}) {
   return template.replace('</head>', () => {
@@ -20,8 +20,8 @@ export function renderPageHead(template, metadata, content = {}) {
   });
 }
 
-export function sitemapXml(pages, ideas) {
-  const urls = [...pages.map(publicPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))];
+export function sitemapXml(pages, ideas, banks = []) {
+  const urls = [...pages.map(publicPageUrl), ...banks.map(bankPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))];
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...urls.map(url => `  <url><loc>${safe(url)}</loc></url>`), '</urlset>', ''].join('\n');
 }

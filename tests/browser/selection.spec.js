@@ -14,10 +14,13 @@ test('Счётчики показывают текущий каталог и о�
  await page.goBack();
  await links.nth(2).click();
  await expect(page.locator('.bank-directory-card')).toHaveCount(bankCount);
- await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('a[data-page=scenarios]').click();
+ await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('a[data-bank-page=psb]').click();
+ await expect(page).toHaveURL(/\/banks\/psb\/$/);
+ await expect(page.locator('.bank-profile h1')).toHaveText('ПСБ');
  await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
- await expect(page.locator('[data-filter=bank]')).toHaveValue('ПСБ');
  await open(page,page.url());
+ await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
+ await page.locator('.bank-profile .catalog-toolbar [data-page=scenarios]').click();
  await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
  await expect(page.locator('[data-filter=bank]')).toHaveValue('ПСБ');
 });
@@ -90,17 +93,17 @@ test('Сквозной футер ведёт к текстовому списк�
  await footer.locator('[data-page=banks]').click();
  await expect(page.locator('.bank-directory-card')).toHaveCount(bankCount);
  await expect(page.locator('.bank-strip, img[src*="assets/banks/"]')).toHaveCount(0);
- await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('[data-page=scenarios]').click();
+ await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('[data-bank-page=psb]').click();
  await expect(page.locator('.scenario-row')).toHaveCount(casesForBank('ПСБ'));
 });
 test('Ссылки внизу банковских карточек открывают все кейсы банка',async({page})=>{
  const bank='ПСБ',id='ru-psb-payment-scan';
- const bankHref='/scenarios/?type=production&bank='+encodeURIComponent(bank);
+ const bankHref='/banks/psb/';
  const projectSelector=`[data-project=${id}]`;
  async function openBank(link){
   await expect(link).toHaveAttribute('href',bankHref);
   await link.click();
-  await expect(page.locator('.directory-controls [data-filter=bank]')).toHaveValue(bank);
+  await expect(page.locator('.bank-profile h1')).toHaveText(bank);
   await expect(page.locator('.scenario-row')).toHaveCount(casesForBank(bank));
  }
  await open(page,'/');
@@ -113,7 +116,7 @@ test('Ссылки внизу банковских карточек открыв
  await openBank(page.locator('.project-bank-footer .bank-cases-link'));
 
  const staticPage=await page.request.get(`/projects/${id}/`);
- expect(await staticPage.text()).toContain(`href="${bankHref.replace('&','&amp;')}" data-page="scenarios"`);
+ expect(await staticPage.text()).toContain(`href="${bankHref}" data-bank-page="psb"`);
 });
 test('Заголовок проекта в каталоге и на главной читается без подчёркивания',async({page})=>{
  const title='a[data-project=treasury-market-briefing]';
@@ -134,5 +137,5 @@ test('Заголовок проекта в каталоге и на главно
  await expect(homeLink).toHaveCSS('text-decoration-line','none');
 });
 test('Страницы справочника читаются на телефоне',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});for(const path of['/','/hardware/','/glossary/?q=FTE','/banks/','/scenarios/','/start/','/method/','/changes/']){await open(page,path);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);}await open(page,'/projects/employee-knowledge/');await page.locator('[data-term=fte]').first().click();await expect(page.locator('#term-popover')).toBeVisible();expect(await page.locator('#term-popover').evaluate(x=>x.getBoundingClientRect().right<=innerWidth)).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});for(const path of['/','/hardware/','/glossary/?q=FTE','/banks/','/banks/psb/','/scenarios/','/start/','/method/','/changes/']){await open(page,path);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);}await open(page,'/projects/employee-knowledge/');await page.locator('[data-term=fte]').first().click();await expect(page.locator('#term-popover')).toBeVisible();expect(await page.locator('#term-popover').evaluate(x=>x.getBoundingClientRect().right<=innerWidth)).toBe(true);
 });

@@ -1,10 +1,11 @@
 import { pageTitles } from './pages.js';
+import { bankPagePath, casesByBank } from './bank-directory.js';
 
 export const siteOrigin = 'https://bankml.ru';
 export const siteName = 'BankML';
 const language = 'ru-RU';
 const siteId = `${siteOrigin}/#website`;
-const collectionPages = new Set(['scenarios', 'banks', 'models', 'changes']);
+const collectionPages = new Set(['scenarios', 'banks', 'bank', 'models', 'changes']);
 
 const descriptions = {
   home: 'Практический справочник ИИ для банков. Разборы процессов с примерами данных, планом запуска, подбором оборудования и оценкой затрат.',
@@ -32,6 +33,12 @@ export function projectPageUrl(id) {
   return `${siteOrigin}/projects/${id}/`;
 }
 
+export function bankPageUrl(bank) {
+  const path = bankPagePath(bank);
+  if (!path) throw new Error(`Unknown bank: ${bank}`);
+  return siteOrigin + path;
+}
+
 function socialImage(file, version) {
   return `${siteOrigin}/assets/social/${version ? `${version}/` : ''}${file}.png`;
 }
@@ -50,6 +57,14 @@ export function projectPageMetadata(idea, version) {
   return {
     name, title: `${name} · ${siteName}`, description: idea.summary.trim().replace(/\s+/g, ' '), url: projectPageUrl(idea.id),
     image: socialImage(idea.id, version), imageAlt: name, type: 'article'
+  };
+}
+
+export function bankPageMetadata(bank, version) {
+  return {
+    name: bank, title: `${bank} · Кейсы ИИ и ML · ${siteName}`,
+    description: `${bank} в BankML. Кейсы применения ИИ и машинного обучения со ссылками на первичные публикации, доклады и разборы проектов.`,
+    url: bankPageUrl(bank), image: socialImage('page-banks', version), imageAlt: pageTitles.banks, type: 'website'
   };
 }
 
@@ -74,7 +89,7 @@ export function socialMetadata({ title, description, url, image, imageAlt, type 
   };
 }
 
-export function structuredPageData(metadata, { page, project, ideas = [] } = {}) {
+export function structuredPageData(metadata, { page, project, bank, ideas = [] } = {}) {
   const { url, name, description, image, imageAlt } = metadata;
   const pageNode = {
     '@type': collectionPages.has(page) ? 'CollectionPage' : 'WebPage', '@id': `${url}#webpage`, url,
@@ -85,26 +100,31 @@ export function structuredPageData(metadata, { page, project, ideas = [] } = {})
     '@type': 'WebSite', '@id': siteId, url, name: siteName, alternateName: 'Практический справочник для банков',
     description, inLanguage: language
   });
-  if (page === 'scenarios') {
+  if (page === 'scenarios' || page === 'bank') {
+    const entries = page === 'bank' ? casesByBank(ideas, bank) : ideas;
     pageNode.mainEntity = {
-      '@type': 'ItemList', numberOfItems: ideas.length,
-      itemListElement: ideas.map((idea, index) => ({
+      '@type': 'ItemList', numberOfItems: entries.length,
+      itemListElement: entries.map((idea, index) => ({
         '@type': 'ListItem', position: index + 1, name: idea.title, item: projectPageUrl(idea.id)
       }))
     };
   }
   if (project) {
     pageNode.mainEntity = { '@id': `${url}#guide` };
-    pageNode.breadcrumb = { '@id': `${url}#breadcrumb` };
     const publication = project.implementation;
     graph.push({
       '@type': 'TechArticle', '@id': pageNode.mainEntity['@id'], headline: name, description,
       articleSection: project.category, url, inLanguage: language, mainEntityOfPage: { '@id': pageNode['@id'] },
       image: { '@type': 'ImageObject', url: image, caption: imageAlt, width: 1200, height: 630 },
       ...(publication?.sourceUrl ? { citation: { '@type': 'CreativeWork', name: publication.sourceTitle, url: publication.sourceUrl } } : {})
-    }, {
+    });
+  }
+  if (project || page === 'bank') {
+    pageNode.breadcrumb = { '@id': `${url}#breadcrumb` };
+    const parent = project ? ['Все сценарии', publicPageUrl('scenarios')] : ['Банки и кейсы', publicPageUrl('banks')];
+    graph.push({
       '@type': 'BreadcrumbList', '@id': pageNode.breadcrumb['@id'],
-      itemListElement: [[siteName, publicPageUrl('home')], ['Все сценарии', publicPageUrl('scenarios')], [name, url]]
+      itemListElement: [[siteName, publicPageUrl('home')], parent, [name, url]]
         .map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
     });
   }

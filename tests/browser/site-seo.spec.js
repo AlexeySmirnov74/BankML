@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { casesForBank } from './catalog-fixture.js';
 
 const origin = 'https://bankml.ru';
 
@@ -99,4 +100,33 @@ test('SSR выдаёт ту же каноническую страницу дл�
     expect(icon.headers()['content-type']).toContain(type);
   }
   await context.close();
+});
+
+test('Страница банка одинаково открывается по прямой ссылке и из карточки', async ({ browser, page, request }) => {
+  const project = 'ru-vtb-mobile-identity-ocr';
+  await page.goto(`/projects/${project}/`);
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.project-bank-footer [data-bank-page=vtb]').click();
+  await expect(page.locator('.bank-profile h1')).toHaveText('ВТБ');
+  const graph = await expectMetadata(page, '/banks/vtb/', 'page-banks');
+  expect(graph[0]['@type']).toBe('CollectionPage');
+  expect(graph[0].mainEntity.numberOfItems).toBe(casesForBank('ВТБ'));
+  await page.goBack();
+  await expect(page.locator('.project-bank-footer [data-bank-page=vtb]')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('.bank-profile h1')).toHaveText('ВТБ');
+
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const staticPage = await context.newPage();
+    const response = await staticPage.goto('/banks/vtb/');
+    expect(response.ok()).toBe(true);
+    await expectMetadata(staticPage, '/banks/vtb/', 'page-banks');
+    await expect(staticPage.locator('.bank-profile .scenario-row')).toHaveCount(casesForBank('ВТБ'));
+    await expect(staticPage.locator('.bank-profile .publication-link').first()).toHaveAttribute('href', /^https:\/\//);
+    const image = new URL(await staticPage.locator('meta[property="og:image"]').getAttribute('content')).pathname;
+    expect((await request.get(image)).ok()).toBe(true);
+  } finally {
+    await context.close();
+  }
 });

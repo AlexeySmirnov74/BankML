@@ -78,10 +78,31 @@
   padding-inline: 14px;
 }
 
-.project-actions [data-compare][aria-pressed=true] {
+.project-actions :is([data-compare], [data-portfolio-toggle])[aria-pressed=true] {
   color: var(--blue);
   border-color: var(--blue);
   background: var(--soft-blue);
+}
+
+.pilot-gates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px 20px;
+  margin: 20px 0 12px;
+}
+
+.pilot-gates div {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.pilot-gates dt {
+  font-weight: 700;
+}
+
+.pilot-gates dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
 }
 
 .project-toolbar .export-menu {

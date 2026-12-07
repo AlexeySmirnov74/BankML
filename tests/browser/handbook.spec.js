@@ -83,8 +83,28 @@ test('Импорт настроек проверяет формат и не ис
 test('Цена ошибки, диапазон и NPV пересчитываются без потери фокуса',async({page})=>{
  await open(page,'/projects/transaction-fraud-scoring/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('.economic-assumptions').last().locator('summary').click();await page.locator('[data-econ=errorEnabled]').check();const field=page.locator('[data-econ=modelFN]');await field.fill('10');await page.locator('[data-econ=costFN]').fill('1000');await expect(page.locator('.risk-costs')).toContainText('Потери с моделью');await expect(page.locator('.scenario-card')).toHaveCount(3);await expect(page.locator('.scenario-base')).toContainText('NPV');await field.fill('999');await page.locator('[data-econ=modelFP]').fill('10');await expect(page.locator('.economic-results [role=alert]')).toContainText('не может превышать');
 });
-test('Краткая и полная печатные версии содержат сохранённый сценарий и источники',async({page})=>{
- await open(page,'/projects/ru-psb-payment-scan/');await page.locator('.export-menu>summary').click();await page.locator('.project-toolbar [data-print=brief]').click();await expect(page.locator('.print-document')).toContainText('Сохранённые параметры расчёта');await expect(page.locator('.print-document')).toContainText('psbank.ru');await page.emulateMedia({media:'print'});const pdf=await page.pdf({format:'A4',printBackground:true});expect(pdf.length).toBeGreaterThan(15000);expect(pdf.subarray(0,4).toString()).toBe('%PDF');await page.emulateMedia({media:'screen'});await page.locator('[data-return-project]').click();await page.locator('.export-menu>summary').click();await page.locator('.project-toolbar [data-print=full]').click();await expect(page.locator('.demo-stage')).not.toHaveCount(0);await expect(page.locator('.print-document')).toContainText('Полная экономика');
+test('Краткая записка помещается на A4, полная версия сохраняет детали',async({page})=>{
+ await open(page,'/projects/ru-psb-payment-scan/');
+ const print=async mode=>{
+  await page.locator('.export-menu>summary').click();
+  await page.locator(`.project-toolbar [data-print=${mode}]`).click();
+  return page.locator('.print-document');
+ };
+ const brief=await print('brief');
+ for(const label of ['Решение для согласования','Сохранённые параметры расчёта','Критерий приёмки','Условие остановки']){
+  await expect(brief).toContainText(label);
+ }
+ await expect(brief.getByRole('link',{name:/ПСБ внедрил/})).toHaveAttribute('href','https://www.psbank.ru/bank/press/news/2025/08/22-01');
+ await page.emulateMedia({media:'print'});
+ const pdf=await page.pdf({format:'A4',printBackground:true});
+ expect(pdf.subarray(0,4).toString()).toBe('%PDF');
+ expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+ await page.emulateMedia({media:'screen'});
+ await page.locator('[data-return-project]').click();
+ const full=await print('full');
+ await expect(page.locator('.demo-stage')).not.toHaveCount(0);
+ await expect(full).toContainText('Полная экономика');
+ await expect(full.locator('.print-settings')).toContainText('Множитель бюджета работодателя');
 });
 test('Кнопка PDF сохраняет контраст при наведении и фокусе во всех палитрах',async({page})=>{
  await open(page,'/projects/treasury-market-briefing/');

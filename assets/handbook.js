@@ -49,12 +49,68 @@ export function guideOverview(i,d,e,state={}){
  return `${section('01','Что меняем в процессе',`<div class="demo-intro"><h3>${safe(d.title)}</h3><p>${safe(d.context)}</p></div><p>${safe(i.problem)}</p><div class="before-after"><article><span>СЕЙЧАС · ДОПУЩЕНИЕ</span><strong>${num(s.beforeMinutes,1)} мин.</strong><p>На единицу ручного этапа. До пилота замерить фактическое время.</p></article><article><span>С ПОМОЩНИКОМ · ЦЕЛЬ</span><strong>${num(s.afterMinutes,1)} мин.</strong><p>Включая проверку и исправление сотрудником. Значение для расчёта, а не результат испытаний.</p></article></div><div class="demo-outcome"><span>Что получаем</span><strong>${safe(d.outcome)}</strong></div>`)}${section('02','Нужен ли здесь ИИ',`<p>${safe(i.discovery_nogo.why_ai_needed)}</p>${g.aiRole?`<div class="ai-role"><h3>${safe(g.aiRole.component)}</h3><p>${safe(g.aiRole.action)}</p><dl><div><dt>Получает</dt><dd>${safe(g.aiRole.input)}</dd></div><div><dt>Выдаёт</dt><dd>${safe(g.aiRole.output)}</dd></div><div><dt>Правила и базовый метод</dt><dd>${safe(g.aiRole.deterministic)}</dd></div></dl><p>${safe(g.aiRole.human)}</p><p class="artifact-note">${safe(g.aiRole.boundary)}</p></div>`:''}<div class="baseline-box"><b>С чем сравнить в первую очередь</b><p>${safe(i.discovery_nogo.baseline_alternative)}</p></div><p><b>Главное препятствие:</b> ${safe(g.blocker)}</p><button class="text-button" data-tab="requirements">Критерии остановки и план проверки</button>`)}${section('03','Как устроен процесс',processSequence(d)+`<h3 class="process-example-heading">Учебный пример входа и результата</h3><div class="example-pair"><div><span class="eyebrow">Вход</span>${artifactView(d,input,{limit:d.previewRows??5})}</div><div><span class="eyebrow">Результат</span>${artifactView(d,output,{limit:d.previewRows??5})}</div></div><button class="button secondary" data-tab="data">Разобрать все ${d.stages.length} этапов и данные</button>`)}${section('04','Что подготовить до старта',preparationView(i,d),'pilot-preparation')}${section('05','На что расходуются мощности',resourceReasoning(i,d,e)+(scales?`<div class="scale-cards">${scales}</div>`:'')+`<button class="text-button" data-tab="resources">Формулы нагрузки и варианты инфраструктуры</button>`)}${section('06','Сколько стоит этот сценарий',`<p>Текущий поток: ${num(s.monthly)} ${safe(i.workload.unit)}/мес. Пилот занимает ${num(s.buildMonths,2)} мес. по текущему расчёту. Переход к эксплуатации — через ${num(e.economics.productionStartMonths,2)} мес. от начала проекта.</p><div class="overview-costs"><div><span>Пилот</span><strong>${compactMoney(e.economics.buildCost)}</strong></div><div><span>Доведение и закупка</span><strong>${compactMoney(e.economics.transitionCost+e.economics.infraCapex)}</strong></div><div><span>Эксплуатация / мес.</span><strong>${compactMoney(e.economics.opex)}</strong></div></div><p>Потенциал времени: ${num(e.economics.releasedFte,2)} FTE. Денежная экономия по умолчанию не предполагается. Диапазон TCO за 36 месяцев — ${compactMoney(e.economics.scenarios[2].tco36)}–${compactMoney(e.economics.scenarios[0].tco36)}.</p><button class="button primary" data-tab="economics">Настроить поток, бюджет и цену ошибки</button>${state.salary?`<details class="environment-details"><summary>Сравнить CPU, собственный контур и облако</summary>${environmentComparison(i,state.salary,s)}</details>`:''}`)}${section('07','Как начать и где остановиться',`<div class="pilot-range"><strong>${weeks.join('–')} недель</strong><p>Ориентир для ограниченного MVP. ${safe(g.rangeBasis)}</p></div>${launchPlanSummary(i,d,e.staffing)}<div class="stop-callout"><b>Повод остановиться</b><p>${safe(g.blocker)} ${safe(i.discovery_nogo.stop_factors.find(x=>x.code==='OWNER_SECURITY')?.condition||i.discovery_nogo.stop_factors.at(-1).condition)}</p></div><button class="text-button" data-tab="requirements">Открыть подробный план запуска</button>`)}${section('08','Как поймём, что результат полезен',`<p>${safe(d.validation)}</p><ul class="detail-list">${i.acceptance.slice(0,3).map(t=>`<li>${safe(t)}</li>`).join('')}</ul><div class="guide-risk-grid">${d.technical.risks.slice(0,2).map(r=>`<article><h3>${safe(r.risk)}</h3><p>${safe(r.response)}</p><small>Владелец: ${safe(r.owner)}</small></article>`).join('')}</div><div class="demo-navigation"><button class="button secondary" data-tab="quality">Метрики и пример отчёта</button><button class="button secondary" data-tab="controls">Риски и контроль</button></div>`)}<div class="guide-export"><div><h2>Сохраните основу проекта</h2><p>Ваши параметры, примеры, допущения и вопросы для команды.</p></div><div><button class="button primary" data-brief>Подготовить требования</button><button class="button secondary" data-print="brief">Краткая записка / PDF</button></div></div>`;
 }
 export function changesView(ideas){const {ideaCount,caseCount}=catalogStats(ideas);return `<div class="reading-page"><h1>Что изменилось</h1><article class="content-card"><time datetime="2026-12-07">7 декабря 2026</time><h2>Подбор по оборудованию и ссылки на опыт банков</h2><ul class="detail-list"><li>В подборе появился явный расчёт по выбранной конфигурации и объяснение результата по каждому проекту.</li><li>Публикации вынесены в начало карточек банковских кейсов.</li><li>Внизу страниц появились ссылки на основные разделы. Банки представлены текстовым указателем.</li></ul></article><article class="content-card"><time datetime="2026-12-06">6 декабря 2026</time><h2>От каталога к практическому руководству</h2><ul class="detail-list"><li>Главная с подбором по задаче, данным и технологиям; поиск внутри примеров.</li><li>Последовательный разбор проекта: от исходных данных до бюджета и критериев остановки.</li><li>Сроки MVP по типам задач, цена ошибок, три сценария и NPV.</li><li>Сохранение и передача параметров, печать краткой и полной версии.</li><li>Автоматическая проверка материалов и публикация статической сборки.</li></ul></article><article class="content-card"><h2>Как читать числа и источники</h2><p>${caseCount} ${quantityForm(caseCount,'карточка ссылается','карточки ссылаются','карточек ссылаются')} на первичные публикации о применении в банках. ${ideaCount} ${quantityForm(ideaCount,'карточка содержит','карточки содержат','карточек содержат')} проектные идеи. Для каждого сценария отдельно подготовлены синтетические данные и плановая модель аналогичного проекта.</p><p>HTTP-проверка ссылки показывает доступность страницы, а не подтверждает факты. Дату публикации и границы доказательства смотрите в самом кейсе. Если ссылка перестала открываться или вы нашли ошибку, напишите нам.</p><a href="mailto:mail@bankml.ru">Сообщить о неточности</a></article></div>`;}
-const parameterNames={monthly:'Поток в месяц',pages:'Страниц на документ',corpusDocs:'Документов в корпусе',hours:'Рабочих часов в день',prefill:'GPU: входных токенов в секунду',decode:'GPU: выходных токенов в секунду',utilization:'Полезная загрузка, доля',retention:'Хранение, месяцев',peak:'Множитель пика',salaryFactor:'Множитель gross-окладов',employerFactor:'Множитель бюджета работодателя',environment:'Контур',employees:'Сотрудников процесса',effectMode:'Способ учёта эффекта',realizationRate:'Доля времени с денежной экономией',adoption:'Доля внедрения',eligibleShare:'Доля ручного этапа',beforeMinutes:'AS-IS, минут на единицу',afterMinutes:'TO-BE с проверкой, минут',processSalaryGross:'Оклад процесса gross (0 — модель)',impactEnabled:'Прямой эффект включён',baselineLoss:'База прямого эффекта, ₽/мес.',lossReduction:'Доля снижения потерь',impactAttribution:'Доля атрибуции',cpuServerPrice:'Цена CPU-сервера, ₽',gpuPrice:'Цена GPU, ₽',cloudBase:'Облако: фиксировано, ₽/мес.',cloudUnit:'Облако: ₽/ед.',cpuPrefill:'CPU: входных токенов в секунду',cpuDecode:'CPU: выходных токенов в секунду',cpuAsrRealtime:'CPU ASR: коэффициент реального времени',buildMonths:'Срок пилота, месяцев',discountRate:'Годовой дисконт, доля',errorEnabled:'Цена ошибки включена',independentImpact:'Источники эффекта независимы',baselineFP:'Сейчас: FP на 1 000',baselineFN:'Сейчас: FN на 1 000',modelFP:'С моделью: FP на 1 000',modelFN:'С моделью: FN на 1 000',costFP:'Цена одного FP, ₽',costFN:'Цена одного FN, ₽',caughtFP:'Доля FP, предотвращённых проверкой',caughtFN:'Доля FN, предотвращённых проверкой'};
+export const parameterNames={monthly:'Поток в месяц',pages:'Страниц на документ',corpusDocs:'Документов в корпусе',hours:'Рабочих часов в день',prefill:'GPU: входных токенов в секунду',decode:'GPU: выходных токенов в секунду',utilization:'Полезная загрузка, доля',retention:'Хранение, месяцев',peak:'Множитель пика',salaryFactor:'Множитель gross-окладов',employerFactor:'Множитель бюджета работодателя',environment:'Контур',employees:'Сотрудников процесса',effectMode:'Способ учёта эффекта',realizationRate:'Доля времени с денежной экономией',adoption:'Доля внедрения',eligibleShare:'Доля ручного этапа',beforeMinutes:'AS-IS, минут на единицу',afterMinutes:'TO-BE с проверкой, минут',processSalaryGross:'Оклад процесса gross (0 — модель)',impactEnabled:'Прямой эффект включён',baselineLoss:'База прямого эффекта, ₽/мес.',lossReduction:'Доля снижения потерь',impactAttribution:'Доля атрибуции',cpuServerPrice:'Цена CPU-сервера, ₽',gpuPrice:'Цена GPU, ₽',cloudBase:'Облако: фиксировано, ₽/мес.',cloudUnit:'Облако: ₽/ед.',cpuPrefill:'CPU: входных токенов в секунду',cpuDecode:'CPU: выходных токенов в секунду',cpuAsrRealtime:'CPU ASR: коэффициент реального времени',buildMonths:'Срок пилота, месяцев',discountRate:'Годовой дисконт, доля',errorEnabled:'Цена ошибки включена',independentImpact:'Источники эффекта независимы',baselineFP:'Сейчас: FP на 1 000',baselineFN:'Сейчас: FN на 1 000',modelFP:'С моделью: FP на 1 000',modelFN:'С моделью: FN на 1 000',costFP:'Цена одного FP, ₽',costFN:'Цена одного FN, ₽',caughtFP:'Доля FP, предотвращённых проверкой',caughtFN:'Доля FN, предотвращённых проверкой'};
 const parameterValue=(key,v)=>typeof v==='boolean'?(v?'Да':'Нет'):typeof v==='number'?num(v,4):({cpu:'CPU',onprem:'Собственный контур',cloud:'Корпоративное облако',capacity:'Пропускная способность',cash:'Денежный эффект'}[v]||v);
+const printTools='<div class="print-tools"><button class="button secondary" data-return-project>Вернуться к проекту</button><button class="button primary" data-browser-print>Печать / Сохранить PDF</button></div>';
+
+function printBrief(idea, demo, result) {
+ const {economics,settings,staffing:{pilot},resources:{recommended}}=result;
+ const {guide,implementation,discovery_nogo}=idea;
+ const source=implementation&&new URL(implementation.sourceUrl);
+ const event=implementation?.conference;
+ const publicationDate=implementation?.publishedAt;
+ const sourceDetails=[
+  implementation?.status==='pilot'?'Проведённый пилот':'Опыт банка',
+  event&&`${event.name}, ${event.year}`,
+  source?.hostname,
+  publicationDate&&new Intl.DateTimeFormat('ru-RU',{dateStyle:'long',timeZone:'UTC'}).format(new Date(publicationDate+'T00:00:00Z'))
+ ].filter(Boolean).join(' · ');
+ const input=idea.inputs[0];
+ const owner=idea.departments[0]?.name||'Владелец процесса';
+ const stop=discovery_nogo.stop_factors.find(factor=>factor.code==='INPUT')?.condition||guide?.blocker;
+ const projectUrl=`https://bankml.ru/projects/${idea.id}/`;
+ const budgetItems=[
+  ['Бюджет пилота',compactMoney(economics.buildCost)],
+  ['OpEx в месяц',compactMoney(economics.opex)],
+  ['TCO за 36 месяцев',compactMoney(economics.tco36)]
+ ];
+
+ return `<article class="print-document print-brief">
+  ${printTools}
+  <header><span class="eyebrow">BankML · КРАТКАЯ ЗАПИСКА</span><h1>${safe(idea.title)}</h1><p>${safe(idea.summary)}</p></header>
+  <section class="brief-decision">
+   <h2>Решение для согласования</h2>
+   <p>Согласовать ограниченный пилот${implementation?' проекта-аналога':''} на ${num(pilot.months,2)} мес. после подготовки данных и назначения ответственного.</p>
+   <p><strong>Результат пилота.</strong> ${safe(demo.outcome)}</p>
+  </section>
+  <section>
+   <h2>Бюджет и ресурсы</h2>
+   <dl class="brief-metrics">${budgetItems.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+   <p><strong>Команда пилота.</strong> ${num(pilot.fte,2)} FTE. Начисленный ФОТ ${compactMoney(pilot.gross)} за пилот.</p>
+   <p><strong>Сохранённые параметры расчёта.</strong> ${num(settings.monthly)} ${safe(idea.workload.unit)} в месяц, ${safe(parameterValue('environment',settings.environment))}. Для эксплуатации с резервом предусмотрено ${num(recommended.cpu)} vCPU, ${num(recommended.ram)} GB RAM и ${num(recommended.gpu)} GPU.</p>
+  </section>
+  <section class="brief-conditions">
+   <h2>Запуск и проверка</h2>
+   <dl>
+    ${input?`<div><dt>Что подготовить</dt><dd>${safe(input.detail||input.name)}</dd></div>`:''}
+    <div><dt>Кто принимает результат</dt><dd>${safe(owner)}. Согласовать доступы и ручной маршрут до старта.</dd></div>
+    <div><dt>Первый шаг</dt><dd>${safe(guide?.firstStep||'Согласовать выборку и порядок проверки с владельцем процесса.')}</dd></div>
+    <div><dt>Критерий приёмки</dt><dd>${safe(idea.acceptance[0])}</dd></div>
+    ${stop?`<div><dt>Условие остановки</dt><dd>${safe(stop)}</dd></div>`:''}
+   </dl>
+  </section>
+  <footer>
+   ${source?`<p><strong>${safe(sourceDetails)}.</strong> <a href="${safe(source.href)}">${safe(implementation.sourceTitle)}</a></p>`:''}
+   <p>Суммы основаны на плановых допущениях BankML. <a href="${safe(projectUrl)}">${safe(projectUrl)}</a></p>
+  </footer>
+ </article>`;
+}
+
 export function printView(i,d,e,state,full=false) {
+ if(!full)return printBrief(i,d,e);
  const budget=e.economics,resources=e.resources.recommended;
  return `<div class="print-document">
-  <div class="print-tools"><button class="button secondary" data-return-project>Вернуться к проекту</button><button class="button primary" data-browser-print>Печать / Сохранить PDF</button></div>
+  ${printTools}
   <header><span class="eyebrow">BankML · МАТЕРИАЛ ДЛЯ ОБСУЖДЕНИЯ</span><h1>${safe(i.title)}</h1><p>${safe(i.summary)}</p></header>
   <p>Синтетические примеры и плановые оценки для обсуждения проекта.</p>
   <div class="print-summary">
@@ -74,10 +130,9 @@ export function printView(i,d,e,state,full=false) {
    </dl>
    <p><b>Проверка перед приёмкой</b> — ${safe(i.acceptance[0])}</p>
   </div>
-  ${staffingPrint(e.staffing,full)}
-  ${full ? guideOverview(i,d,e,state)+demoData(d)+demoQuality(i,d)+
-   `<section><h2>Полная экономика</h2>${economicResults(i,e)}</section>`+discoveryPlanView(i,d,e.staffing,true)
-   : `<section class="print-launch-summary"><h2>Ответственные за этапы запуска</h2>${launchPlanSummary(i,d,e.staffing)}</section>`}
+  ${staffingPrint(e.staffing,true)}
+  ${guideOverview(i,d,e,state)+demoData(d)+demoQuality(i,d)+
+   `<section><h2>Полная экономика</h2>${economicResults(i,e)}</section>`+discoveryPlanView(i,d,e.staffing,true)}
   <section class="print-parameters">
    <h2>Сохранённые параметры расчёта</h2><p>Все числовые допущения текущего сценария. Коэффициент работодателя указан отдельно от начисленного ФОТ.</p>
    <dl class="print-settings">${Object.entries(e.settings).map(([k,v])=>`<div><dt>${safe(parameterNames[k]||k)}</dt><dd>${safe(parameterValue(k,v))}</dd></div>`).join('')}</dl>

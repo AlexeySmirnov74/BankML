@@ -1,0 +1,25 @@
+name: Check BankML source links
+on:
+  schedule:
+    - cron: '17 3 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: bankml-source-health
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm run check:sources
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: bankml-source-health
+          path: .local/source-health.json
+          include-hidden-files: true
+          retention-days: 30

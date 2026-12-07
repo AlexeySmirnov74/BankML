@@ -1,15 +1,17 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';
-import{directoryView,banksView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
+import{directoryView,banksView,bankView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
+import{bankPagePath,validateBankDirectory}from'../assets/bank-directory.js';
 import{projectPictograms}from'./project-pictograms.mjs';
 import{llmView}from'../assets/llm-view.js';
-import{notFoundMetadata,projectPageMetadata,publicPageMetadata}from'../assets/page-metadata.js';
+import{bankPageMetadata,notFoundMetadata,projectPageMetadata,publicPageMetadata}from'../assets/page-metadata.js';
 import{renderPageHead,sitemapXml}from'./site-seo.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const sourceIdeas=await read('data/ideas.json'),sourceDemos=await read('data/demos.json'),salary=await read('data/salaries.json');
 const llmCatalog=await read('data/llm-catalog.json');
-const {caseCount:bankCases,conferenceCount:conferenceCases,videoCount:videoCases}=catalogStats(sourceIdeas);
+const {caseCount:bankCases,conferenceCount:conferenceCases,videoCount:videoCases,banks}=catalogStats(sourceIdeas);
+validateBankDirectory(banks);
 const report=await validateContent();
 const {sprite,version:spriteVersion,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
 const demos=[];
@@ -76,16 +78,21 @@ const publicBody={
  changes:()=>changesView(catalog),
  notFound:()=>'<section class="reading-page"><div class="workspace-heading"><h1>Страница не найдена</h1><p class="idea-summary">Откройте каталог и найдите актуальную карточку по названию процесса.</p><a class="button primary" href="/scenarios/">Открыть все сценарии</a></div></section>'
 };
-function htmlFor(i,page=i?'project':'home'){
+function htmlFor(i,page=i?'project':'home',bank){
  const unavailable=page==='notFound';
- const metadata=i?projectPageMetadata(i,contentVersion):unavailable?notFoundMetadata:publicPageMetadata(page,contentVersion);
- let html=renderPageHead(template,metadata,{page,project:i,ideas})
+ let metadata;
+ if(i)metadata=projectPageMetadata(i,contentVersion);
+ else if(unavailable)metadata=notFoundMetadata;
+ else if(bank)metadata=bankPageMetadata(bank,contentVersion);
+ else metadata=publicPageMetadata(page,contentVersion);
+ const navSection=i?'home':bank?'banks':page;
+ let html=renderPageHead(template,metadata,{page,project:i,bank,ideas})
   .replaceAll(/<!-- app-only -->([\s\S]*?)<!-- \/app-only -->/g,(_,controls)=>unavailable?'':controls)
   .replaceAll(/<a class="nav-button" ([^>]*data-page="([^"]+)")>/g,(_,attrs,navPage)=>
-   navPage===(i?'home':page)?`<a class="nav-button active" aria-current="page" ${attrs}>`:`<a class="nav-button" ${attrs}>`);
+   navPage===navSection?`<a class="nav-button active" aria-current="page" ${attrs}>`:`<a class="nav-button" ${attrs}>`);
  if(!i)html=html.replace('<body>','<body class="home-mode">');
  const demo=i&&demos.find(d=>d.id===i.id);
- const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary},demo):publicBody[page]();
+ const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary,ideas:catalog},demo):bank?bankView(catalog,bank):publicBody[page]();
  html=html.replace(/<main id="workspace"[^>]*>[\s\S]*?<\/main>/,()=>`<main id="workspace" class="workspace" tabindex="-1">${body}${siteFooter({interactive:!unavailable})}</main>`);
  html=html.replace(/(<span id="idea-count" class="micro">)\d*(<\/span>)/,(_,start,end)=>start+catalog.length+end);
  return html;
@@ -93,7 +100,12 @@ function htmlFor(i,page=i?'project':'home'){
 for(const i of ideas){await mkdir(`dist/projects/${i.id}`,{recursive:true});await writeFile(`dist/projects/${i.id}/index.html`,htmlFor(i))}
 await writeFile('dist/index.html',htmlFor());
 for(const page of publicNames.filter(page=>page!=='home')){await mkdir(`dist/${page}`,{recursive:true});await writeFile(`dist/${page}/index.html`,htmlFor(null,page));}
+for(const bank of banks){
+ const path='dist'+bankPagePath(bank);
+ await mkdir(path,{recursive:true});
+ await writeFile(path+'index.html',htmlFor(null,'bank',bank));
+}
 await writeFile('dist/404.html',htmlFor(null,'notFound'));
-await writeFile('dist/sitemap.xml',sitemapXml(publicNames,ideas));
+await writeFile('dist/sitemap.xml',sitemapXml(publicNames,ideas,banks));
 await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,conferenceCases,videoCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
 console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases (${conferenceCases} from conferences, ${videoCases} with recordings), lazy full-text index and PNG previews.`);

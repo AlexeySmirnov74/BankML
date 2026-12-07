@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { pageTitles } from '../assets/pages.js';
-import { notFoundMetadata, projectPageMetadata, projectPageUrl, publicPageMetadata, publicPageUrl, socialMetadata } from '../assets/page-metadata.js';
+import { bankView, catalogStats, pageTitles } from '../assets/pages.js';
+import { bankFromSlug, bankPagePath, bankSlug, casesByBank, validateBankDirectory } from '../assets/bank-directory.js';
+import { bankPageMetadata, bankPageUrl, notFoundMetadata, projectPageMetadata, projectPageUrl, publicPageMetadata, publicPageUrl, socialMetadata } from '../assets/page-metadata.js';
 import { renderPageHead, sitemapXml } from '../scripts/site-seo.mjs';
 
 const version = '2a0d028972daac39';
@@ -12,6 +13,7 @@ const template = await read('templates/index.html');
 const robotsText = await read('hosting/robots.txt');
 const ideas = JSON.parse(await read('data/ideas.json'));
 const pages = Object.keys(pageTitles);
+const { banks } = catalogStats(ideas);
 const jsonLd = html => JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
 
 test('Сборка разрешает точный фрагмент Метрики одной политикой в заголовке Apache', async () => {
@@ -80,8 +82,9 @@ test('Текст безопасно помещается в атрибуты HTM
 });
 
 test('Sitemap включает только канонические страницы, а 404 исключена из индекса', () => {
-  const urls = [...sitemapXml(pages, ideas).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(urls, [...pages.map(publicPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))]);
+  const urls = [...sitemapXml(pages, ideas, banks).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(urls, [...pages.map(publicPageUrl), ...banks.map(bankPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))]);
+  assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.every(url => !/[?#]|404\.html/.test(url)));
   assert.match(robotsText, /^User-agent: \*\r?\nAllow: \/\r?$/m);
   assert.match(robotsText, /^Clean-param: tab \/projects\/$/m);
@@ -90,4 +93,54 @@ test('Sitemap включает только канонические стран�
   const html = renderPageHead(template, notFoundMetadata);
   assert.match(html, /name="robots" content="noindex, follow"/);
   assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:/);
+});
+
+test('У каждого банка постоянный адрес, известные варианты имени сохраняют каноническую ссылку', () => {
+  validateBankDirectory(banks);
+  const slugs = banks.map(bankSlug);
+  assert.equal(new Set(slugs).size, banks.length);
+  assert.deepEqual(slugs.map(bankFromSlug), banks);
+  assert.ok(slugs.every(slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)));
+  assert.equal(bankPagePath('Банк Уралсиб'), '/banks/uralsib/');
+  assert.equal(bankFromSlug('uralsib'), 'Уралсиб');
+  assert.equal(bankPagePath('Банк из будущей подборки'), null);
+  assert.equal(bankFromSlug('unknown-bank'), null);
+  assert.throws(() => validateBankDirectory(['Банк из будущей подборки', 'Банк Уралсиб']), /canonical names/);
+});
+
+test('В банковском списке дата публикации и год доклада показываются раздельно', () => {
+  const publications = [
+    { sourceTitle: 'Исследование', checkedAt: '2026-03-01' },
+    { sourceTitle: 'Доклад', conference: { name: 'Форум ML', year: 2025 }, status: 'pilot' },
+    { sourceTitle: 'Статья', conference: { name: 'Конференция ML', year: 2024 }, publishedAt: '2025-01-03' }
+  ].map((implementation, index) => ({
+    id: 'case-' + index, title: implementation.sourceTitle, summary: 'Описание',
+    guide: { task: 'Распознать документы' },
+    implementation: { bank: 'ВТБ', sourceUrl: `https://example.test/${index}`, ...implementation }
+  }));
+  assert.deepEqual(casesByBank(publications, 'ВТБ').map(p => p.id), ['case-2', 'case-1', 'case-0']);
+  const html = bankView(publications, 'ВТБ');
+  assert.match(html, /Опубликовано <time datetime="2025-01-03">3 января 2025\s+г\.<\/time>/);
+  assert.match(html, /Конференция ML · 2024/);
+  assert.match(html, /Форум ML · 2025/);
+  assert.match(html, /Проведённый пилот/);
+  assert.match(html, /Дата источника не указана/);
+  assert.doesNotMatch(html, /2026-03-01/);
+  assert.match(html, /href="\/scenarios\/\?type=production&amp;bank=[^"]+&amp;task=/);
+});
+
+test('В SSR каждой банковской страницы есть канон, все кейсы и доступное общее превью', async () => {
+  const sitemap = await read('dist/sitemap.xml');
+  for (const bank of banks) {
+    const bankPath = bankPagePath(bank);
+    const html = await read(`dist${bankPath}index.html`);
+    const metadata = bankPageMetadata(bank, version);
+    assert.ok(html.includes(`<link rel="canonical" href="${metadata.url}">`), bank);
+    assert.ok(sitemap.includes(`<loc>${metadata.url}</loc>`), bank);
+    const cases = casesByBank(ideas, bank);
+    assert.equal((html.match(/class="scenario-row"/g) || []).length, cases.length, bank);
+    const graph = jsonLd(html)['@graph'];
+    assert.deepEqual(graph[0].mainEntity.itemListElement.map(item => item.item), cases.map(idea => projectPageUrl(idea.id)));
+    assert.match(html, /property="og:image" content="https:\/\/bankml\.ru\/assets\/social\/[a-f0-9]+\/page-banks\.png"/);
+  }
 });

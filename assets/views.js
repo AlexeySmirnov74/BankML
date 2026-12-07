@@ -5,6 +5,9 @@ import {money,compactMoney,num,ASSUMPTIONS} from './model.js';
 import {projectThumbnail} from './project-thumbnails.js';
 import {bankCasesLink} from './pages.js';
 import {additionalVideoUrl} from './source-video.js';
+import {sourceHealthNotice} from './source-health.js';
+import {relatedProjectsView} from './wizard.js';
+import {buildPilotPreparation} from './pilot-preparation.js';
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const pill=(text,cls='')=>`<span class="pill ${cls}">${esc(text)}</span>`;
 export const list=items=>`<ul class="detail-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -12,7 +15,23 @@ export const card=(title,content,cls='')=>`<section class="content-card ${cls}">
 export const tabs=[['overview','Обзор проекта'],['data','Данные и этапы'],['resources','Ресурсы'],['economics','Бюджет и команда'],['quality','Качество и риски'],['requirements','План запуска']];
 export function icon(name,size=18){const shapes={folder:'<path d="M2 5h7l2 3h11v13H2zM2 9h20"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',file:'<path d="M5 2h10l4 4v16H5zM14 2v5h5M8 12h8M8 16h8"/>',cpu:'<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M2 21v-3c0-6 14-6 14 0v3M16 5c6 0 6 6 1 7m2 3c3 0 3 3 3 6"/>',check:'<path d="m4 12 5 5L21 5"/>'};return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${shapes[name]||shapes.file}</svg>`}
 
-function dataView(idea,demo){return demoData(demo)+card('Что собрать для настоящего пилота',`<div class="input-cards">${idea.inputs.map(x=>`<article><div class="input-icon">${icon('database',22)}</div><h3>${esc(x.name)}</h3><p>${esc(x.detail)}</p><div class="data-minimum">${esc(x.minVolume)}</div></article>`).join('')}</div>`)+card('Кого подключить',`<div class="departments">${idea.departments.map(x=>`<article><h3>${esc(x.name)}</h3><p>${esc(x.why)}</p></article>`).join('')}</div>`)}
+function dataView(idea,demo){
+ const {sections}=buildPilotPreparation(idea,demo);
+ const gates=[
+  ['Контрольная выборка',sections.find(section=>section.id==='evaluation')?.items[0]?.text],
+  ['Доступ и ответственные',sections.find(section=>section.id==='integration')?.items[0]?.text],
+  ['Условие старта',sections.find(section=>section.id==='fallback')?.items.at(-1)?.text]
+ ];
+ const inputs=idea.inputs.map(input=>`<article><div class="input-icon">${icon('database',22)}</div>
+  <h3>${esc(input.name)}</h3><p>${esc(input.detail)}</p><div class="data-minimum">${esc(input.minVolume)}</div>
+ </article>`).join('');
+ const departments=idea.departments.map(role=>`<article><h3>${esc(role.name)}</h3><p>${esc(role.why)}</p></article>`).join('');
+ return demoData(demo)+card('Что собрать для настоящего пилота',`<div class="input-cards">${inputs}</div>
+  <dl class="pilot-gates">${gates.filter(([,description])=>description).map(([label,description])=>
+   `<div><dt>${esc(label)}</dt><dd>${esc(description)}</dd></div>`).join('')}</dl>
+  <button class="text-button" data-tab="requirements">Ответственные по этапам и критерии остановки</button>`)+
+  card('Кого подключить',`<div class="departments">${departments}</div>`);
+}
 function resourceView(idea,r){const a=r.min,b=r.recommended;return card('Минимум под нагрузку и контур с резервом',`<p class="section-description">Выделенные ресурсы под заданный поток. Пилот допускает один экземпляр; рекомендация резервирует отказ одного узла LLM и ASR.</p><div class="table-scroll"><table><thead><tr><th>Ресурс</th><th>Минимум</th><th>Рекомендуется</th></tr></thead><tbody><tr><td>CPU сервисов, данных и GPU-узлов</td><td>${num(a.cpu)} vCPU</td><td>${num(b.cpu)} vCPU</td></tr><tr><td>Оперативная память</td><td>${num(a.ram)} GB</td><td>${num(b.ram)} GB</td></tr><tr><td>GPU для LLM</td><td>${a.llmGpu?`${a.llmGpu} × от 24 GB VRAM`:'Не требуются'}</td><td>${b.llmGpu?`${b.llmGpu} GPU`:'Не требуются'}</td></tr><tr><td>GPU для ASR</td><td>${a.asrGpu?`${a.asrGpu} отдельных экземпляров`:'Не требуются'}</td><td>${b.asrGpu?`${b.asrGpu} с резервом`:'Не требуются'}</td></tr><tr><td>Данные и индексы</td><td>${num(a.storageGb)} GB логически</td><td>${num(b.storageGb)} GB с копиями</td></tr><tr><td>CPU OCR workers</td><td>${a.ocrWorkers}</td><td>${a.ocrWorkers?`${a.ocrWorkers} + очередь повторов`:'Не требуются'}</td></tr></tbody></table></div>`)+card('Из чего состоит контур',`<div class="infra-blocks">${[['Приём и интеграции','API, коннекторы к источникам и очередь задач. Повторы и контроль доступа.'],['Данные','Объектное хранилище, SQL для состояния, поисковый или векторный индекс при необходимости.'],[idea.workload.llmShare>0?'Модельный сервис':'ML-сервис',idea.workload.llmShare>0?'Кандидат для пилота: 7–14B INT4 с ограничением контекста и конкуренции. Проверить качество и VRAM.':'CPU inference и подготовка признаков. Обучение и backfill рассчитываются отдельно.'],['Эксплуатация','SSO, секреты, журналы, мониторинг качества и задержек, резервные копии, восстановление.']].map(([t,d])=>`<article>${icon('cpu',22)}<h3>${t}</h3><p>${d}</p></article>`).join('')}</div>`)+card('Расчётная нагрузка',`<p class="small-copy">Исходные допущения на единицу: ${num(idea.workload.inputTokens)} input и ${num(idea.workload.outputTokens)} output токенов; LLM обрабатывает ${num(idea.workload.llmShare*100)}% потока, OCR — ${num(idea.workload.ocrShare*100)}% страниц. Токены суммируют вызовы внутри одной задачи; при изменении страниц вход документов масштабируется.</p><div class="mini-metrics"><div><strong>${num(r.itemsSec,2)}</strong><span>единиц/с в пике</span></div><div><strong>${num(r.inputTokens)}</strong><span>input токенов/мес.</span></div><div><strong>${num(r.outputTokens)}</strong><span>output токенов/мес.</span></div><div><strong>${num(r.ocrPages)}</strong><span>OCR-страниц/мес.</span></div></div><p class="small-copy">Возможное узкое место: ${esc(r.bottleneck)}. Обучение, переиндексация, сеть и KV-cache требуют отдельной проверки. Две карты 24 GB не равны одной 48 GB.</p>`)}
 function staffingCounts(stage){
  return `<dl class="staffing-counts">
@@ -95,6 +114,7 @@ export function staffingStrip(e){
 function requirementsView(idea){return card('Стартовые требования',`<p class="section-description">Начало обсуждения. Пороги качества и ограничения подтвердите на своих данных.</p><div class="requirement-list">${idea.acceptance.map((x,i)=>`<article><span class="requirement-id">FR-${String(i+1).padStart(3,'0')}</span><p>${esc(x)}</p></article>`).join('')}</div>`)+card('Первый пилот',`<ol class="pilot-list">${idea.pilot.map((x,i)=>`<li><span>${i+1}</span><p>${esc(x)}</p></li>`).join('')}</ol>`)+card('Что обсудить до запуска',list(idea.risks),'tint-violet')+`<button class="button primary wide" data-brief>Сформировать проектный brief</button>`}
 export function catalogView(idea,e,state,demo){
  const compared=state.compare.includes(idea.id);
+ const inPortfolio=state.portfolio?.includes(idea.id)??false;
  const staffing=staffingStrip(e);
  return `<div class="workspace-heading project-heading">
    <a class="project-back" href="/scenarios/" data-page="scenarios">Все сценарии</a>
@@ -103,15 +123,20 @@ export function catalogView(idea,e,state,demo){
      ${projectThumbnail(idea,true)}
      <p class="idea-summary">${esc(idea.summary)}</p>
    </div>
-   ${implementationView(idea.implementation)}
+   ${implementationView(idea.implementation,idea.sourceHealth)}
    <div class="project-toolbar">
-     <div class="project-actions"><button class="button primary" data-brief>Подготовить требования</button><button class="button secondary" data-compare="${idea.id}" aria-pressed="${compared}">${compared?'В сравнении':'Сравнить'}</button></div>
+     <div class="project-actions"><button class="button primary" data-brief>Подготовить требования</button>
+       <button class="button secondary" data-compare="${idea.id}" aria-pressed="${compared}">${compared?'В сравнении':'Сравнить'}</button>
+       <button class="button secondary" id="project-portfolio-toggle" data-portfolio-toggle="${idea.id}" aria-pressed="${inPortfolio}">${inPortfolio?'В портфеле':'В портфель'}</button>
+       ${inPortfolio?'<a class="text-button" href="/?view=portfolio" data-view="portfolio">Открыть портфель</a>':''}
+     </div>
      <details class="export-menu">
        <summary>Сохранить материалы</summary>
        <div class="export-options">
          <button data-brief>Основа требований · Markdown</button>
          <button data-print="brief">Краткая записка · PDF</button>
          <button data-print="full">Полная версия · PDF</button>
+         <button data-financial-xlsx>Расчёт бюджета · Excel</button>
          <button data-scenario-export>Скачать расчёт · JSON</button>
          <button data-share>Скопировать ссылку с расчётом</button>
          <p class="export-note">Файл и ссылка содержат введённые параметры расчёта.</p>
@@ -129,7 +154,8 @@ export function catalogView(idea,e,state,demo){
    <div>${icon('users')}<span>КОМАНДА ПИЛОТА<strong>${staffing.team}</strong></span></div>
    <div><span class="ruble-icon">₽</span><span>ФОТ ЗА ПИЛОТ<strong>${staffing.gross}</strong></span></div>
  </div>
- ${idea.implementation?.bank?`<nav class="project-bank-footer" aria-label="Кейсы банка">${bankCasesLink(idea.implementation.bank,`Все кейсы · ${idea.implementation.bank}`)}</nav>`:''}`;
+ ${idea.implementation?.bank?`<nav class="project-bank-footer" aria-label="Кейсы банка">${bankCasesLink(idea.implementation.bank,`Все кейсы · ${idea.implementation.bank}`)}</nav>`:''}
+ ${state.tab==='overview'&&state.ideas?.length?relatedProjectsView(state.ideas,idea):''}`;
 }
 
 function projectTab(idea,e,state,demo){
@@ -157,7 +183,7 @@ export function compareView(ideas,estimateFor){return '<div class="workspace-hea
 export function methodView(salary){const a=ASSUMPTIONS;return `<div class="reading-page"><div class="workspace-heading"><h1>Как устроены оценки</h1><p class="idea-summary">Используйте расчёты для обсуждения бюджета и ресурсов. Перед запуском подставьте свои объёмы и результаты замеров.</p></div>${card('Откуда взяты сведения','<p>BankML — независимый справочник. Ссылку и краткое содержание публикации можно найти в начале каждой банковской карточки. Публикация описывает применение решения на момент выхода материала.</p><p>Данные по этапам, схема, метрики, команда и бюджет подготовлены BankML для похожего проекта. Числа в примерах показывают, как читать отчёт или проводить расчёт. Для пилота пригодятся предложенные проверки качества и критерии остановки.</p>')}${card('От месячного потока к мощностям',`<div class="formula-box">H = ${a.days} × ${a.hours} × 3600 секунд<br>Пик = объём / H × пиковый множитель<br>LLM GPU = ceil((Tin / ${a.prefillTokensSec} + Tout / ${a.decodeTokensSec}) × K / H / u)<br>OCR workers = ceil(страницы × K / H / ${a.ocrPagesSec} / u)</div><p>K — пиковый множитель, Tin/Tout — месячные токены. ${a.prefillTokensSec} input и ${a.decodeTokensSec} output токенов/с на одну GPU — условные параметры, а не опубликованный бенчмарк карты. В карточках для первого расчёта используем модель 7B INT4 с пакетной обработкой, загрузку u=${a.utilization} и запас на повторы 15%. Подбор «Мои ресурсы» проверяет память отдельно и считает скорость языковой модели по вашим замерам. Скорости описывают эквивалентные отдельные фазы. После пилота используйте замер смеси запросов, чтобы не учитывать занятость дважды. При изменении страниц пропорционально меняются входные токены документов.</p><p>Если LLM не используется, LLM GPU равны нулю. Аудио считается в минутах с отдельным ASR, документы — в страницах с долей OCR. Для ASR выбран условный коэффициент ×${a.transcriptionRealtime} реального времени. Обучение и переобучение в online-контур не входят.</p><p>CPU: по 8 vCPU для базовых API и данных; каждые 8 ед./с в пике (80 для транзакций) добавляют API-узел, каждые 250 тысяч ед./мес. (5 млн транзакций) — узел данных. RAM: 16 GB для API, 32 GB для слоя данных, по 8 GB на OCR-worker (4 vCPU). Для каждой GPU добавлены отдельный узел с 8 vCPU и 32 GB RAM. Резервные экземпляры размещаются на отдельных узлах. Это плановая эвристика, требующая нагрузочного теста.</p>`)}${card('Пилот и промышленный контур','<p>Минимум — выделенный контур без гарантии отказоустойчивости. Рекомендация удваивает CPU/RAM и добавляет по резервной GPU активных LLM и ASR на другом узле. Это запас на один отказ, а не гарантия SLA.</p><p>От 24 GB VRAM — кандидат для пилота 7–14B INT4 при ограниченном контексте. Веса, KV-cache и параллельность проверяются отдельно. ASR-память зависит от модели. Для 70B, обучения и длинного контекста нужен другой sizing.</p><p>Хранилище: документы 0,35 MB/страницу, аудио 1 MB/минуту, транзакции 2 KB/запись, обращения 15 KB. Исходный корпус знаний считается отдельно от запросов. Коэффициент 1,6 — производные данные и индексы, минимум 100 GB. Рекомендация — три копии логического объёма. RPO/RTO, сеть, embeddings, reranker и восстановление уточняются отдельно.</p>')}${card('Оклады, ФОТ и люди',`<p>${esc(salary.basis)}</p><div class="formula-box">ФОТ = Σ(оклад gross × FTE)<br>Бюджет работодателя = ФОТ × выбранный множитель<br>TCO за 36 месяцев = бюджет пилота + бюджет перехода + CapEx + OpEx × месяцы эксплуатации</div><p>В составе команды отдельно показаны выделенные и частично подключаемые люди. Занятость одного человека ограничена 1 FTE. Для пилота и перехода ФОТ рассчитывается за этап. Команда и инфраструктура эксплуатации входят в ежемесячный OpEx. В расчёте TCO месяцы эксплуатации начинаются после пилота и перехода.</p><p>${esc(salary.disclaimer)}</p><p>Выделенный frontend не включён: предполагается существующий интерфейс или простой внутренний UI. Для нового приложения добавьте frontend. Линейные операторы, общебанковская поддержка 24×7, новые закупки и расширение DWH оцениваются отдельно.</p>`)}${card('Материалы для проверки допущений',`<ul class="source-list">${salary.sources.filter(x=>['antal-2025-26','habr-h1-2026'].includes(x.id)).map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a><span>${esc(x.period)}</span></li>`).join('')}<li><a href="https://cbr.ru/content/document/file/185193/consultation_paper_20112025.pdf" target="_blank" rel="noopener noreferrer">Практики применения ИИ на финансовом рынке</a><span>Отраслевой обзор 2025 года; не рейтинг каталога</span></li><li><a href="https://qwen.readthedocs.io/en/v2.5/benchmark/speed_benchmark.html" target="_blank" rel="noopener noreferrer">Память моделей: условия измерений</a><span>Технический ориентир; не бенчмарк калькулятора</span></li><li><a href="https://docs.vllm.ai/en/stable/configuration/engine_args/" target="_blank" rel="noopener noreferrer">Контекст и KV-cache модельного сервиса</a><span>Проверка памяти и конкурентности</span></li><li><a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html" target="_blank" rel="noopener noreferrer">OCR: состав и режимы распознавания</a><span>Выбор CPU/GPU и состав конвейера</span></li></ul>`)}<section class="content-card" id="use-materials"><h2>Использование материалов</h2><p>При подготовке требований ссылайтесь на BankML для примеров и расчётов, а при описании опыта банка — на статью из карточки. Для прямой цитаты укажите автора, если он указан, и ссылку на публикацию.</p><p>Вводные обрабатываются в браузере. Экспорт сохраняет файлы на ваше устройство. Ссылка на сохранённый расчёт содержит введённые параметры.</p></section></div>`}
 
 const publicationDate=new Intl.DateTimeFormat('ru-RU',{dateStyle:'long',timeZone:'UTC'});
-function implementationView(publication){
+function implementationView(publication,health){
  if(!publication)return '';
  const {bank,sourceTitle,sourceUrl,sourcePublisher,publishedAt,evidence,conference,status}=publication;
  const publisher=sourcePublisher||new URL(sourceUrl).hostname.replace(/^www\./,'');
@@ -175,6 +201,7 @@ function implementationView(publication){
    <h2 id="publication-heading">${heading} · ${esc(bank)}</h2>
    <a class="source-button" href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(sourceTitle)}</a>
    <p class="publication-meta">${metadata}${relatedLinks}</p>
+   ${sourceHealthNotice(health)}
    <p><strong>Что сообщается в публикации.</strong> ${esc(evidence)}</p>
    <p class="evidence-boundary"><strong>Разбор BankML.</strong> Примеры данных, архитектура и расчёты подготовлены для аналогичного проекта.</p>
  </section>`;
