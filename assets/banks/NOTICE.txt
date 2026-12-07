@@ -1,6 +1,0 @@
-Bank marks are used to identify banks whose published cases appear in BankML.
-They remain the trademarks of their respective owners; the panel does not indicate a partnership.
-Source URLs, collection date and content hashes are preserved in manifest.json.
-Most marks were obtained from the banks' own websites (including their icon variants).
-The Gazprombank mark was obtained from the reference library linked in its manifest entry.
-Historical publications may use earlier bank names; case attribution is preserved.

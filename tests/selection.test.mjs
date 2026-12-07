@@ -16,14 +16,44 @@ test('Длина контекста и конкуренция увеличива
  const a=modelMemory({model:'14b',context:4096,parallel:1,bits:4}),b=modelMemory({model:'14b',context:8192,parallel:2,bits:4}),c=modelMemory({model:'14b',context:4096,parallel:1,bits:16});assert.equal(b.kv,a.kv*4);assert.equal(c.kv,a.kv);assert.equal(c.weights,a.weights*4);assert.ok(b.perGpu>a.perGpu);
 });
 test('TP размещается внутри узла; две карты одного узла не дают запас на отказ сервера',()=>{
- assert.equal(canPlace(2,1,1,0,2),false);assert.equal(canPlace(1,2,1,0,2),true);const i=ideas.find(i=>i.id==='employee-knowledge');const one=hardwareFit(i,{perHost:2,hosts:1,prefill:100000,decode:10000});assert.equal(one.production.ok,false);const two=hardwareFit(i,{perHost:1,hosts:2,prefill:100000,decode:10000});assert.equal(two.production.ok,true);
+ assert.equal(canPlace(2,1,1,0,2),false);assert.equal(canPlace(1,2,1,0,2),true);
+ const i=ideas.find(i=>i.id==='employee-knowledge');
+ const inventory={mode:'production',model:'7b',cpu:32,ram:128,prefill:100000,decode:10000};
+ const one=hardwareFit(i,{...inventory,perHost:2,hosts:1});
+ const two=hardwareFit(i,{...inventory,perHost:1,hosts:2});
+ assert.equal(one.status,'insufficient');
+ assert.equal(two.status,'ready');
+ assert.equal(two.recommendedHosts,2);
+ const fragmented=hardwareFit(i,{...inventory,mode:'pilot',perHost:3,hosts:2,tp:2,prefill:300,decode:30});
+ assert.equal(fragmented.minGpu,6);
+ assert.match(fragmented.reason,/Не хватает групп по 2 GPU/);
 });
 test('Без замеров поток остаётся неподтверждённым; CPU-сценарии обходятся без GPU',()=>{
- const i=ideas.find(i=>i.id==='employee-knowledge'),r=hardwareFit(i);assert.equal(r.measured,false);assert.equal(r.pilot.title,'Нужен замер скорости');const cpu=hardwareFit(ideas.find(i=>i.id==='transaction-fraud-scoring'),{model:'72b',bits:16});assert.equal(cpu.usesGpu,false);assert.equal(cpu.minGpu,0);assert.equal(cpu.prototype.gpu,0);
+ const i=ideas.find(i=>i.id==='employee-knowledge');
+ const r=hardwareFit(i,{mode:'pilot'});
+ assert.equal(r.measured,false);
+ assert.equal(r.status,'conditional');
+ assert.match(r.reason,/Пробный профиль 7B INT4.+замерьте скорость/);
+ assert.match(hardwareFit(i).reason,/Можно рассмотреть для прототипа.+Уточните vCPU и RAM/);
+ assert.equal(hardwareFit(i,{mode:'pilot',context:32768,parallel:128}).status,'unknown');
+ assert.equal(hardwareFit(i,{perHost:0}).status,'insufficient');
+ const fraud=ideas.find(i=>i.id==='transaction-fraud-scoring');
+ const cpu=hardwareFit(fraud,{model:'72b',bits:16,perHost:0,cpu:16,ram:32});
+ assert.equal(cpu.status,'ready');
+ assert.equal(cpu.usesGpu,false);
+ assert.equal(cpu.minGpu,0);
+ assert.equal(cpu.prototype.gpu,0);
+ assert.equal(hardwareFit(fraud).status,'unknown');
 });
 test('ASR и LLM делят карту последовательно только в прототипе; в минимальном контуре считаются отдельно',()=>{
  const i=ideas.find(i=>i.id==='call-summary-quality'),r=hardwareFit(i,{perHost:1,hosts:1});assert.equal(r.llm,true);assert.equal(r.asr,true);assert.equal(r.prototype.gpu,1);assert.equal(r.minGpu,2);assert.equal(r.pilot.ok,false);
 });
 test('100 проектов × 8 GPU: конечные оценки, источники и роль ИИ сохранены',()=>{
- for(const i of ideas){assert.ok(i.guide.aiRole.component&&i.guide.aiRole.input&&i.guide.aiRole.output);for(const g of gpuCards){const r=hardwareFit(i,{gpu:g.id});for(const n of[r.minGpu,r.minCpu,r.minRam,r.mem.perGpu])assert.ok(Number.isFinite(n)&&n>=0);assert.ok(!r.production.ok||r.recommendedHosts>=2);}}assert.equal(ideas.filter(i=>i.implementation).length,70);const h=normalizeHardware({perHost:-2,hosts:1e9,ram:'bad',model:'unknown'});assert.equal(h.perHost,1);assert.equal(h.hosts,16);assert.equal(h.model,'7b');
+ for(const i of ideas){assert.ok(i.guide.aiRole.component&&i.guide.aiRole.input&&i.guide.aiRole.output);for(const g of gpuCards){const r=hardwareFit(i,{gpu:g.id});for(const n of[r.minGpu,r.minCpu,r.minRam,r.mem.perGpu])assert.ok(Number.isFinite(n)&&n>=0);assert.ok(!r.production.ok||r.recommendedHosts>=2);}}assert.equal(ideas.filter(i=>i.implementation).length,70);
+ const h=normalizeHardware({perHost:-2,hosts:1e9,ram:'bad',model:'unknown'});
+ assert.equal(h.perHost,0);
+ assert.equal(h.hosts,16);
+ assert.equal(h.model,'');
+ assert.equal(h.cpu,null);
+ assert.equal(h.ram,null);
 });

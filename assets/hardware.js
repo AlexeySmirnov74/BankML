@@ -16,43 +16,363 @@ export const referenceModels=[
  {id:'32b',name:'Qwen2.5 · класс 32B',params:32.8,layers:64,kvHeads:8,headDim:128,source:'https://huggingface.co/Qwen/Qwen2.5-32B-Instruct/raw/main/config.json'},
  {id:'72b',name:'Qwen2.5 · класс 72B',params:73,layers:80,kvHeads:8,headDim:128,source:'https://huggingface.co/Qwen/Qwen2.5-72B-Instruct/raw/main/config.json'}
 ];
-const bound=(v,f,min,max)=>v!==''&&v!==null&&Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):f;
-export function normalizeHardware(raw={}){return{
- gpu:gpuCards.some(g=>g.id===raw.gpu)?raw.gpu:'rtx3090',perHost:Math.round(bound(raw.perHost,1,1,8)),hosts:Math.round(bound(raw.hosts,1,1,16)),cpu:Math.round(bound(raw.cpu,32,1,1024)),ram:Math.round(bound(raw.ram,128,4,8192)),
- model:referenceModels.some(m=>m.id===raw.model)?raw.model:'7b',bits:[4,8,16].includes(Number(raw.bits))?Number(raw.bits):4,tp:[1,2,4,8].includes(Number(raw.tp))?Number(raw.tp):1,
- context:Math.round(bound(raw.context,8192,512,32768)),parallel:Math.round(bound(raw.parallel,1,1,128)),reserve:bound(raw.reserve,.1,.05,.5),asrVram:bound(raw.asrVram,8,1,80),
- scale:bound(raw.scale,.1,.001,100),hours:bound(raw.hours,8,1,24),peak:bound(raw.peak,4,1,30),utilization:bound(raw.utilization,.55,.1,.9),
- prefill:bound(raw.prefill,0,0,1000000),decode:bound(raw.decode,0,0,100000),asrSpeed:bound(raw.asrSpeed,0,0,1000)
-};}
-export function modelMemory(raw={},prototype=false){const h=normalizeHardware(raw),g=gpuCards.find(g=>g.id===h.gpu),m=referenceModels.find(m=>m.id===h.model),parallel=prototype?1:h.parallel;
- const weights=m.params*h.bits/8*1.15,kv=2*m.layers*m.kvHeads*m.headDim*2*h.context*parallel/1e9;
- const perGpu=weights/h.tp+kv/Math.min(h.tp,m.kvHeads)+2,available=g.vram*(1-h.reserve);
- return{weights,kv,runtimePerGpu:2,perGpu,available,fits:perGpu<=available,layout:h.tp<=h.perHost,card:g,model:m};
+const modes = [
+  ['prototype', 'Прототип'],
+  ['pilot', 'Пилот'],
+  ['production', 'Промышленная эксплуатация']
+];
+const statusNames = {
+  conditional: 'Подойдёт при определённых условиях',
+  insufficient: 'Не хватает ресурсов для выбранного режима',
+  unknown: 'Нужно уточнение'
+};
+const readyNames = {
+  prototype: 'Можно начать с прототипа',
+  pilot: 'Расчётный минимум покрыт',
+  production: 'Есть ресурсы на случай отказа сервера'
+};
+const prototypeLimits = { documents: 50, messages: 100, audio: 60, transactions: 10000 };
+const bound = (value, fallback, min, max) => value != null && String(value).trim() !== '' && Number.isFinite(Number(value))
+  ? Math.max(min, Math.min(max, Number(value)))
+  : fallback;
+const integer = (value, fallback, min, max) => {
+  const valid = bound(value, fallback, min, max);
+  return valid === null ? null : Math.round(valid);
+};
+const workloadScale = h => h.scale ?? (h.mode === 'production' ? 1 : .1);
+const processingHours = h => h.hours ?? (h.mode === 'production' ? 24 : 8);
+
+export function normalizeHardware(raw = {}) {
+  return {
+    gpu: gpuCards.some(g => g.id === raw.gpu) ? raw.gpu : 'rtx3090',
+    perHost: integer(raw.perHost, 1, 0, 8),
+    hosts: integer(raw.hosts, 1, 1, 16),
+    cpu: integer(raw.cpu, null, 1, 1024),
+    ram: integer(raw.ram, null, 4, 8192),
+    mode: modes.some(([id]) => id === raw.mode) ? raw.mode : 'prototype',
+    model: referenceModels.some(m => m.id === raw.model) ? raw.model : '',
+    bits: [4, 8, 16].includes(Number(raw.bits)) ? Number(raw.bits) : 4,
+    tp: [1, 2, 4, 8].includes(Number(raw.tp)) ? Number(raw.tp) : 1,
+    context: integer(raw.context, null, 512, 32768),
+    parallel: integer(raw.parallel, 1, 1, 128),
+    reserve: bound(raw.reserve, .1, .05, .5),
+    asrVram: bound(raw.asrVram, 8, 1, 80),
+    scale: bound(raw.scale, null, .001, 100),
+    hours: bound(raw.hours, null, 1, 24),
+    peak: bound(raw.peak, null, 1, 30),
+    utilization: bound(raw.utilization, .55, .1, .9),
+    prefill: bound(raw.prefill, 0, 0, 1000000),
+    decode: bound(raw.decode, 0, 0, 100000),
+    asrSpeed: bound(raw.asrSpeed, 0, 0, 1000)
+  };
 }
-export function canPlace(hosts,perHost,llmInstances,asrInstances,tp){return hosts>=0&&llmInstances<=hosts*Math.floor(perHost/tp)&&llmInstances*tp+asrInstances<=hosts*perHost;}
-export function hardwareFit(i,raw={}){
- const h=normalizeHardware(raw),w=i.workload,llm=w.llmShare>0,asr=w.kind==='audio',usesGpu=llm||asr,mem=modelMemory(h),protoMem=modelMemory(h,true),total=h.perHost*h.hosts;
- const monthly=Math.max(1,Math.round(w.defaultMonthly*h.scale)),prototypeMonthly=Math.min(monthly,w.kind==='transactions'?10000:100);
- const resourcesAt=n=>{const r=capacity(i,{monthly:n,environment:'onprem',hours:h.hours,utilization:h.utilization,peak:h.peak});return{cpu:r.min.cpu-r.min.gpu*8,ram:r.min.ram-r.min.gpu*32,storage:r.logicalGb,inputTokens:r.inputTokens,outputTokens:r.outputTokens};};
- const base=resourcesAt(monthly),proto=resourcesAt(prototypeMonthly),seconds=22*h.hours*3600;
- const llmKnown=!llm||(h.prefill>0&&h.decode>0),asrKnown=!asr||h.asrSpeed>0,measured=llmKnown&&asrKnown;
- const llmInstances=llm?(llmKnown?Math.max(1,Math.ceil((base.inputTokens/h.prefill+base.outputTokens/h.decode)*h.peak/(seconds*h.utilization))):1):0;
- const asrInstances=asr?(asrKnown?Math.max(1,Math.ceil(monthly*60*h.peak/(seconds*h.utilization*h.asrSpeed))):1):0;
- const minGpu=llmInstances*h.tp+asrInstances,minCpu=base.cpu+minGpu*8,minRam=base.ram+minGpu*32;
- const memoryOK=(!llm||(mem.fits&&mem.layout))&&(!asr||h.asrVram<=mem.available);
- const protoGpu=llm?h.tp:asr?1:0,protoMemoryOK=(!llm||(protoMem.fits&&protoMem.layout))&&(!asr||h.asrVram<=protoMem.available);
- const protoCpu=proto.cpu+protoGpu*8,protoRam=proto.ram+protoGpu*32;
- const prototypeOK=protoMemoryOK&&total>=protoGpu&&h.cpu*h.hosts>=protoCpu&&h.ram*h.hosts>=protoRam;
- const placed=canPlace(h.hosts,h.perHost,llmInstances,asrInstances,h.tp),cpuOK=h.cpu*h.hosts>=minCpu,ramOK=h.ram*h.hosts>=minRam;
- const pilotOK=memoryOK&&placed&&cpuOK&&ramOK;
- const afterFailure=h.hosts>=2&&memoryOK&&canPlace(h.hosts-1,h.perHost,llmInstances,asrInstances,h.tp)&&h.cpu*(h.hosts-1)>=minCpu&&h.ram*(h.hosts-1)>=minRam;
- let recommendedHosts=null;if(memoryOK){for(let n=2;n<=128;n++)if(canPlace(n-1,h.perHost,llmInstances,asrInstances,h.tp)&&h.cpu*(n-1)>=minCpu&&h.ram*(n-1)>=minRam){recommendedHosts=n;break;}}
- const blockers=[];if(llm&&!mem.layout)blockers.push(`TP=${h.tp} требует не менее ${h.tp} карт в одном сервере.`);if(llm&&!mem.fits)blockers.push(`LLM: ${num(mem.perGpu,1)} GB на GPU при доступных ${num(mem.available,1)} GB.`);if(asr&&h.asrVram>mem.available)blockers.push(`План ASR ${h.asrVram} GB превышает свободную память карты.`);if(!placed)blockers.push(`Нижняя потребность — ${minGpu} GPU с учётом размещения LLM и ASR.`);if(!cpuOK)blockers.push(`Нужно от ${minCpu} vCPU, есть ${h.cpu*h.hosts}.`);if(!ramOK)blockers.push(`Нужно от ${minRam} GB RAM, есть ${h.ram*h.hosts}.`);
- return{id:i.id,idea:i,llm,asr,usesGpu,monthly,prototypeMonthly,mem,prototype:{ok:prototypeOK,gpu:protoGpu,cpu:protoCpu,ram:protoRam,title:prototypeOK?'Ресурсы для проверки есть':'Нужно изменить конфигурацию'},pilot:{ok:pilotOK,measured,title:!pilotOK?'Не хватает ресурсов':measured?'Расчётный минимум покрыт':usesGpu?'Нужен замер скорости':'CPU-оценка покрыта'},production:{ok:afterFailure,measured,title:!afterFailure?'Нужен запас на отказ узла':measured?'Запас ресурсов на отказ есть':'Есть запас, нужен замер'},minGpu,minCpu,minRam,llmInstances,asrInstances,recommendedHosts,recommendedGpu:!usesGpu?0:recommendedHosts===null?null:recommendedHosts*h.perHost,blockers,measured,storage:base.storage};
+
+export function modelMemory(raw = {}, prototype = false) {
+  const h = normalizeHardware(raw);
+  const card = gpuCards.find(g => g.id === h.gpu);
+  const model = referenceModels.find(m => m.id === h.model) || referenceModels[0];
+  const context = h.context ?? 8192;
+  const parallel = prototype ? 1 : h.parallel;
+  const weights = model.params * h.bits / 8 * 1.15;
+  const kv = 2 * model.layers * model.kvHeads * model.headDim * 2 * context * parallel / 1e9;
+  const perGpu = weights / h.tp + kv / Math.min(h.tp, model.kvHeads) + 2;
+  const available = h.perHost ? card.vram * (1 - h.reserve) : 0;
+  return { weights, kv, runtimePerGpu: 2, perGpu, available, fits: perGpu <= available,
+    layout: h.tp <= h.perHost, context, card, model };
 }
-const select=(key,label,values,h)=>`<label class="hardware-field">${label}<select data-hardware="${key}">${values.map(([value,name])=>`<option value="${safe(value)}" ${String(h[key])===String(value)?'selected':''}>${safe(name)}</option>`).join('')}</select></label>`;
-const field=(key,label,h,min,max,step=1)=>`<label class="hardware-field">${label}<input type="number" data-hardware="${key}" min="${min}" max="${max}" step="${step}" value="${h[key]}"></label>`;
-export function hardwareView(ideas,raw={},view={}){
- const h=normalizeHardware(raw),memory=modelMemory(h),rows=searchCatalog(ideas,view.query||'').map(({idea})=>hardwareFit(idea,h)).filter(r=>view.filter==='fit'?r.prototype.ok:view.filter==='gpu'?r.usesGpu:view.filter==='cpu'?!r.usesGpu:true).sort((a,b)=>Number(b.prototype.ok)-Number(a.prototype.ok)||Number(b.usesGpu)-Number(a.usesGpu)),limit=view.limit||24;
- return `<div class="hardware-view"><a class="back-link" href="./" data-page="home">На главную справочника</a><span class="eyebrow">НАЧНИТЕ С ТОГО, ЧТО УЖЕ ЕСТЬ</span><h1>Какие проекты подходят моим ресурсам</h1><p class="idea-summary">Укажите оборудование. Для каждого сценария отдельно оценим прототип, минимум под выбранный поток и запас при отказе сервера.</p><section class="content-card hardware-input-card"><h2>Ваше оборудование</h2><div class="hardware-inputs">${select('gpu','Модель GPU',gpuCards.map(g=>[g.id,g.name+' · '+g.vram+' GB']),h)}${field('perHost','GPU на одном сервере',h,1,8)}${field('hosts','Количество серверов',h,1,16)}${field('cpu','vCPU на сервер',h,1,1024)}${field('ram','RAM на сервер, GB',h,4,8192)}${select('scale','Поток относительно примера проекта',[[.01,'1% · маленькая выборка'],[.1,'10% · ограниченный пилот'],[1,'100% · полный пример'],[5,'500% · рост нагрузки']],h)}</div><p class="hardware-inventory">Всего <b>${h.perHost*h.hosts} GPU</b> на <b>${h.hosts} серверах</b> · ${h.cpu*h.hosts} vCPU · ${h.ram*h.hosts} GB RAM. ${safe(memory.card.note)} <a href="${memory.card.source}" target="_blank" rel="noopener noreferrer">Характеристики производителя</a>.</p><details class="hardware-advanced"><summary>Модель, память и параллельность</summary><p>Референсные модели используются для оценки памяти. Качество для выбранной задачи, лицензия и совместимость runtime проверяются отдельно.</p><div class="hardware-inputs">${select('model','Референс LLM',referenceModels.map(m=>[m.id,m.name]),h)}${select('bits','Разрядность весов',[[4,'INT4 · 4 бита'],[8,'INT8 · 8 бит'],[16,'BF16 / FP16 · 16 бит']],h)}${select('tp','GPU на один экземпляр LLM',[[1,'1 · модель на одной карте'],[2,'2 · распределение в одном сервере'],[4,'4 · распределение в одном сервере'],[8,'8 · распределение в одном сервере']],h)}${field('context','Контекст: вход + ответ, токенов',h,512,32768,512)}${field('parallel','Одновременных запросов на экземпляр',h,1,128)}${field('asrVram','Плановый запас VRAM для ASR, GB',h,1,80)}</div></details><details class="hardware-rates"><summary>Есть замеры скорости — уточнить поток</summary><p>Внесите замеры выбранных модели, квантизации, контекста и runtime. Скорость LLM — на один экземпляр с выбранным числом GPU. При нуле проверяется нижняя граница ресурсов, а результат по потоку остаётся открытым.</p><div class="hardware-inputs">${field('prefill','LLM: входных токенов/с на экземпляр',h,0,1000000)}${field('decode','LLM: выходных токенов/с на экземпляр',h,0,100000)}${field('asrSpeed','ASR: минут аудио на минуту обработки',h,0,1000,.1)}${field('hours','Рабочих часов в день',h,1,24)}${field('peak','Множитель пика',h,1,30)}${field('utilization','Полезная загрузка, доля',h,.1,.9,.05)}</div></details></section><section class="memory-panel"><div><span class="eyebrow">ПАМЯТЬ ОДНОГО ЭКЗЕМПЛЯРА LLM</span><h2>${num(memory.perGpu,1)} GB на GPU</h2><p>Веса и их служебный запас: ${num(memory.weights,1)} GB на модель.<br>KV-cache: ${num(memory.kv,1)} GB на модель. Runtime: 2 GB на GPU.</p></div><div><span class="eyebrow">СВОБОДНЫЙ БЮДЖЕТ КАРТЫ</span><strong>${num(memory.available,1)} из ${memory.card.vram} GB</strong><p>10% памяти оставлены свободными. ${memory.layout?(memory.fits?'Выбранный референс укладывается в расчётный бюджет.':'Выбранный референс превышает бюджет карты.'):'Выбранное распределение не помещается внутри одного сервера.'}</p></div></section><div class="hardware-legend"><article><b>Прототип</b><p>Маленькая выборка, один запрос. ASR и LLM могут выполняться последовательно на общей карте.</p></article><article><b>Минимум под поток</b><p>Указанная доля потока. LLM и ASR — отдельные сервисы; скорость подтверждается замером.</p></article><article><b>Запас на отказ</b><p>После потери одного сервера остаются ресурсы на тот же поток. Готовность данных, ИБ и эксплуатации проверяют отдельно.</p></article></div><div class="hardware-result-controls"><label>Найти проект<input type="search" id="hardware-search" value="${safe(view.query||'')}" placeholder="Документы, речь, антифрод…"></label><label>Показать<select id="hardware-filter">${[['all','Все сценарии'],['fit','Есть ресурсы для прототипа'],['gpu','С LLM или ASR на GPU'],['cpu','GPU не обязательна']].map(([v,n])=>`<option value="${v}" ${view.filter===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="button secondary" data-hardware-export>Скачать подбор</button></div><p class="small-copy" aria-live="polite">${rows.length} сценариев. ${rows.filter(r=>r.prototype.ok).length} — с ресурсами для прототипа; ${rows.filter(r=>!r.usesGpu).length} — без обязательной GPU в расчётном подходе.</p><div class="hardware-results">${rows.slice(0,limit).map(r=>`<article class="content-card hardware-project"><div class="hardware-project-heading"><div><span class="eyebrow">${safe(r.idea.guide?.task||r.idea.category)}</span><h2><a href="./projects/${r.id}/" data-project="${r.id}">${safe(r.idea.title)}</a></h2></div><span class="hardware-component">${r.llm&&r.asr?'ASR + LLM':r.llm?'LLM':r.asr?'ASR':'CPU / классический подход'}</span></div><p class="hardware-flow">Поток для оценки: <b>${num(r.monthly)} ${safe(r.idea.workload.unit)}/мес.</b> Прототип: до ${num(r.prototypeMonthly)}.</p><div class="hardware-fit-grid">${[['Прототип',r.prototype.title,r.prototype.ok,`${r.prototype.gpu} GPU · ${r.prototype.cpu} vCPU · ${r.prototype.ram} GB RAM`],['Минимум под поток',r.pilot.title,r.pilot.ok&&r.measured,`${r.measured?'':'От '}${r.minGpu} GPU · ${r.minCpu} vCPU · ${r.minRam} GB RAM`],['Запас на отказ сервера',r.production.title,r.production.ok&&r.measured,r.recommendedHosts?`Ориентир: ${r.recommendedHosts} серверов по ${r.usesGpu?h.perHost+' GPU, ':''}${h.cpu} vCPU, ${h.ram} GB RAM`:'Сначала изменить размещение или модель']].map(([label,title,ok,detail])=>`<div class="hardware-fit ${ok?'fit-positive':'fit-review'}"><span>${label}</span><strong>${safe(title)}</strong><p>${safe(detail)}</p></div>`).join('')}</div>${r.blockers.length?`<ul class="hardware-blockers">${r.blockers.map(b=>`<li>${safe(b)}</li>`).join('')}</ul>`:''}<details><summary>Что проверить перед выбором</summary><p>${safe(r.idea.guide?.blocker||'Нужны разрешённые данные и владелец процесса.')}</p><p>Данные и индексы: от ${num(r.storage)} GB логически; копии и восстановление отдельно. ${r.usesGpu&&!r.measured?'Для этой задачи ещё не внесены все необходимые замеры скорости.':''}</p><p>${r.idea.guide?.aiRole?safe(r.idea.guide.aiRole.component+' — '+r.idea.guide.aiRole.action):'Сравните выбранный подход с baseline.'}</p><a href="./projects/${r.id}/?tab=resources" data-project="${r.id}" data-open-tab="resources">Открыть ресурсы и полный разбор</a></details></article>`).join('')||'<p class="empty-state">Подходящих строк нет. Измените запрос или фильтр.</p>'}</div>${rows.length>limit?'<button class="button secondary show-more" data-hardware-more>Показать ещё проекты</button>':''}<details class="content-card hardware-method"><summary>Формулы, источники и ограничения оценки</summary><p>Характеристики GPU — паспортные, проверены 6 декабря 2026 года. По названию карты не назначаются токены/с. Память рассчитана приближённо в GB = 10⁹ байт; сравните с фактической свободной памятью и замерами runtime.</p><p>Веса = округлённый вверх размер модели × бит / 8 × 1,15. KV-cache = 2 × слои × KV-головы × размер головы × 2 байта × контекст × параллельные запросы. При распределении веса делятся на GPU экземпляра, KV-cache — с учётом числа KV-голов. Ещё 2 GB оставлены на runtime каждой карты.</p><p>Это оценка inference. Обучение, переобучение, embeddings, reranker, сеть, диски и фоновые задачи требуют отдельного замера. Распределение одной модели между разными серверами и CPU-offload здесь не рассчитываются. Несколько строк каталога оцениваются по отдельности; для одновременного запуска проектов ресурсы нужно распределить между ними.</p><p>CPU/RAM используют плановую эвристику каталога. При неизвестной скорости LLM/ASR «минимум» — нижняя граница, а не подтверждение SLA. Расчёт запаса проверяет потерю одного узла; эксплуатационная готовность дополнительно требует испытаний отказа, восстановления, качества и согласований.</p><ul>${referenceModels.map(m=>`<li><a href="${m.source}" target="_blank" rel="noopener noreferrer">Конфигурация ${m.name}</a></li>`).join('')}<li><a href="https://huggingface.co/docs/transformers/main/cache_explanation" target="_blank" rel="noopener noreferrer">Как устроен KV-cache</a></li><li><a href="https://docs.vllm.ai/en/stable/serving/parallelism_scaling/" target="_blank" rel="noopener noreferrer">Распределение модели между GPU</a></li></ul></details></div>`;
+
+export function canPlace(hosts, perHost, llmInstances, asrInstances, tp) {
+  return hosts >= 0 && llmInstances <= hosts * Math.floor(perHost / tp)
+    && llmInstances * tp + asrInstances <= hosts * perHost;
+}
+
+function resourceBlockers(h, hosts, cpu, ram) {
+  const blockers = [];
+  if (h.cpu !== null && h.cpu * hosts < cpu) blockers.push(`Нужно от ${cpu} vCPU, доступно ${h.cpu * hosts}.`);
+  if (h.ram !== null && h.ram * hosts < ram) blockers.push(`Нужно от ${ram} GB RAM, доступно ${h.ram * hosts} GB.`);
+  return blockers;
+}
+
+export function hardwareFit(idea, raw = {}) {
+  const h = normalizeHardware(raw);
+  const w = idea.workload;
+  const llm = w.llmShare > 0;
+  const asr = w.kind === 'audio';
+  const ocr = w.ocrShare > 0;
+  const usesGpu = llm || asr;
+  const reference = llm && !h.model;
+  const modelBits = reference ? 4 : h.bits;
+  const modelCards = reference ? 1 : h.tp;
+  const volumeTokens = w.inputTokens + w.outputTokens;
+  const context = h.context ?? Math.max(2048, Math.min(32768, Math.ceil(volumeTokens / 512) * 512));
+  const memorySettings = { ...h, context, bits: modelBits, tp: modelCards };
+  const mem = modelMemory(memorySettings);
+  const protoMem = modelMemory(memorySettings, true);
+  const monthly = Math.max(1, Math.round(w.defaultMonthly * workloadScale(h)));
+  const prototypeMonthly = Math.min(monthly, prototypeLimits[w.kind] ?? 100);
+  const hours = processingHours(h);
+  const peak = h.peak ?? w.peakFactor ?? 3;
+  const base = capacity(idea, { monthly, environment: 'onprem', hours, utilization: h.utilization, peak });
+  const seconds = 22 * hours * 3600;
+  const llmKnown = llm && !reference && h.prefill > 0 && h.decode > 0;
+  const asrKnown = asr && h.asrSpeed > 0;
+  const measured = usesGpu && (!llm || llmKnown) && (!asr || asrKnown);
+  const llmTime = llmKnown ? base.inputTokens / h.prefill + base.outputTokens / h.decode : 0;
+  const asrTime = asrKnown ? monthly * 60 / h.asrSpeed : 0;
+  const llmInstances = llm ? Math.max(1, Math.ceil(llmTime * peak / (seconds * h.utilization))) : 0;
+  const asrInstances = asr ? Math.max(1, Math.ceil(asrTime * peak / (seconds * h.utilization))) : 0;
+  const minGpu = llmInstances * modelCards + asrInstances;
+  const minCpu = base.min.cpu - base.min.gpu * 8 + minGpu * 8;
+  const minRam = base.min.ram - base.min.gpu * 32 + minGpu * 32;
+  const protoGpu = llm ? modelCards : asr ? 1 : 0;
+  const protoCpu = 4 + (ocr ? 2 : 0) + (w.kind === 'transactions' ? 4 : 0) + protoGpu * 2;
+  const protoRam = 8 + (ocr || w.kind === 'transactions' ? 8 : 0) + protoGpu * 8;
+
+  const memoryBlockers = memory => {
+    if (usesGpu && !h.perHost) return ['Для выбранной схемы нужна GPU.'];
+    const blockers = [];
+    if (llm && !memory.layout) blockers.push(`Для модели нужно карт на одном сервере: ${modelCards}, указано: ${h.perHost}.`);
+    if (llm && !reference && !memory.fits) blockers.push(`Выбранная модель требует ${num(memory.perGpu, 1)} GB на карту, доступно ${num(memory.available, 1)} GB.`);
+    if (asr && h.asrVram > memory.available) blockers.push(`Профиль распознавания речи требует ${num(h.asrVram, 1)} GB на карту, доступно ${num(memory.available, 1)} GB.`);
+    return blockers;
+  };
+
+  const protoBlockers = [...memoryBlockers(protoMem), ...resourceBlockers(h, 1, protoCpu, protoRam)];
+  const nodeBlockers = usesGpu ? resourceBlockers(h, 1, Math.max(modelCards * Number(llm), Number(asr)) * 8,
+    Math.max(modelCards * Number(llm), Number(asr)) * 32) : [];
+  const memoryLimits = memoryBlockers(mem);
+  const flowBlockers = hosts => {
+    const limits = [...resourceBlockers(h, hosts, minCpu, minRam)];
+    if (!memoryLimits.length && !canPlace(hosts, h.perHost, llmInstances, asrInstances, modelCards)) {
+      const available = h.perHost * hosts;
+      limits.unshift(available < minGpu
+        ? `Нужно от ${minGpu} GPU, доступно ${available}.`
+        : `Не хватает групп по ${modelCards} GPU в одном сервере для размещения языковой модели.`);
+    }
+    return limits;
+  };
+  const blockers = [...memoryLimits, ...new Set([...nodeBlockers, ...flowBlockers(h.hosts)])];
+  const productionBlockers = h.hosts < 2
+    ? ['Для резерва на отказ нужно минимум два сервера.']
+    : [...memoryLimits, ...new Set([...nodeBlockers, ...flowBlockers(h.hosts - 1)])];
+
+  const prototype = { ok: !protoBlockers.length, gpu: protoGpu, cpu: protoCpu, ram: protoRam, blockers: protoBlockers };
+  const pilot = { ok: !blockers.length, measured, gpu: minGpu, cpu: minCpu, ram: minRam, blockers };
+  const production = { ok: !productionBlockers.length, measured, blockers: productionBlockers };
+  const selected = { prototype, pilot, production }[h.mode];
+  const screeningMemory = h.mode === 'prototype' ? protoMem : mem;
+  const referenceMismatch = reference && !screeningMemory.fits;
+  const needs = [];
+  if (h.cpu === null || h.ram === null) {
+    const missing = [h.cpu === null ? 'vCPU' : '', h.ram === null ? 'RAM' : ''].filter(Boolean).join(' и ');
+    needs.push(`Уточните ${missing} на сервер.`);
+  }
+  if (llm && context < volumeTokens) needs.push('Уточните, как разбить данные на несколько запросов.');
+  if (h.mode !== 'prototype' && usesGpu && !measured) {
+    if (reference) needs.push('Выберите языковую модель и замерьте скорость на своей нагрузке.');
+    else needs.push('Нужен замер скорости на своей нагрузке.');
+  }
+  if (asr && h.mode === 'prototype') needs.push('Проверьте память выбранной модели распознавания на своих записях.');
+
+  const contextual = idea.guide?.aiRole?.status === 'context';
+  let status = 'ready';
+  if (contextual) status = 'unknown';
+  else if (!selected.ok) status = 'insufficient';
+  else if (referenceMismatch) status = 'unknown';
+  else if (!usesGpu && (h.cpu === null || h.ram === null)) status = 'unknown';
+  else if (needs.length) status = 'conditional';
+
+  const modelName = reference ? 'Пробный профиль 7B INT4' : screeningMemory.model.name;
+  const memoryEvidence = `${num(screeningMemory.perGpu, 1)} из ${num(screeningMemory.available, 1)} GB на карту`;
+  const prototypeCandidate = h.mode === 'prototype' && status === 'conditional' && usesGpu;
+  const evidence = llm
+    ? prototypeCandidate
+      ? `Можно рассмотреть для прототипа: ${modelName} (${memoryEvidence}).`
+      : `${modelName}: ${memoryEvidence}.`
+    : asr
+      ? `${prototypeCandidate ? 'Можно рассмотреть для прототипа' : 'Распознавание речи'}: от ${num(h.asrVram, 1)} GB памяти GPU.`
+      : 'GPU для описанного подхода не требуется.';
+  const reason = contextual
+    ? 'Описан расчёт показателей на CPU. Для оценки ИИ-компонента нужна спецификация.'
+    : status === 'insufficient'
+      ? selected.blockers.slice(0, 2).join(' ')
+      : [evidence, ...(referenceMismatch ? ['Уточните модель и длину контекста.'] : needs)].join(' ');
+
+  let recommendedHosts = null;
+  if ((!reference || mem.fits) && !memoryLimits.length && !nodeBlockers.length && h.cpu !== null && h.ram !== null) {
+    for (let hosts = 2; hosts <= 128; hosts++) {
+      if (!flowBlockers(hosts - 1).length) {
+        recommendedHosts = hosts;
+        break;
+      }
+    }
+  }
+
+  return { id: idea.id, idea, llm, asr, usesGpu, monthly, prototypeMonthly, mem, protoMem,
+    prototype, pilot, production, minGpu, minCpu, minRam, llmInstances, asrInstances,
+    recommendedHosts, recommendedGpu: !usesGpu ? 0 : recommendedHosts === null ? null : recommendedHosts * h.perHost,
+    blockers, measured, storage: base.logicalGb, status, reason, reference, peak };
+}
+
+const select = (key, label, values, h) => `<label class="hardware-field">${label}
+  <select name="${key}" data-hardware="${key}">${values.map(([value, name]) =>
+    `<option value="${safe(value)}"${String(h[key] ?? '') === String(value) ? ' selected' : ''}>${safe(name)}</option>`).join('')}</select>
+  </label>`;
+const field = (key, label, h, min, max, step = 1, placeholder = '', required = false) => `<label class="hardware-field">${label}
+  <input type="number" name="${key}" data-hardware="${key}" min="${min}" max="${max}" step="${step}" value="${h[key] ?? ''}" placeholder="${placeholder}"${required ? ' required' : ''}>
+  </label>`;
+const percent = value => num(value * 100, 1) + '%';
+const cardLabel = card => card.name.includes('GB') ? card.name : `${card.name} · ${card.vram} GB`;
+
+function hardwareForm(h, result) {
+  const scales = [['', 'По выбранному режиму'], [.01, '1%'], [.1, '10%'], [1, '100%'], [5, '500%']];
+  if (h.scale !== null && !scales.some(([id]) => id === h.scale)) scales.push([h.scale, percent(h.scale)]);
+  return `<form id="hardware-form" class="content-card hardware-input-card">
+    <h2>Ваше оборудование</h2>
+    <div class="hardware-inputs">
+      ${select('gpu', 'Модель GPU', gpuCards.map(g => [g.id, cardLabel(g)]), h)}
+      ${field('perHost', 'Карт на сервер (0 — без GPU)', h, 0, 8, 1, '', true)}
+      ${field('hosts', 'Количество серверов', h, 1, 16, 1, '', true)}
+      ${field('cpu', 'vCPU на сервер', h, 1, 1024, 1, 'Пока не знаю')}
+      ${field('ram', 'RAM на сервер, GB', h, 4, 8192, 1, 'Пока не знаю')}
+      ${select('mode', 'Что хотите запустить', modes, h)}
+    </div>
+    <div class="hardware-submit">
+      <button class="button primary" type="submit" data-hardware-calculate>Рассчитать</button>
+      ${result ? `<p id="hardware-dirty" role="status"${JSON.stringify(h) === JSON.stringify(result) ? ' hidden' : ''}>Вводные изменились. Нажмите «Рассчитать» для обновления подбора.</p>` : ''}
+    </div>
+    <details class="hardware-advanced">
+      <summary>Уточнить модель и нагрузку <span>(необязательно)</span></summary>
+      <p>Если LLM ещё не выбрана, для сравнения памяти используем профиль 7B INT4 на одной карте. В пилоте берём 10% от примера потока проекта, в эксплуатации — весь поток. Для прототипа берём небольшую выборку и обрабатываем по одному запросу.</p>
+      <div class="hardware-inputs">
+        ${select('model', 'Языковая модель', [['', 'Модель ещё не выбрана'], ...referenceModels.map(m => [m.id, m.name])], h)}
+        ${select('bits', 'Разрядность весов', [[4, 'INT4 · 4 бита'], [8, 'INT8 · 8 бит'], [16, 'BF16 / FP16 · 16 бит']], h)}
+        ${select('tp', 'Карт на экземпляр LLM', [[1, '1 карта'], [2, '2 карты в одном сервере'], [4, '4 карты в одном сервере'], [8, '8 карт в одном сервере']], h)}
+        ${field('context', 'Контекст запроса, токенов', h, 512, 32768, 1, 'Из примера проекта')}
+        ${field('parallel', 'Одновременных запросов', h, 1, 128)}
+        ${field('asrVram', 'Память модели распознавания речи, GB', h, 1, 80, .1)}
+        ${select('scale', 'Доля потока из примера проекта', scales, h)}
+        ${field('hours', 'Рабочих часов в день', h, 1, 24, 1, 'По выбранному режиму')}
+        ${field('peak', 'Множитель пика', h, 1, 30, .1, 'Из примера проекта')}
+      </div>
+      <details class="hardware-rates">
+        <summary>Ввести замеры скорости</summary>
+        <p>Берите скорость выбранной модели и нагрузки. Для LLM указывайте токены в секунду на экземпляр на выбранном числе карт, включая замеры для входа и ответа. Пустое поле или ноль оставляют скорость открытой.</p>
+        <div class="hardware-inputs">
+          ${field('prefill', 'LLM: входных токенов/с', h, 0, 1000000)}
+          ${field('decode', 'LLM: выходных токенов/с', h, 0, 100000)}
+          ${field('asrSpeed', 'ASR: минут аудио на минуту обработки', h, 0, 1000, .1)}
+          ${field('utilization', 'Доля полезной загрузки', h, .1, .9, .05)}
+        </div>
+      </details>
+    </details>
+  </form>`;
+}
+
+function projectRow(r, h) {
+  const w = r.idea.workload;
+  const sample = `${num(r.prototypeMonthly)} ${safe(w.unit)}`;
+  const flow = `${num(r.monthly)} ${safe(w.unit)} в месяц`;
+  const resources = stage => `${stage.gpu} GPU · ${stage.cpu} vCPU · ${stage.ram} GB RAM`;
+  const memory = h.mode === 'prototype' ? r.protoMem : r.mem;
+  const pipeline = r.idea.guide?.aiRole?.component || (r.llm && r.asr ? 'ASR и LLM' : r.llm ? 'LLM' : r.asr ? 'ASR' : 'Обработка на CPU');
+  return `<article class="hardware-project">
+    <h4><a href="./projects/${r.id}/" data-project="${r.id}">${safe(r.idea.title)}</a></h4>
+    <p class="hardware-project-meta">${safe(pipeline)} · ${h.mode === 'prototype' ? `Пробная выборка до ${sample}` : flow}</p>
+    <p>${safe(r.reason)}</p>
+    <details>
+      <summary>Минимум и запас</summary>
+      <dl class="hardware-stage-resources">
+        <div><dt>Прототип на одном сервере</dt><dd>${resources(r.prototype)}, до ${sample}.</dd></div>
+        <div><dt>Поток ${flow}</dt><dd>${r.usesGpu && !r.measured ? 'Нижняя оценка: ' : ''}${resources(r.pilot)}.</dd></div>
+        <div><dt>Запас на отказ сервера</dt><dd>${r.recommendedHosts === null
+          ? 'Уточните конфигурацию или выберите другое размещение.'
+          : r.usesGpu && !r.measured
+            ? `Ориентир от ${r.recommendedHosts} серверов. Уточните запас на отказ после замера скорости.`
+            : `Ориентир по количеству серверов: ${r.recommendedHosts}. После отказа одного сервера сохраняется расчётный минимум.`}</dd></div>
+      </dl>
+      ${r.llm ? `<p>${r.reference ? 'Память пробного профиля 7B INT4' : 'Память выбранной модели'}: ${num(memory.weights, 1)} GB на веса, ${num(memory.kv, 1)} GB на кеш контекста, ${memory.runtimePerGpu} GB на среду исполнения каждой карты. Контекст: ${num(memory.context)} токенов.</p>` : ''}
+      <p>Хранилище для расчётного потока: от ${num(r.storage)} GB без резервных копий. ${safe(r.idea.guide?.blocker || 'Согласуйте доступ к данным и владельца процесса.')}</p>
+      <a href="./projects/${r.id}/?tab=resources" data-project="${r.id}" data-open-tab="resources">Ресурсы и допущения проекта</a>
+    </details>
+  </article>`;
+}
+
+function hardwareResults(ideas, result, view) {
+  const labels = { ready: readyNames[result.mode], ...statusNames };
+  const card = gpuCards.find(g => g.id === result.gpu);
+  const rows = searchCatalog(ideas, view.query || '').map(({ idea }) => hardwareFit(idea, result));
+  const readyFilter = result.mode === 'prototype' ? 'Можно начать' : 'Ресурсов достаточно';
+  const options = [
+    ['all', 'Все проекты'],
+    ['ready', readyFilter],
+    ['conditional', 'Подойдут при условиях'],
+    ['insufficient', 'Не хватает ресурсов'],
+    ['unknown', 'Нужно уточнение'],
+    ['cpu', 'Без GPU']
+  ];
+  const matching = options.some(([value]) => value === view.filter) ? view.filter : 'all';
+  const filtered = rows.filter(r => matching === 'all' || (matching === 'cpu' ? !r.usesGpu : r.status === matching));
+  const groups = Object.entries(labels).map(([status, title]) => ({ status, title, rows: filtered.filter(r => r.status === status) }))
+    .filter(group => group.rows.length);
+  const limit = Math.ceil((view.limit || 24) / Math.max(1, groups.length));
+  const modeName = modes.find(([mode]) => mode === result.mode)[1];
+  return `<section class="hardware-result-section" id="hardware-results" tabindex="-1" aria-labelledby="hardware-result-title">
+    <h2 id="hardware-result-title">Результаты подбора</h2>
+    <p class="hardware-inventory">
+      <b>${safe(modeName)}</b> · ${result.perHost ? `${result.perHost * result.hosts} × ${safe(card.name)}` : 'Без GPU'} · Серверы: ${result.hosts}.
+      ${result.cpu === null ? 'vCPU не указаны.' : `vCPU на сервер: ${result.cpu}.`}
+      ${result.ram === null ? 'RAM не указана.' : `RAM на сервер: ${result.ram} GB.`}
+    </p>
+    <p class="hardware-result-note">${result.mode === 'prototype'
+      ? 'Проверяем небольшую выборку на одном сервере.'
+      : `Считаем ${percent(workloadScale(result))} от потока из примера каждого проекта. Расчёт: 22 дня по ${processingHours(result)} ч.`}
+      ${result.perHost ? `<a href="${card.source}" target="_blank" rel="noopener noreferrer">Характеристики ${safe(card.name)}</a>` : ''}
+    </p>
+    <div class="hardware-filters" role="group" aria-label="Группы результатов">
+      ${options.map(([value, label]) => {
+        const count = value === 'all' ? rows.length : rows.filter(r => value === 'cpu' ? !r.usesGpu : r.status === value).length;
+        return `<button id="hardware-filter-${value}" class="button secondary" type="button" data-hardware-filter="${value}" aria-pressed="${matching === value}"><span>${label}</span><strong>${count}</strong></button>`;
+      }).join('')}
+    </div>
+    <div class="hardware-result-controls">
+      <label>Найти проект<input type="search" id="hardware-search" value="${safe(view.query || '')}" placeholder="Документы, речь, антифрод…"></label>
+      <button class="button secondary" type="button" data-hardware-export>Скачать подбор</button>
+    </div>
+    <p class="small-copy" role="status">Найдено сценариев: ${filtered.length}.</p>
+    ${groups.map(group => `<section class="hardware-group" data-hardware-status="${group.status}">
+      <h3>${group.title} <span>${group.rows.length}</span></h3>
+      <div class="hardware-results">${group.rows.slice(0, limit).map(row => projectRow(row, result)).join('')}</div>
+    </section>`).join('') || '<p class="empty-state">Подходящих строк нет. Измените запрос или фильтр.</p>'}
+    ${groups.some(group => group.rows.length > limit)
+      ? '<button class="button secondary show-more" type="button" data-hardware-more>Показать ещё проекты</button>' : ''}
+  </section>`;
+}
+
+function hardwareMethod(result) {
+  const card = result?.perHost ? gpuCards.find(g => g.id === result.gpu) : null;
+  return `<details class="content-card hardware-method">
+    <summary>Формулы и допущения</summary>
+    ${card ? `<p><b>${safe(card.name)}</b> · ${safe(card.note)}</p>` : ''}
+    <p>Память карты взята из характеристик производителя. Единица GB равна 10⁹ байт. Оставляем 10% памяти свободными. В прототипе ASR и LLM могут использовать одну карту по очереди. Для пилота закладываем отдельные GPU для ASR и LLM.</p>
+    <p>Память весов = число параметров × бит / 8 × 1,15. Кеш контекста = 2 × слои × KV-головы × размер головы × 2 байта × токены контекста × параллельные запросы. Число токенов берём из вводных либо из примера потока с пределом 32 768. При распределении веса делятся на GPU экземпляра, кеш — с учётом числа KV-голов. Ещё 2 GB оставляем на среду исполнения каждой карты.</p>
+    <p>Для небольшого прототипа закладываем 4 vCPU и 8 GB RAM под данные и запуск. На каждую GPU добавляем 2 vCPU и 8 GB RAM. OCR и обработка рядов транзакций требуют дополнительной памяти и CPU. Для потока используем нормы из расчётов каталога и добавляем 8 vCPU и 32 GB RAM на каждую GPU.</p>
+    <p>Для подбора считаем каждый проект отдельно. Скорость зависит от модели, данных и среды исполнения. Для совместного запуска сложите нагрузки и проверьте размещение. Резерв проверяем по доступности ресурсов после потери одного сервера. Перед промышленным запуском нужны замеры качества и задержек, проверка ограничений ИБ, восстановления и работы при отказе.</p>
+    <ul>${referenceModels.map(m => `<li><a href="${m.source}" target="_blank" rel="noopener noreferrer">Конфигурация ${m.name}</a></li>`).join('')}
+      <li><a href="https://huggingface.co/docs/transformers/main/cache_explanation" target="_blank" rel="noopener noreferrer">Как устроен кеш контекста</a></li>
+      <li><a href="https://docs.vllm.ai/en/stable/serving/parallelism_scaling/" target="_blank" rel="noopener noreferrer">Распределение модели между GPU</a></li>
+    </ul>
+  </details>`;
+}
+
+export function hardwareView(ideas, raw = {}, view = {}) {
+  const h = normalizeHardware(raw);
+  const result = view.result ? normalizeHardware(view.result) : null;
+  return `<div class="hardware-view">
+    <h1>Подбор проектов по оборудованию</h1>
+    <p class="idea-summary">Выберите оборудование и режим запуска. Подбор покажет, какие проекты подходят и чего не хватает.</p>
+    ${hardwareForm(h, result)}
+    ${result ? hardwareResults(ideas, result, view) : ''}
+    ${hardwareMethod(result)}
+  </div>`;
 }

@@ -12,10 +12,27 @@ test('Каталог содержит 100 заполненных карточе�
 test('70 кейсов имеют банк, точную публикацию и факт внедрения; 30 идей отделены',()=>{
  const cases=ideas.filter(i=>i.implementation);assert.equal(cases.length,70);assert.equal(ideas.length-cases.length,30);
  assert.ok(new Set(cases.map(i=>i.implementation.bank)).size>=15);
- for(const i of cases){const p=i.implementation;assert.equal(p.status,'production');assert.ok(p.bank.length>1);assert.ok(p.evidence.length>35);assert.ok(p.sourceTitle.length>8);const url=new URL(p.sourceUrl);assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password);assert.ok(!url.hostname.includes('github'));assert.equal(p.checkedAt,'2026-12-06');if(p.publishedAt){assert.match(p.publishedAt,/^\d{4}-\d{2}-\d{2}$/);assert.ok(p.publishedAt<='2026-12-06');assert.ok(!Number.isNaN(new Date(p.publishedAt).valueOf()))}}
+ for(const i of cases){
+  const p=i.implementation;
+  assert.equal(p.status,'production');assert.ok(p.bank.length>1);assert.ok(p.evidence.length>35);
+  assert.ok(p.sourceTitle.length>8);assert.ok(p.sourcePublisher?.length>1);
+  const url=new URL(p.sourceUrl);
+  assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password);assert.ok(!url.hostname.includes('github'));
+  assert.equal(i.attribution.public_source.url,p.sourceUrl);
+  assert.equal(i.attribution.public_source.title,p.sourceTitle);
+  assert.equal(p.checkedAt,'2026-12-06');
+  if(p.publishedAt){assert.match(p.publishedAt,/^\d{4}-\d{2}-\d{2}$/);assert.ok(p.publishedAt<='2026-12-06');assert.ok(!Number.isNaN(new Date(p.publishedAt).valueOf()))}
+ }
 });
 test('Brief кейса сохраняет источник и отделяет оценку аналога от факта внедрения',()=>{
- const i=ideas.find(i=>i.implementation),text=createBrief(i,estimate(i,salaries));assert.ok(text.includes(i.implementation.bank));assert.ok(text.includes(i.implementation.sourceUrl));assert.match(text,/проект-аналог/);assert.match(text,/не внутренними данными банка/);
+ const i=ideas.find(i=>i.id==='ru-vtb-contact-center-copilot');
+ const text=createBrief(i,estimate(i,salaries));
+ assert.ok(text.includes(i.implementation.bank));
+ assert.ok(text.includes(i.implementation.sourceUrl));
+ assert.ok(text.includes(i.implementation.sourcePublisher));
+ assert.ok(text.includes('20.05.2026'));
+ assert.match(text,/проект-аналог/);
+ assert.match(text,/расчёты подготовлены BankML/);
 });
 test('Все профили имеют конечный бюджет, покрытые роли и запас не меньше нагрузки',()=>{
  for(const idea of ideas){const r=estimate(idea,salaries);assert.ok(Number.isFinite(r.team.min.monthly)&&r.team.min.monthly>0);assert.ok(r.team.recommended.monthly>=r.team.min.monthly);assert.ok(r.resources.recommended.gpu>=r.resources.min.gpu);assert.ok(r.team.min.people>=r.team.min.fte);for(const row of r.team.rows)assert.ok(row.low<=row.base&&row.base<=row.high)}

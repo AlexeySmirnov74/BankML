@@ -1,5 +1,5 @@
-import{bankRibbon}from'./bank-ribbon.js';import{normalizePalette,applyPalette}from'./appearance.js';
-import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,startView,pageTitles}from'./pages.js';
+import{normalizePalette,applyPalette}from'./appearance.js';
+import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,startView,pageTitles,siteFooter}from'./pages.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
 import{esc,icon,catalogView,compareView,methodView}from'./views.js';
 import{demoBrief,csvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
@@ -8,27 +8,29 @@ import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}f
 import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'./scenario.js';
 const $=s=>document.querySelector(s),root=new URL('../',import.meta.url),loader=createDemoLoader(root);
 let saved={};try{saved=JSON.parse(localStorage.getItem('bankml-v1')||localStorage.getItem('specai-v1')||'{}')}catch{}
-const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:normalizeHardware(saved.hardware||{}),hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:'',palette:normalizePalette(saved.palette),bankMotion:saved.bankMotion!==false};
+const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:normalizeHardware(saved.hardware||{}),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:'',palette:normalizePalette(saved.palette)};
 const categories=['Клиенты','Операции','Риски','Корпоративный банк','Внутренние сервисы'];
 let searchIndex=[],indexPromise,searchTimer;
 const canonicalTab=t=>({team:'economics',controls:'quality'}[t]||(['overview','data','resources','economics','quality','requirements'].includes(t)?t:'overview'));
-const publicPages=['home','scenarios','banks','glossary','hardware','start'];
+const publicPages=Object.keys(pageTitles);
 const filterKeys=['search','type','bank','task','data','technology','topic','limit'];
 function rememberLocation(){history.replaceState({...history.state,filters:Object.fromEntries(filterKeys.map(k=>[k,state[k]])),workspaceScroll:$('#workspace').scrollTop,windowY:window.scrollY},'');}
 function directoryURL(){const url=new URL('scenarios/',root);for(const key of filterKeys.filter(k=>k!=='limit'))if(state[key]&&state[key]!=='all')url.searchParams.set(key==='search'?'q':key,state[key]);history.replaceState(history.state,'',url);}
-function publicMeta(page){document.title=pageTitles[page]||'BankML';const url=new URL(page==='home'?'':page+'/',root).href;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':document.title,'og:url':url}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);}
+function publicMeta(page){document.title=pageTitles[page]+(page==='home'?'':' · BankML');const url=new URL(page==='home'?'':page+'/',root).href;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':document.title,'og:url':url}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);}
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
  if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal='';
  if(page==='scenarios'){Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production'].includes(params.get('type'))?params.get('type'):'all',bank:params.get('bank')||'all',task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
  if(page==='glossary'){state.glossaryQuery=params.get('q')?.slice(0,160)||'';state.glossaryCategory=params.get('category')||'all';}
  if(page==='hardware')state.hardwareQuery=params.get('q')?.slice(0,160)||'';
- publicMeta(page);tree();render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');document.body.dataset.ready='true';if(page==='scenarios'&&state.search)ensureIndex();if(new URL(url,root).hash.startsWith('#term-'))document.getElementById(new URL(url,root).hash.slice(1))?.scrollIntoView({block:'start'});
+ publicMeta(page);tree();render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');document.body.dataset.ready='true';if(page==='scenarios'&&state.search)ensureIndex();
+ const anchor=new URL(url,root).hash.slice(1);
+ if(anchor.startsWith('term-')||anchor==='use-materials')document.getElementById(anchor)?.scrollIntoView({block:'start'});
 }
 const current=()=>loader.cache.get(state.id)?.project||state.ideas.find(x=>x.id===state.id)||state.ideas[0];
 const demo=()=>loader.cache.get(state.id);
 const result=(idea=current())=>estimate(loader.cache.get(idea.id)?.project||idea,state.salary,state.settings[idea.id]||{});
 const projectURL=id=>new URL(`projects/${id}/`,root).href;
-function save(){try{localStorage.setItem('bankml-v1',JSON.stringify({settings:state.settings,readiness:state.readiness,compare:state.compare,theme:state.theme,hardware:state.hardware,palette:state.palette,bankMotion:state.bankMotion}))}catch{}}
+function save(){try{localStorage.setItem('bankml-v1',JSON.stringify({settings:state.settings,readiness:state.readiness,compare:state.compare,theme:state.theme,hardware:state.hardware,palette:state.palette}))}catch{}}
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('visible');setTimeout(()=>$('#toast').classList.remove('visible'),4200)}
 function theme(){document.documentElement.dataset.theme=state.theme;$('#theme-toggle').textContent=state.theme==='dark'?'☀':'☾';$('#theme-toggle').setAttribute('aria-label',state.theme==='dark'?'Включить светлую тему':'Включить тёмную тему')}
 function meta(i){const title=i?i.title+' · BankML':'BankML — от идеи с ИИ к понятному проекту',url=i?projectURL(i.id):root.href;document.title=title;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':title,'og:url':url,'og:description':i?.summary||'Практический справочник банковских ИИ-проектов: данные, ресурсы, команда и стоимость.'}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);if(i)document.querySelector('meta[property="og:image"]')?.setAttribute('content',new URL(`assets/social/${i.id}.png`,root).href)}
@@ -44,20 +46,20 @@ function tree(){
 }
 function render(){
  if(!state.ideas.length)return;const workspace=$('#workspace'),scroll=workspace.scrollTop,focus=document.activeElement?.id,selection=document.activeElement?.selectionStart,open=[...workspace.querySelectorAll('details[open]')].map(x=>[...x.classList].map(CSS.escape).join('.')).filter(Boolean);
- closeTerm(false);document.body.classList.toggle('home-mode',[...publicPages,'changes','print','method'].includes(state.view));
+ closeTerm(false);document.body.classList.toggle('home-mode',[...publicPages,'print'].includes(state.view));
  document.querySelectorAll('.topnav [data-page],.topnav [data-view]').forEach(x=>{const active=x.dataset.page===state.view||x.dataset.page==='home'&&state.view==='catalog'||x.dataset.view===state.view;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
  if(state.view==='home')workspace.innerHTML=homeView(state.ideas,state,searchIndex);
  else if(state.view==='scenarios')workspace.innerHTML=directoryView(state.ideas,state,searchIndex);
  else if(state.view==='banks')workspace.innerHTML=banksView(state.ideas);
  else if(state.view==='start')workspace.innerHTML=startView();
  else if(state.view==='glossary')workspace.innerHTML=glossaryView({query:state.glossaryQuery,category:state.glossaryCategory});
- else if(state.view==='hardware')workspace.innerHTML=hardwareView(state.ideas,state.hardware,{query:state.hardwareQuery,filter:state.hardwareFilter,limit:state.hardwareLimit});
+ else if(state.view==='hardware')workspace.innerHTML=hardwareView(state.ideas,state.hardware,{result:state.hardwareResult,query:state.hardwareQuery,filter:state.hardwareFilter,limit:state.hardwareLimit});
  else if(state.view==='catalog')workspace.innerHTML=demo()?catalogView(current(),result(),state,demo()):`<div class="workspace-heading"><h1>${esc(current().title)}</h1></div><div class="empty-state large"><h2>${state.demoError?'Не удалось загрузить пример':'Загружаем данные проекта'}</h2><p>${esc(state.demoError||'Загружается только выбранная карточка.')}</p>${state.demoError?'<button class="button primary" data-retry-demo>Повторить загрузку проекта</button>':''}</div>`;
  else if(state.view==='compare')workspace.innerHTML=compareView(state.compare.map(id=>loader.cache.get(id)?.project||state.ideas.find(x=>x.id===id)).filter(Boolean),result);
  else if(state.view==='changes')workspace.innerHTML=changesView();
  else if(state.view==='print'&&demo())workspace.innerHTML=printView(current(),demo(),result(),state,state.printFull);
  else workspace.innerHTML=methodView(state.salary);
- if(state.view!=='print')workspace.insertAdjacentHTML('beforeend',bankRibbon(state.ideas,state.bankMotion));
+ if(state.view!=='print')workspace.insertAdjacentHTML('beforeend',siteFooter());
  if(state.scenarioError)workspace.insertAdjacentHTML('afterbegin',`<p class="calculation-warning" role="alert">${esc(state.scenarioError)}</p>`);
  annotateTerms(workspace);workspace.scrollTop=scroll;for(const cls of open){const d=workspace.querySelector(`details.${cls}`);if(d)d.open=true}
  if(state.reveal){const target=workspace.querySelector(state.reveal==='team'?'.budget-team':'.quality-controls');if(target){target.open=true;state.reveal='';}}
@@ -98,7 +100,6 @@ document.addEventListener('click',async event=>{
  if(b.dataset.term){event.preventDefault();let context='';if(state.view==='catalog'&&demo())context=/Потенциал|высвобожд/i.test(b.parentElement.textContent)?`Потенциал времени в вашем расчёте: ${result().economics.releasedFte.toFixed(2)} FTE. Денежная экономия подтверждается отдельно.`:`Минимальная команда в вашем расчёте: ${result().team.min.people} участников, ${result().team.min.fte.toFixed(2)} FTE.`;openTerm(b.dataset.term,b,context);return;}
  if(b.hasAttribute('data-close-term')){closeTerm();return;}
  if(b.dataset.paletteChoice){state.palette=applyPalette(b.dataset.paletteChoice);save();$('#palette-panel').hidePopover();return;}
- if(b.hasAttribute('data-ribbon-motion')){state.bankMotion=!state.bankMotion;save();document.querySelectorAll('.bank-strip').forEach(x=>x.dataset.paused=String(!state.bankMotion));b.setAttribute('aria-pressed',String(!state.bankMotion));b.textContent=state.bankMotion?'Остановить движение':'Продолжить движение';return;}
  if(b.dataset.category){const c=b.dataset.category;state.open.has(c)?state.open.delete(c):state.open.add(c);tree()}
  if(b.dataset.idea)await select(b.dataset.idea);
  if(b.dataset.compare)await compare(b.dataset.compare);
@@ -119,10 +120,33 @@ document.addEventListener('click',async event=>{
  if(b.dataset.task){state.task=state.task===b.dataset.task?'all':b.dataset.task;state.limit=24;render();document.getElementById('scenario-catalog')?.scrollIntoView({block:'start'})}
  if(b.hasAttribute('data-reset-filters')){Object.assign(state,{search:'',task:'all',data:'all',technology:'all',topic:'all',type:'all',bank:'all',limit:24});$('#search').value='';$('#implementation-filter').value='all';$('#bank-filter').value='all';if(state.view==='scenarios')directoryURL();tree();render()}
  if(b.hasAttribute('data-more')){state.limit+=24;render()}
+ if(b.dataset.hardwareFilter){state.hardwareFilter=b.dataset.hardwareFilter;state.hardwareLimit=24;render()}
  if(b.hasAttribute('data-hardware-more')){state.hardwareLimit+=24;render()}
- if(b.hasAttribute('data-hardware-export')){const results=state.ideas.map(i=>hardwareFit(i,state.hardware));download(JSON.stringify({type:'BankML-hardware',version:1,inventory:state.hardware,scope:'Each project assessed separately; resource estimates, not measured production readiness',results:results.map(r=>({id:r.id,monthly:r.monthly,prototype:r.prototype,pilot:r.pilot,production:r.production,minGpu:r.minGpu,minCpu:r.minCpu,minRam:r.minRam,recommendedHosts:r.recommendedHosts,blockers:r.blockers}))},null,2),'application/json;charset=utf-8','bankml-hardware.json');}
+ if(b.hasAttribute('data-hardware-export')&&state.hardwareResult){
+  const inventory=state.hardwareResult;
+  const results=state.ideas.map(i=>hardwareFit(i,inventory));
+  download(JSON.stringify({type:'BankML-hardware',version:2,inventory,scope:'Предварительная оценка каждого проекта по отдельности',results:results.map(r=>({id:r.id,monthly:r.monthly,status:r.status,reason:r.reason,prototype:r.prototype,pilot:r.pilot,production:r.production,minGpu:r.minGpu,minCpu:r.minCpu,minRam:r.minRam,recommendedHosts:r.recommendedHosts,blockers:r.blockers}))},null,2),'application/json;charset=utf-8','bankml-hardware.json');
+ }
+});
+function hardwareDraft(form){
+ return normalizeHardware(Object.fromEntries(new FormData(form)));
+}
+document.addEventListener('submit',event=>{
+ if(event.target.id!=='hardware-form')return;
+ event.preventDefault();
+ state.hardware=hardwareDraft(event.target);
+ state.hardwareResult=state.hardware;
+ Object.assign(state,{hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24});
+ save();render();
+ const results=$('#hardware-results');
+ results?.focus({preventScroll:true});
+ results?.scrollIntoView({block:'start'});
 });
 document.addEventListener('input',event=>{
+ if(event.target.dataset.hardware&&state.hardwareResult){
+  const hint=$('#hardware-dirty');
+  if(hint)hint.hidden=JSON.stringify(hardwareDraft(event.target.form))===JSON.stringify(state.hardwareResult);
+ }
  if(['glossary-search','hardware-search','directory-search'].includes(event.target.id)){const id=event.target.id;if(id==='glossary-search')state.glossaryQuery=event.target.value.slice(0,160);else if(id==='hardware-search'){state.hardwareQuery=event.target.value.slice(0,160);state.hardwareLimit=24;}else{state.search=event.target.value.slice(0,160);directoryURL();}clearTimeout(searchTimer);searchTimer=setTimeout(()=>{render();if(id==='directory-search')ensureIndex()},160);return;}
  if(event.target.id==='home-search'){state.search=event.target.value.slice(0,160);state.limit=24;$('#search').value=state.search;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{tree();render();ensureIndex()},160);return}
  if(state.id&&updateEconomy(event,current(),result(),settings=>{state.settings[state.id]=settings;save();return result()}))annotateTerms($('.economic-results'));
@@ -130,8 +154,7 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
  const field=event.target,key=field.dataset.param;if(key&&state.id){state.settings[state.id]=normalizeSettings({...result().settings,[key]:field.value},current());save();render()}
  if(field.dataset.filter){state[field.dataset.filter]=field.value;state.limit=24;if(state.view==='scenarios')directoryURL();tree();render()}
- if(field.dataset.hardware){state.hardware=normalizeHardware({...state.hardware,[field.dataset.hardware]:field.value});save();render()}
- if(field.id==='hardware-filter'){state.hardwareFilter=field.value;render()}
+ if(field.dataset.hardware){state.hardware=hardwareDraft(field.form);save()}
  if(field.id==='glossary-category'){state.glossaryCategory=field.value;render()}
  if(field.hasAttribute('data-readiness')&&state.id){const rows=state.readiness[state.id]||Array(6).fill('unknown');rows[Number(field.dataset.readiness)]=field.value;state.readiness[state.id]=rows;save()}
 });

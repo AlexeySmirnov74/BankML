@@ -1,0 +1,252 @@
+.hardware-view {
+  max-width: 980px;
+}
+
+.hardware-view > h1 {
+  font-size: clamp(29px, 3.2vw, 42px);
+  line-height: 1.15;
+  margin: 16px 0;
+}
+
+.hardware-view > .idea-summary {
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 700px;
+}
+
+.hardware-input-card {
+  margin-top: 24px;
+}
+
+.hardware-input-card > h2,
+.hardware-result-section > h2 {
+  font-size: 24px;
+  line-height: 1.3;
+  margin: 0 0 20px;
+}
+
+.hardware-inputs {
+  align-items: end;
+  gap: 16px;
+}
+
+.hardware-advanced > summary,
+.hardware-rates > summary,
+.hardware-method > summary {
+  font-size: 16px;
+}
+
+.hardware-advanced > summary > span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.hardware-submit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.hardware-submit > .button {
+  min-width: 150px;
+  min-height: 46px;
+}
+
+#hardware-dirty {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.hardware-result-section {
+  margin-top: 36px;
+  scroll-margin-top: 110px;
+}
+
+.hardware-result-section > h2 {
+  margin-bottom: 12px;
+}
+
+.hardware-result-section > .hardware-inventory,
+.hardware-result-note {
+  font-size: 15px;
+  margin: 8px 0;
+  line-height: 1.55;
+}
+
+.hardware-result-note {
+  color: var(--muted);
+}
+
+.hardware-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 12px;
+}
+
+.hardware-filters .button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.hardware-filters .button[aria-pressed=true] {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: var(--soft-blue);
+}
+
+.hardware-filters strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.hardware-result-controls {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  margin: 20px 0 12px;
+}
+
+.hardware-group {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 22px 0;
+  background: var(--sheet);
+}
+
+.hardware-group > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 16px 20px;
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 14px 14px 0 0;
+}
+
+.hardware-group[data-hardware-status="ready"] > h3 {
+  background: var(--teal-soft);
+}
+
+.hardware-group > h3 span {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.hardware-group > .hardware-results {
+  display: block;
+  margin: 0;
+}
+
+.hardware-project {
+  padding: 18px 20px;
+  overflow-wrap: anywhere;
+}
+
+.hardware-project + .hardware-project {
+  border-top: 1px solid var(--line);
+}
+
+.hardware-project > h4 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+
+.hardware-project > p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 6px 0;
+}
+
+.hardware-project > .hardware-project-meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hardware-project > details {
+  margin-top: 8px;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.hardware-stage-resources {
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--paper);
+  margin: 12px 0;
+}
+
+.hardware-stage-resources > div {
+  display: grid;
+  grid-template-columns: minmax(170px, .75fr) minmax(0, 2fr);
+  gap: 8px;
+}
+
+.hardware-stage-resources > div + div {
+  margin-top: 8px;
+}
+
+.hardware-stage-resources dt {
+  font-weight: 650;
+}
+
+.hardware-stage-resources dd {
+  margin: 0;
+}
+
+@media (max-width: 850px) {
+  .hardware-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 570px) {
+  .hardware-input-card {
+    margin-top: 20px;
+    padding: 16px;
+  }
+
+  .hardware-input-card > h2 {
+    font-size: 21px;
+    margin-bottom: 14px;
+  }
+
+  .hardware-input-card > .hardware-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .hardware-input-card > .hardware-inputs > :first-child,
+  .hardware-input-card > .hardware-inputs > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .hardware-result-section {
+    scroll-margin-top: 128px;
+  }
+
+  .hardware-result-controls,
+  .hardware-stage-resources > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hardware-group > h3,
+  .hardware-project {
+    padding-inline: 14px;
+  }
+}

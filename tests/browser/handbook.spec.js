@@ -9,7 +9,17 @@ test('Передача сценария в новый браузер сохра�
  const encoded=Buffer.from(JSON.stringify(data)).toString('base64url'),context=await browser.newContext(),p=await context.newPage();await open(p,`/projects/employee-knowledge/#s=${encoded}`);await expect(p.locator('[data-econ=environment]')).toHaveValue('cpu');await expect(p.locator('input[type=number][data-econ=monthly]')).toHaveValue('12345');await p.locator('.content-tabs [data-tab=overview]').click();await expect(p.locator('[data-readiness="0"]')).toHaveValue('yes');await context.close();
 });
 test('Импорт настроек проверяет формат и не исполняет произвольные поля',async({page})=>{
- await open(page,'/projects/employee-knowledge/');await page.locator('#scenario-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'BankML-scenario',version:999,id:'employee-knowledge',settings:{monthly:123}}))});await expect(page.getByRole('alert')).toContainText('версия');await expect(page.locator('.demo-intro')).toBeVisible();
+ await open(page,'/projects/employee-knowledge/');
+ const importer=page.getByRole('button',{name:'Открыть сохранённый расчёт',includeHidden:true});
+ await expect(importer).toBeHidden();
+ await expect(page.locator('.project-toolbar a[data-page=glossary]')).toHaveCount(0);
+ await expect(page.locator('.project-heading .idea-labels')).toHaveCount(0);
+ await page.locator('.export-menu>summary').click();
+ const chooser=page.waitForEvent('filechooser');
+ await importer.click();
+ await (await chooser).setFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'BankML-scenario',version:999,id:'employee-knowledge',settings:{monthly:123}}))});
+ await expect(page.getByRole('alert')).toContainText('версия');
+ await expect(page.locator('.demo-intro')).toBeVisible();
 });
 test('Цена ошибки, диапазон и NPV пересчитываются без потери фокуса',async({page})=>{
  await open(page,'/projects/transaction-fraud-scoring/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('.economic-assumptions').last().locator('summary').click();await page.locator('[data-econ=errorEnabled]').check();const field=page.locator('[data-econ=modelFN]');await field.fill('10');await page.locator('[data-econ=costFN]').fill('1000');await expect(page.locator('.risk-costs')).toContainText('Потери с моделью');await expect(page.locator('.scenario-card')).toHaveCount(3);await expect(page.locator('.scenario-base')).toContainText('NPV');await field.fill('999');await page.locator('[data-econ=modelFP]').fill('10');await expect(page.locator('.economic-results [role=alert]')).toContainText('не может превышать');

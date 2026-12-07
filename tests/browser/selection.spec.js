@@ -15,15 +15,55 @@ test('Словоформы находят проекты, найденный р�
 test('Маршрут старта ведёт к данным и подбору ресурсов',async({page})=>{
  await open(page);await page.locator('.topnav [data-page=start]').click();await expect(page.locator('.start-route>li')).toHaveCount(5);await page.locator('.start-route [data-open-tab=data]').click();await expect(page.locator('.demo-stage')).not.toHaveCount(0);await page.goBack();await page.locator('.start-route [data-page=hardware]').click();await expect(page.locator('.hardware-input-card')).toBeVisible();
 });
-test('Подбор учитывает модель, размещение и неизвестную скорость; настройки сохраняются',async({page})=>{
- await open(page,'/hardware/');await page.locator('.hardware-advanced>summary').click();await page.locator('[data-hardware=model]').selectOption('72b');await expect(page.locator('.memory-panel')).toContainText('превышает');await page.locator('[data-hardware=perHost]').fill('4');await page.locator('[data-hardware=perHost]').press('Tab');await page.locator('[data-hardware=tp]').selectOption('4');await expect(page.locator('.memory-panel')).toContainText('укладывается');await page.locator('[data-hardware=hosts]').fill('2');await page.locator('[data-hardware=hosts]').press('Tab');await page.locator('[data-hardware=gpu]').selectOption('h200');await page.reload();await page.locator('body[data-ready=true]').waitFor();await expect(page.locator('[data-hardware=gpu]')).toHaveValue('h200');await expect(page.locator('[data-hardware=perHost]')).toHaveValue('4');await expect(page.locator('.hardware-project').first()).toContainText('замер');
+test('Подбор запускается по кнопке, учитывает модель и сохраняет оборудование', async ({page}) => {
+ await open(page, '/hardware/');
+ const calculate = page.getByRole('button', {name:'Рассчитать', exact:true});
+ const results = page.locator('#hardware-results');
+ await expect(results).toHaveCount(0);
+ await expect(page.locator('[data-hardware=cpu]')).toHaveValue('');
+ await page.locator('.hardware-advanced > summary').click();
+ await expect(page.locator('[data-hardware=model]')).toHaveValue('');
+ await page.locator('[data-hardware=model]').selectOption('72b');
+ await calculate.click();
+ await expect(results).toBeFocused();
+ await expect(page.locator('[data-hardware-status=insufficient]')).toContainText('Выбранная модель требует');
+ await page.locator('#hardware-filter-insufficient').click();
+ await expect(page.locator('#hardware-filter-insufficient')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.hardware-group')).toHaveCount(1);
+ await page.locator('[data-hardware=perHost]').fill('4');
+ await page.locator('[data-hardware=tp]').selectOption('4');
+ await expect(page.locator('#hardware-dirty')).toBeVisible();
+ await expect(results).toContainText('1 × RTX 3090');
+ await page.locator('[data-hardware=hosts]').fill('2');
+ await page.locator('[data-hardware=gpu]').selectOption('h200');
+ await page.locator('[data-hardware=mode]').selectOption('production');
+ await page.locator('[data-hardware=cpu]').fill('64');
+ await page.locator('[data-hardware=ram]').fill('256');
+ await page.locator('[data-hardware=ram]').press('Enter');
+ await expect(page.locator('[data-hardware-status=conditional]')).toContainText('Нужен замер скорости');
+ await expect(results).toContainText('8 × H200');
+ await page.reload();
+ await page.locator('body[data-ready=true]').waitFor();
+ await expect(page.locator('[data-hardware=gpu]')).toHaveValue('h200');
+ await expect(page.locator('[data-hardware=perHost]')).toHaveValue('4');
+ await expect(results).toHaveCount(0);
 });
 test('Четыре палитры сохраняются вместе с тёмной темой',async({page})=>{
  await open(page);const colors=[];for(const palette of['blue','emerald','indigo','graphite']){await page.locator('#palette-toggle').click();await page.locator(`[data-palette-choice=${palette}]`).click();await expect(page.locator('html')).toHaveAttribute('data-palette',palette);colors.push(await page.locator('.hero-actions .primary').evaluate(x=>getComputedStyle(x).backgroundColor));}expect(new Set(colors).size).toBe(4);await page.locator('#theme-toggle').click();await page.reload();await page.locator('body[data-ready=true]').waitFor();await expect(page.locator('html')).toHaveAttribute('data-palette','graphite');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });
-test('19 логотипов загружаются; панель останавливается и открывает проекты банка',async({page})=>{
- await open(page);const ribbon=page.locator('.bank-strip');await ribbon.scrollIntoViewIfNeeded();const logos=ribbon.locator('.bank-logo-group:not(.bank-copy) img');await expect(logos).toHaveCount(19);await logos.evaluateAll(imgs=>imgs.forEach(x=>x.loading='eager'));await expect.poll(()=>logos.evaluateAll(imgs=>imgs.every(x=>x.complete&&x.naturalWidth>0))).toBe(true);expect(await page.locator('.bank-track').evaluate(x=>getComputedStyle(x).animationName)).toBe('bank-drift-right');await ribbon.locator('[data-ribbon-motion]').click();await expect(ribbon).toHaveAttribute('data-paused','true');await ribbon.locator('.bank-logo-group:not(.bank-copy) a').filter({hasText:'ПСБ'}).focus();await page.keyboard.press('Enter');await expect(page.locator('.scenario-row')).toHaveCount(5);await expect(page.locator('[data-filter=bank]')).toHaveValue('ПСБ');
+test('Сквозной футер ведёт к текстовому списку банков и разделам справочника',async({page})=>{
+ await open(page,'/projects/employee-knowledge/');
+ const footer=page.locator('.site-footer');
+ await expect(footer.locator('a[data-page=hardware]')).toHaveAttribute('href','./hardware/');
+ await footer.locator('a[href="./method/#use-materials"]').click();
+ await expect(page).toHaveURL(/\/method\/#use-materials$/);
+ await expect(page.locator('#use-materials')).toBeVisible();
+ await footer.locator('[data-page=banks]').click();
+ await expect(page.locator('.bank-directory-card')).toHaveCount(19);
+ await expect(page.locator('.bank-strip, img[src*="assets/banks/"]')).toHaveCount(0);
+ await page.locator('.bank-directory-card').filter({has:page.getByRole('heading',{name:'ПСБ',exact:true})}).locator('[data-page=scenarios]').click();
+ await expect(page.locator('.scenario-row')).toHaveCount(5);
 });
-test('Уменьшение движения отключает анимацию; новые страницы читаются на телефоне',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});for(const path of['/','/hardware/','/glossary/?q=FTE','/banks/','/scenarios/','/start/']){await open(page,path);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);expect(await page.locator('.bank-track').evaluate(x=>getComputedStyle(x).animationName)).toBe('none');}await open(page,'/projects/employee-knowledge/');await page.locator('[data-term=fte]').first().click();await expect(page.locator('#term-popover')).toBeVisible();expect(await page.locator('#term-popover').evaluate(x=>x.getBoundingClientRect().right<=innerWidth)).toBe(true);
+test('Страницы справочника читаются на телефоне',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});for(const path of['/','/hardware/','/glossary/?q=FTE','/banks/','/scenarios/','/start/','/method/','/changes/']){await open(page,path);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);}await open(page,'/projects/employee-knowledge/');await page.locator('[data-term=fte]').first().click();await expect(page.locator('#term-popover')).toBeVisible();expect(await page.locator('#term-popover').evaluate(x=>x.getBoundingClientRect().right<=innerWidth)).toBe(true);
 });

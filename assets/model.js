@@ -99,8 +99,14 @@ export const num=(value,digits=0)=>new Intl.NumberFormat('ru-RU',{maximumFractio
 
 export function createBrief(idea,result,{title=idea.title,context='',goal=''}={}) {
   const {team,resources:r,settings:s}=result;
+  const source=idea.implementation;
+  const publication=source&&[
+    `[${source.sourceTitle}](${source.sourceUrl})`,
+    source.sourcePublisher||source.bank,
+    source.publishedAt?.split('-').reverse().join('.')
+  ].filter(Boolean).join(' · ');
   const lines=[`# ${title}`, '', 'Проектный brief · BankML · расчётная модель на 06.12.2026', '',
-    ...(idea.implementation?['## Опубликованный банковский кейс',`Банк: ${idea.implementation.bank}`,idea.implementation.evidence,`Источник: [${idea.implementation.sourceTitle}](${idea.implementation.sourceUrl})`,'Далее описывается проект-аналог: мощности, архитектура и ФОТ являются нашими оценками, а не внутренними данными банка.','']:[]),
+    ...(source?[`## Публичный пример · ${source.bank}`,publication,'',source.evidence,'','Дальше описан проект-аналог. Данные, архитектура и расчёты подготовлены BankML.','']:[]),
     '## Проблема и контекст', context||idea.problem,'','## Гипотеза решения',idea.solution,'','## Цель и измерение',
     goal||'Требуется определить исходное значение, целевое значение и период проверки.',...idea.outcomes.map(x=>`- ${x}`),'',
     '## Объём и данные',`- ${num(s.monthly)} ${idea.workload.unit}/месяц; пиковый коэффициент ${s.peak}; хранение ${s.retention} мес.; страниц на документ ${s.pages}.`,
