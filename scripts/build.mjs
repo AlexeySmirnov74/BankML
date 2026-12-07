@@ -45,7 +45,7 @@ await mkdir('dist/assets/projects-thumbnails',{recursive:true});
 await mkdir('dist/assets/pictograms',{recursive:true});
 await writeFile(`dist/assets/pictograms/${spriteVersion}.svg`,sprite);
 for(const [id,svg] of thumbnailFiles)await writeFile(`dist/assets/projects-thumbnails/${id}.svg`,svg);
-await cp('hosting/.htaccess','dist/.htaccess');await mkdir('dist/api',{recursive:true});await cp('server/health.php','dist/api/health.php');
+await cp('hosting/.htaccess','dist/.htaccess');
 for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await cp('data/'+name,'dist/data/'+name);
 for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
@@ -85,5 +85,5 @@ for(const page of publicNames){await mkdir(`dist/${page}`,{recursive:true});awai
 await writeFile('dist/404.html',htmlFor().replace('<title>','<title>Страница не найдена · '));
 await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+origin+'/</loc></url>'+publicNames.map(page=>`<url><loc>${origin}/${page}/</loc></url>`).join('')+ideas.map(i=>`<url><loc>${origin}/projects/${i.id}/</loc></url>`).join('')+'</urlset>\n');
 await writeFile('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
-await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,source:'REG.RU / Apache + PHP / dist',schemaVersion:1})+'\n');
+await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
 console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases, lazy full-text index and PNG previews.`);
