@@ -5,7 +5,7 @@ import{directoryView,banksView,startView,pageTitles,siteFooter}from'../assets/pa
 import{projectPictograms}from'./project-pictograms.mjs';
 import{llmView}from'../assets/llm-view.js';
 import{notFoundMetadata,projectPageMetadata,publicPageMetadata}from'../assets/page-metadata.js';
-import{renderPageHead,robotsText,sitemapXml}from'./site-seo.mjs';
+import{renderPageHead,sitemapXml}from'./site-seo.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const sourceIdeas=await read('data/ideas.json'),sourceDemos=await read('data/demos.json'),salary=await read('data/salaries.json');
 const llmCatalog=await read('data/llm-catalog.json');
@@ -50,7 +50,7 @@ await mkdir('dist/assets/projects-thumbnails',{recursive:true});
 await mkdir('dist/assets/pictograms',{recursive:true});
 await writeFile(`dist/assets/pictograms/${spriteVersion}.svg`,sprite);
 for(const [id,svg] of thumbnailFiles)await writeFile(`dist/assets/projects-thumbnails/${id}.svg`,svg);
-for (const name of ['.htaccess', 'yandex_f6809faba84c401e.html']) await cp(`hosting/${name}`, `dist/${name}`);
+for (const name of ['.htaccess', 'robots.txt', 'yandex_f6809faba84c401e.html']) await cp(`hosting/${name}`, `dist/${name}`);
 for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await cp('data/'+name,'dist/data/'+name);
 for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
@@ -90,6 +90,5 @@ await writeFile('dist/index.html',htmlFor());
 for(const page of publicNames.filter(page=>page!=='home')){await mkdir(`dist/${page}`,{recursive:true});await writeFile(`dist/${page}/index.html`,htmlFor(null,page));}
 await writeFile('dist/404.html',htmlFor(null,'notFound'));
 await writeFile('dist/sitemap.xml',sitemapXml(publicNames,ideas));
-await writeFile('dist/robots.txt',robotsText);
 await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
 console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases, lazy full-text index and PNG previews.`);

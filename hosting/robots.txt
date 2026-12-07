@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Clean-param: tab /projects/
+Sitemap: https://bankml.ru/sitemap.xml

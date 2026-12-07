@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pageTitles } from '../assets/pages.js';
 import { notFoundMetadata, projectPageMetadata, projectPageUrl, publicPageMetadata, publicPageUrl, socialMetadata } from '../assets/page-metadata.js';
-import { renderPageHead, robotsText, sitemapXml } from '../scripts/site-seo.mjs';
+import { renderPageHead, sitemapXml } from '../scripts/site-seo.mjs';
 
 const version = '2a0d028972daac39';
 const read = file => readFile(new URL('../' + file, import.meta.url), 'utf8');
 const template = await read('templates/index.html');
+const robotsText = await read('hosting/robots.txt');
 const ideas = JSON.parse(await read('data/ideas.json'));
 const pages = Object.keys(pageTitles);
 const jsonLd = html => JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
@@ -71,6 +72,7 @@ test('Sitemap включает только канонические стран�
   const urls = [...sitemapXml(pages, ideas).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   assert.deepEqual(urls, [...pages.map(publicPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))]);
   assert.ok(urls.every(url => !/[?#]|404\.html/.test(url)));
+  assert.match(robotsText, /^User-agent: \*\r?\nAllow: \/\r?$/m);
   assert.match(robotsText, /^Clean-param: tab \/projects\/$/m);
   assert.match(robotsText, /^Sitemap: https:\/\/bankml\.ru\/sitemap\.xml$/m);
   assert.doesNotMatch(robotsText, /^Disallow:/m);

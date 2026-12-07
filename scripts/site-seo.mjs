@@ -1,5 +1,5 @@
 import { safe } from '../assets/demo.js';
-import { projectPageUrl, publicPageUrl, siteOrigin, socialMetadata, structuredPageData } from '../assets/page-metadata.js';
+import { projectPageUrl, publicPageUrl, socialMetadata, structuredPageData } from '../assets/page-metadata.js';
 
 export function renderPageHead(template, metadata, content = {}) {
   return template.replace(/<head>([\s\S]*?)<\/head>/i, (_, head) => {
@@ -30,5 +30,3 @@ export function sitemapXml(pages, ideas) {
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...urls.map(url => `  <url><loc>${safe(url)}</loc></url>`), '</urlset>', ''].join('\n');
 }
-
-export const robotsText = `User-agent: *\nAllow: /\nClean-param: tab /projects/\nSitemap: ${siteOrigin}/sitemap.xml\n`;
