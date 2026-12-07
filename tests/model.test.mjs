@@ -30,6 +30,10 @@ test('Опубликованные кейсы имеют банк, точную 
   if(p.publishedAt){assert.match(p.publishedAt,/^\d{4}-\d{2}-\d{2}$/);assert.ok(p.publishedAt<=p.checkedAt);assert.ok(!Number.isNaN(new Date(p.publishedAt).valueOf()))}
  }
 });
+test('Оба кейса Уралсиба находятся в одной группе банка',()=>{
+ const ids=['ru-uralsib-meeting-secretary','ru-uralsib-business-contact-time'];
+ assert.deepEqual(ids.map(id=>ideas.find(idea=>idea.id===id)?.implementation?.bank),['Уралсиб','Уралсиб']);
+});
 test('Brief кейса сохраняет источник и отделяет оценку аналога от факта внедрения',()=>{
  const i=ideas.find(i=>i.id==='ru-vtb-contact-center-copilot');
  const text=createBrief(i,estimate(i,salaries));

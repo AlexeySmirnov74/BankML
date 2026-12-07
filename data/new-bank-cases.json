@@ -2120,9 +2120,9 @@
     }
   },
   {
-    "bank": "Банк Уралсиб",
+    "bank": "Уралсиб",
     "id": "ru-uralsib-business-contact-time",
-    "title": "Банк Уралсиб: выбор времени звонка клиенту МСБ",
+    "title": "Уралсиб: выбор времени звонка клиенту МСБ",
     "summary": "Применение модели для выбора удобного времени исходящего звонка действующему бизнес-клиенту.",
     "sourceTitle": "Банк Уралсиб использует технологии машинного обучения для эффективного контакта с бизнес-клиентами",
     "sourceUrl": "https://uralsib.ru/blog/bank-uralsib-ispolzuet-tekhnologii-mashinnogo-obucheniya-dlya-effektivnogo-kontakta-s-biznes-klientami",

@@ -3,7 +3,8 @@ import{estimate}from'../assets/model.js';import{guideFor,searchEntry}from'../scr
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),demos=read('data/demos.json'),salary=read('data/salaries.json'),full=ideas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id))}));
 test('Каждый сценарий публикуется со своей векторной пиктограммой',()=>{
  const catalog=read('dist/data/catalog.json');
- const sprite=fs.readFileSync(new URL('../dist/assets/project-pictograms.svg',import.meta.url),'utf8');
+ const spriteVersion=catalog[0].thumbnail.version;
+ const sprite=fs.readFileSync(new URL('../dist/assets/pictograms/'+spriteVersion+'.svg',import.meta.url),'utf8');
  const symbols=new Map([...sprite.matchAll(/<symbol id="([^"]+)" viewBox="0 0 64 64">([\s\S]*?)<\/symbol>/g)].map(([,id,art])=>[id,art]));
  const versions=new Set();
  for(const {id,thumbnail} of catalog){
@@ -15,7 +16,7 @@ test('Каждый сценарий публикуется со своей ве�
   assert.ok(symbols.has(id),id);
   assert.ok(image.includes(symbols.get(id)),id);
   const html=fs.readFileSync(new URL('../dist/projects/'+id+'/index.html',import.meta.url),'utf8');
-  assert.ok(html.includes('project-pictograms.svg?v='+thumbnail.version+'#'+id),id);
+  assert.ok(html.includes('/assets/pictograms/'+thumbnail.version+'.svg#'+id),id);
  }
  assert.equal(versions.size,1);
  assert.equal(symbols.size,ideas.length);

@@ -1,10 +1,10 @@
 import{test,expect}from'@playwright/test';
-import{scenarioCount}from'./catalog-fixture.js';
+import{scenarioCount,caseCount,bankCount}from'./catalog-fixture.js';
 async function open(page,path='/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 async function textDownload(d){let body='';for await(const chunk of await d.createReadStream())body+=chunk.toString();return body}
 test('Пиктограмма сценария загружается на телефоне и принимает цвета темы',async({page})=>{
  await page.setViewportSize({width:390,height:844});
- const sprite=page.waitForResponse(response=>new URL(response.url()).pathname==='/assets/project-pictograms.svg');
+ const sprite=page.waitForResponse(response=>/^\/assets\/pictograms\/[0-9a-f]{12}\.svg$/.test(new URL(response.url()).pathname));
  await open(page,'/scenarios/');
  expect((await sprite).ok()).toBe(true);
  await expect(page.locator('.scenario-row svg.project-thumbnail')).toHaveCount(scenarioCount);
@@ -17,7 +17,7 @@ test('Пиктограмма сценария загружается на тел
  await expect(pictogram).toBeInViewport();
  await expect(pictogram).toHaveAccessibleName(/инструкци/);
  const symbol=pictogram.locator('use');
- await expect(symbol).toHaveAttribute('href',/project-pictograms\.svg\?v=[0-9a-f]+#employee-knowledge$/);
+ await expect(symbol).toHaveAttribute('href',/\/assets\/pictograms\/[0-9a-f]{12}\.svg#employee-knowledge$/);
  await expect.poll(()=>symbol.evaluate(use=>use.getBBox().width)).toBeGreaterThan(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const colors=()=>pictogram.evaluate(svg=>{
@@ -33,6 +33,30 @@ test('Пиктограмма сценария загружается на тел
  expect(await colors()).not.toEqual(light);
  await page.setViewportSize({width:1280,height:844});
  expect(await pictogram.evaluate(svg=>svg.getBoundingClientRect().width)).toBe(150);
+});
+test('После публикации вся страница использует файлы актуальной сборки',async({page,request})=>{
+ const {contentVersion}=await (await request.get('/data/build-info.json')).json();
+ const resources=[];
+ page.on('request',req=>resources.push(new URL(req.url())));
+ await open(page);
+ await expect(page.locator('.hero-facts a strong')).toHaveText([scenarioCount,caseCount,bankCount].map(String));
+ const index=page.waitForResponse(response=>new URL(response.url()).pathname==='/data/search-index.json');
+ await page.locator('#home-search').fill('Q-DEMO-42');
+ expect((await index).ok()).toBe(true);
+ await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();
+ await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');
+ const symbol=page.locator('.project-lead svg.project-thumbnail use');
+ await expect.poll(()=>symbol.evaluate(use=>use.getBBox().width)).toBeGreaterThan(0);
+
+ const assets=resources.filter(({pathname})=>/\.(?:js|css|woff2)$/.test(pathname));
+ expect(assets.map(({pathname})=>pathname.split('/').pop())).toContain('handbook.js');
+ for(const {pathname} of assets)expect(pathname).toContain(`/assets/releases/${contentVersion}/`);
+ const data=resources.filter(({pathname})=>pathname.startsWith('/data/'));
+ expect(data.map(({pathname})=>pathname).sort()).toEqual([
+  '/data/catalog.json','/data/demos/employee-knowledge.json','/data/salaries.json','/data/search-index.json'
+ ]);
+ for(const {searchParams} of data)expect(searchParams.get('v')).toBe(contentVersion);
+ expect(resources.some(({pathname})=>pathname.endsWith('.webp'))).toBe(false);
 });
 test('Главная — справочник: без загрузки демо, выбор задачи и поиск внутри данных',async({page})=>{
  const demos=[];page.on('request',r=>{if(r.url().includes('/data/demos/'))demos.push(r.url())});await open(page);await expect(page.locator('.home-hero')).toBeVisible();await expect(page.locator('.task-card')).toHaveCount(6);expect(demos).toEqual([]);await page.locator('[data-task="Найти знания"]').click();await expect(page.locator('[data-filter=task]')).toHaveValue('Найти знания');await expect(page.locator('.case-card')).not.toHaveCount(0);await page.locator('[data-reset-filters]').click();await page.locator('#home-search').fill('Q-DEMO-42');await expect(page.locator('.case-card h3 a[data-project=employee-knowledge]')).toBeVisible();await expect(page.locator('.case-card:has(a[data-project=employee-knowledge]) .search-match')).toContainText('Исходные данные');await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();await expect(page.locator('.demo-intro')).toBeVisible();expect(demos).toHaveLength(1);

@@ -33,7 +33,7 @@ test('Мобильная схема, таблицы и форма не расш�
  await page.setViewportSize({width:390,height:844});await open(page);await expect(page.locator('h1')).toBeVisible();await expect(page.locator('.process-image-mobile')).toBeVisible();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('.content-tabs [data-tab=data]').click();await expect(page.locator('.demo-stage')).toHaveCount(5);expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);await page.locator('#menu-toggle').click();await expect(page.locator('#sidebar')).toHaveClass(/mobile-open/);await page.locator('#catalog-tree [data-idea=employee-knowledge]').click();await expect(page.locator('#sidebar')).not.toHaveClass(/mobile-open/);await page.locator('.project-actions [data-brief]').click();await expect(page.locator('#brief-dialog')).toBeVisible();expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
 });
 test('Ошибка загрузки и повторная попытка',async({page})=>{
- await page.route('**/data/catalog.json',r=>r.abort());await open(page);await expect(page.getByRole('heading',{name:'Не удалось открыть каталог'})).toBeVisible();await page.unroute('**/data/catalog.json');await page.locator('#retry-load').click();await expect(page.locator('.demo-intro')).toBeVisible();
+ const catalog=/\/data\/catalog\.json\?v=/;await page.route(catalog,r=>r.abort());await open(page);await expect(page.getByRole('heading',{name:'Не удалось открыть каталог'})).toBeVisible();await page.unroute(catalog);await page.locator('#retry-load').click();await expect(page.locator('.demo-intro')).toBeVisible();
 });
 test('Фильтры банка и типа выбирают кейсы из текущего каталога',async({page})=>{
  await open(page);

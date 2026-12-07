@@ -50,5 +50,5 @@ export function projectPictograms(ideas, designs) {
   ${content}
 </svg>\n`);
   }
-  return { sprite, thumbnails, files };
+  return { sprite, version, thumbnails, files };
 }

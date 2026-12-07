@@ -3,10 +3,12 @@ import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./g
 import{estimate,normalizeSettings,createBrief}from'./model.js';
 import{esc,icon,catalogView,compareView,methodView}from'./views.js';
 import{demoBrief,csvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
-import{updateEconomy}from'./economic-controller.js';import{createDemoLoader}from'./loader.js';
+import{updateEconomy}from'./economic-controller.js';import{createDemoLoader,dataUrl}from'./loader.js';
 import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}from'./search.js';
 import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'./scenario.js';
-const $=s=>document.querySelector(s),root=new URL('../',import.meta.url),loader=createDemoLoader(root);
+const $=s=>document.querySelector(s),root=new URL('/',document.baseURI);
+const version=$('meta[name=bankml-version]')?.content;
+const loader=createDemoLoader(root,fetch,version);
 let saved={};try{saved=JSON.parse(localStorage.getItem('bankml-v1')||localStorage.getItem('specai-v1')||'{}')}catch{}
 const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},readiness:saved.readiness&&typeof saved.readiness==='object'?saved.readiness:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:normalizeHardware(saved.hardware||{}),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:'',palette:normalizePalette(saved.palette)};
 const categories=['Клиенты','Операции','Риски','Корпоративный банк','Внутренние сервисы'];
@@ -19,7 +21,7 @@ function directoryURL(){const url=new URL('scenarios/',root);for(const key of fi
 function publicMeta(page){document.title=pageTitles[page]+(page==='home'?'':' · BankML');const url=new URL(page==='home'?'':page+'/',root).href;document.querySelector('link[rel=canonical]')?.setAttribute('href',url);for(const[k,v]of Object.entries({'og:title':document.title,'og:url':url}))document.querySelector(`meta[property="${k}"]`)?.setAttribute('content',v);}
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
  if(push){rememberLocation();history.pushState(null,'',url);}const params=new URL(url,root).searchParams;++state.selection;state.view=page;state.id=null;state.scenarioError='';state.reveal='';
- if(page==='scenarios'){Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production'].includes(params.get('type'))?params.get('type'):'all',bank:params.get('bank')||'all',task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
+ if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
  if(page==='glossary'){state.glossaryQuery=params.get('q')?.slice(0,160)||'';state.glossaryCategory=params.get('category')||'all';}
  if(page==='hardware')state.hardwareQuery=params.get('q')?.slice(0,160)||'';
  publicMeta(page);tree();render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');document.body.dataset.ready='true';if(page==='scenarios'&&state.search)ensureIndex();
@@ -81,7 +83,7 @@ async function route(){
  const id=state.ideas.some(i=>i.id===legacy)?legacy:path;if(state.ideas.some(i=>i.id===id))await select(id,legacy===id?'replace':'none',params.get('tab')||'overview');else {home(false);if(snapshot?.filters){Object.assign(state,snapshot.filters);tree();render();}if(snapshot){$('#workspace').scrollTop=snapshot.workspaceScroll||0;window.scrollTo(0,snapshot.windowY||0);}}
 }
 async function ensureIndex(){
- if(searchIndex.length)return;if(!indexPromise)indexPromise=fetch(new URL('data/search-index.json',root),{signal:AbortSignal.timeout(20000)}).then(r=>{if(!r.ok)throw Error('Индекс поиска недоступен');return r.json()}).then(data=>{searchIndex=data;tree();if(['home','scenarios'].includes(state.view))render()}).catch(e=>{indexPromise=null;toast(e.message)});await indexPromise;
+ if(searchIndex.length)return;if(!indexPromise)indexPromise=fetch(dataUrl('search-index.json',root,version),{signal:AbortSignal.timeout(20000)}).then(r=>{if(!r.ok)throw Error('Индекс поиска недоступен');return r.json()}).then(data=>{searchIndex=data;tree();if(['home','scenarios'].includes(state.view))render()}).catch(e=>{indexPromise=null;toast(e.message)});await indexPromise;
 }
 async function compare(id){if(state.compare.includes(id))state.compare=state.compare.filter(x=>x!==id);else if(state.compare.length<3)state.compare.push(id);else{toast('Можно сравнить до трёх идей');return}save();tree();render()}
 function openBrief(){if(!demo())return;$('#project-name').value=current().title;$('#project-context').value='';$('#project-goal').value='';$('#brief-dialog').showModal()}
@@ -172,7 +174,7 @@ window.addEventListener('hashchange',()=>{if(state.ideas.length)route()});window
 $('#term-popover').addEventListener('toggle',event=>{if(event.newState==='closed')closeTerm(false)});$('#workspace').addEventListener('scroll',positionTerm);window.addEventListener('scroll',positionTerm);window.addEventListener('resize',positionTerm);
  applyPalette(state.palette);theme();new ResizeObserver(([e])=>document.documentElement.style.setProperty('--header-height',e.target.getBoundingClientRect().height+'px')).observe($('.topbar'));
 try{
- const signal=AbortSignal.timeout(20000),responses=await Promise.all([fetch(new URL('data/catalog.json',root),{signal}),fetch(new URL('data/salaries.json',root),{signal})]);if(responses.some(r=>!r.ok))throw Error('Не удалось загрузить каталог');[state.ideas,state.salary]=await Promise.all(responses.map(r=>r.json()));
+ const signal=AbortSignal.timeout(20000),responses=await Promise.all([fetch(dataUrl('catalog.json',root,version),{signal}),fetch(dataUrl('salaries.json',root,version),{signal})]);if(responses.some(r=>!r.ok))throw Error('Не удалось загрузить каталог');[state.ideas,state.salary]=await Promise.all(responses.map(r=>r.json()));
  const {banks,caseCount}=catalogStats(state.ideas);
  state.compare=state.compare.filter(id=>state.ideas.some(x=>x.id===id));$('#bank-filter').innerHTML='<option value="all">Все банки</option>'+banks.map(bank=>`<option value="${esc(bank)}">${esc(bank)}</option>`).join('');
  const total=state.ideas.length;
