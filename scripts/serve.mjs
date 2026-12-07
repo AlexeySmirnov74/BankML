@@ -11,7 +11,11 @@ const server=http.createServer(async(req,res)=>{
     const rel=relative(base,path);
     if(rel==='..'||rel.startsWith(`..${sep}`)||rel.split(sep).some(x=>x.startsWith('.'))){res.writeHead(403);res.end();return;}
     if(!(await stat(path)).isFile())throw new Error('not file');
-    res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(await readFile(path));
+    const extension=extname(path);
+    const content=extension==='.html'
+      ? (await readFile(path,'utf8')).replace(/<!-- Yandex\.Metrika counter -->[\s\S]*?<!-- \/Yandex\.Metrika counter -->/,'')
+      : await readFile(path);
+    res.writeHead(200,{'Content-Type':types[extension]||'application/octet-stream','Cache-Control':'no-cache'});res.end(content);
   }catch{res.writeHead(404);res.end('Not found');}
 });
 server.listen(port,'127.0.0.1',()=>console.log(`BankML: http://127.0.0.1:${port}`));

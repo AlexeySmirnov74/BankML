@@ -22,7 +22,10 @@ for(const demo of sourceDemos){
 let health={};try{health=await read('.local/source-health.json')}catch{}
 const ideas=sourceIdeas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id)),thumbnail:thumbnails.get(i.id),...(health.results?.find(s=>s.url===i.implementation?.sourceUrl)?{sourceHealth:health.results.find(s=>s.url===i.implementation.sourceUrl)}:{})}));
 const searchIndex=ideas.map(i=>searchEntry(i,demos.find(d=>d.id===i.id),i.guide));
-const sourceTemplate=await readFile('templates/index.html','utf8');
+const sourceTemplate=(await readFile('templates/index.html','utf8')).replace(/\r\n?/g,'\n');
+const metrikaScript=sourceTemplate.match(/<!-- Yandex\.Metrika counter -->\s*<script type="text\/javascript">([\s\S]*?)<\/script>/)?.[1];
+if(!metrikaScript)throw new Error('Missing inline Yandex.Metrika counter');
+const metrikaHash=`'sha256-${createHash('sha256').update(metrikaScript).digest('base64')}'`;
 const frontendFiles=(await readdir('assets')).filter(f=>/\.(js|css|svg)$/.test(f)).sort();
 const fontFiles=(await readdir('assets/fonts')).sort().map(f=>'fonts/'+f);
 const publicIcons=['favicon.svg','favicon.ico','apple-touch-icon.png'];
@@ -35,6 +38,7 @@ hash.update(await readFile('scripts/social-previews.mjs'));
 const contentVersion=hash.digest('hex').slice(0,16);
 const releasePath=`assets/releases/${contentVersion}`;
 const template=sourceTemplate
+ .replace('__METRIKA_SCRIPT_HASH__',metrikaHash)
  .replaceAll(/((?:src|href)=")\.\/assets\//g,(_,attribute)=>attribute+`/${releasePath}/`)
  .replace('<head>',`<head>\n<meta name="bankml-version" content="${contentVersion}">`);
 const root=resolve(fileURLToPath(new URL('../',import.meta.url))),dist=resolve(root,'dist');if(dirname(dist)!==root||basename(dist)!=='dist')throw Error('Unsafe output');
@@ -50,7 +54,9 @@ await mkdir('dist/assets/projects-thumbnails',{recursive:true});
 await mkdir('dist/assets/pictograms',{recursive:true});
 await writeFile(`dist/assets/pictograms/${spriteVersion}.svg`,sprite);
 for(const [id,svg] of thumbnailFiles)await writeFile(`dist/assets/projects-thumbnails/${id}.svg`,svg);
-for (const name of ['.htaccess', 'robots.txt', 'yandex_f6809faba84c401e.html']) await cp(`hosting/${name}`, `dist/${name}`);
+const apacheConfig=await readFile('hosting/.htaccess','utf8');
+await writeFile('dist/.htaccess',apacheConfig.replace('__METRIKA_SCRIPT_HASH__',metrikaHash));
+for (const name of ['robots.txt', 'yandex_f6809faba84c401e.html']) await cp(`hosting/${name}`, `dist/${name}`);
 for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await cp('data/'+name,'dist/data/'+name);
 for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
