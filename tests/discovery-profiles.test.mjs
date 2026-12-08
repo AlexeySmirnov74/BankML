@@ -1,8 +1,25 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { bankBrief } from '../assets/bank-views.js';
 import { discoveryProfile } from '../assets/discovery-profiles.js';
 import { comparisonDelta, comparisonValue } from '../assets/discovery-comparison.js';
+import { estimate } from '../assets/model.js';
 import { validateComparisonMeasurement } from '../scripts/validate-discovery-comparisons.mjs';
+
+const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+const ideas = read('ideas'), salaries = read('salaries'), contracts = read('project-contracts');
+
+function projectMarkdown(id, settings) {
+  const idea = ideas.find(item => item.id === id);
+  return bankBrief(idea, estimate(idea, salaries, settings), contracts[id]);
+}
+
+function markdownSection(markdown, heading) {
+  const value = markdown.split(`### ${heading}\n`)[1]?.split(/\n#{2,3} /u)[0];
+  assert.ok(value, heading);
+  return value;
+}
 
 function outcome(idea, demo) {
   const { baseline, metrics } = discoveryProfile(idea, demo);
@@ -63,4 +80,37 @@ test('Сравнение считает процентные пункты и о�
   assert.throws(() => validateComparisonMeasurement({ unit: 'seconds', before: '1 месяц', after: 20 }, 'Несовместимые единицы'), /incompatible baseline/);
   assert.throws(() => validateComparisonMeasurement({ unit: 'percent', after: 101 }, 'Доля'), /invalid target/);
   assert.throws(() => validateComparisonMeasurement({ unit: 'percent', before: 80, after: 90, threshold: 'min' }, 'Оценка до порога'), /invalid bound/);
+});
+
+test('Markdown переносит сравнение пилота и время по текущим вводным', () => {
+  const assistant = projectMarkdown('client-knowledge-assistant', {
+    monthly: 60_000, messagesPerInquiry: 4, beforeMinutes: 12, afterMinutes: 3,
+    employees: 120, adoption: 0.6, eligibleShare: 1
+  });
+  const comparison = markdownSection(assistant, 'Как может измениться результат');
+  assert.ok(comparison.includes('| Показатель | До пилота | Цель пилота | Разница | Основание |'));
+  assert.ok(comparison.includes('| Время сотрудника на обращение | 12 мин | 3 мин | −75% | Из калькулятора'));
+  assert.ok(comparison.includes('| Полезные ответы с источником | 80% | 90% | +10 п. п. | Плановый ориентир'));
+  assert.match(comparison, /При охвате 9\s*000 из 15\s*000 обращений команда высвобождает около 1\s*350 ч в месяц/u);
+  assert.match(assistant, /Источник замера/u);
+
+  const employee = markdownSection(projectMarkdown('employee-knowledge'), 'Как может измениться результат');
+  assert.ok(employee.includes('| Показатель | До пилота | Цель пилота | Основание |'));
+  assert.ok(employee.includes('| Ответы, подтверждённые источником | Замерить до пилота | ≥90% | Плановый ориентир'));
+  assert.ok(!employee.includes('| Разница |'));
+});
+
+test('Markdown выводит опубликованные замеры со ссылкой и периодом, а разницу считает по двум значениям', () => {
+  const otp = markdownSection(projectMarkdown('ru-otp-collections-call-summary'), 'Результат из публикации');
+  assert.match(otp, /7 мин → 20 с/u);
+  assert.match(otp, /−95,2%/u);
+  assert.match(otp, /25 марта 2026 года/u);
+  assert.match(otp, /Один диалог с клиентом в процессе взыскания/u);
+  assert.match(otp, /https:\/\/www\.naumen\.ru\/events\/news\/7686\//u);
+
+  const gazprom = markdownSection(projectMarkdown('ru-gazprombank-aml-payment-ner'), 'Результат из публикации');
+  assert.match(gazprom, /Корректно извлечённые сущности[^\n]*90%/u);
+  assert.match(gazprom, /28 октября 2024 года/u);
+  assert.match(gazprom, /https:\/\/www\.gazprombank\.tech\/blog\/1217\//u);
+  assert.doesNotMatch(gazprom, /→|п\. п\.|[+−]\d/u);
 });

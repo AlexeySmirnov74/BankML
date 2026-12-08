@@ -157,8 +157,8 @@ export function catalogView(idea,e,state,demo){
          </div>
        </details>
      </div>
+     ${implementationView(idea.implementation,idea.sourceHealth,discoveryPublished[idea.id])}
    </div>
-   ${implementationView(idea.implementation,idea.sourceHealth,discoveryPublished[idea.id])}
  </div>
  <nav class="content-tabs" aria-label="Разделы сценария">${tabs.map(([id,label])=>`<button data-tab="${id}" ${state.tab===id?'aria-current="page"':''} class="${state.tab===id?'active':''}">${label}</button>`).join('')}</nav>
  <div class="tab-content" tabindex="-1">${projectTab(idea,e,state,demo)}</div>

@@ -4,6 +4,7 @@ import{launchPlanSection,launchPlanMarkdown}from'./launch-views.js';
 import{staffingMarkdown}from'./staffing-export.js';
 import{discoveryMarkdown,projectDiscovery}from'./discovery.js';
 import{discoveryPlanning}from'./discovery-view.js';
+import{projectComparison}from'./discovery-comparison.js';
 const block=(title,body,id)=>`<section class="content-card"${id?` id="${id}" tabindex="-1"`:''}><h2>${safe(title)}</h2>${body}</section>`;
 const items=a=>`<ul class="detail-list">${a.map(s=>`<li>${safe(s)}</li>`).join('')}</ul>`;
 const pct=n=>num(n*100,1)+'%';const envName={onprem:'On-Premise GPU',cpu:'CPU-only',cloud:'Корпоративное облако РФ'};
@@ -137,6 +138,7 @@ export function architectureBankView(i,r){const a=i.architecture_ru;return block
 export function complianceBankView(i){const c=i.compliance_bank_ru;return block('Комплаенс и ИБ банка РФ',`<p>${safe(c.legal_review)}</p>${[['Периметр',c.perimeter],['Персональные данные',c.personal_data],['Банковская тайна',c.bank_secrecy],['Применимость 115-ФЗ',c.aml_applicability],['Ролевой доступ',c.rbac],['Границы автономности',c.autonomy],['Основания выводов',c.evidence],[i.workload.llmShare>0?'Недоверенные документы':'Валидация входных данных',c.prompt_injection]].map(([k,v])=>`<div class="compliance-item"><h3>${k}</h3><p>${safe(v)}</p></div>`).join('')}<h3>Маскирование и псевдонимы</h3>${items(c.pii_controls)}<div class="table-scroll"><table><thead><tr><th>Метрика</th><th>Плановый порог</th><th>Как проверяем</th></tr></thead><tbody>${c.evals.map(m=>`<tr><td>${safe(m.metric)}</td><td>${safe(m.target)}</td><td>${safe(m.method)}</td></tr>`).join('')}</tbody></table></div><ul class="source-list">${c.references.map(s=>`<li><a href="${safe(s.url)}" target="_blank" rel="noopener noreferrer">${safe(s.title)}</a><span>Проверено ${s.checked_at}; применимость подтверждает банк.</span></li>`).join('')}</ul>`)}
 export function bankBrief(i,r,demo) {
  const e=r.economics,s=r.settings;
+ const discovery=projectDiscovery(i,demo);
  return [
   '', '## Банковский Business Case и ADR', i.attribution.disclaimer,
   `План зрелости · ${i.attribution.maturity.as_is} → ${i.attribution.maturity.to_be}. ${i.attribution.maturity.basis}`,
@@ -148,7 +150,7 @@ export function bankBrief(i,r,demo) {
   `ROI36 ${e.roi36===null?'не определён':pct(e.roi36)}. Окупаемость ${e.paybackMonths===null?'не достигается за 120 мес.':e.paybackMonths+' мес.'}.`,
   e.note,
   '', '## Команда и ФОТ', ...staffingMarkdown(r.staffing),
-  '', ...discoveryMarkdown(projectDiscovery(i,demo)),
+  '', ...discoveryMarkdown(discovery,projectComparison(i,discovery,r)),
   '', '## Discovery и условия остановки', i.discovery_nogo.why_ai_needed,
   ...i.discovery_nogo.stop_factors.map(f=>`- ${f.code} · ${f.condition}. ${f.reason}`),
   '', '## Этапы запуска и условия перехода', ...launchPlanMarkdown(i,demo,r.staffing),

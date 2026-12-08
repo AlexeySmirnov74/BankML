@@ -138,12 +138,44 @@
 }
 
 .project-heading .implementation-card {
-  max-width: 78ch;
-  margin-top: 20px;
+  min-width: 0;
+  margin-top: 14px;
   padding: 14px 18px;
   border-left-color: var(--blue);
   border-radius: 8px;
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 961px) {
+  .project-lead:has(> .implementation-card) {
+    grid-template-areas:
+      "title title"
+      "description description"
+      "actions actions"
+      "publication estimate";
+    grid-template-rows: auto auto auto auto;
+  }
+
+  .project-lead:has(> .implementation-card) > h1 {
+    grid-area: title;
+  }
+
+  .project-lead:has(> .implementation-card) > .idea-summary {
+    grid-area: description;
+  }
+
+  .project-lead:has(> .implementation-card) > .project-toolbar {
+    grid-area: actions;
+  }
+
+  .project-lead:has(> .implementation-card) > .project-budget-preview {
+    grid-area: estimate;
+    margin-top: 14px;
+  }
+
+  .project-lead > .implementation-card {
+    grid-area: publication;
+  }
 }
 
 .implementation-card h2 {

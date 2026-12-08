@@ -95,3 +95,32 @@ test('Проектные идеи доступны на отдельной ст�
   await page.reload();
   await expect(page.locator('.ideas-view .scenario-row')).toHaveCount(30);
 });
+
+for (const project of ['ru-raiffeisen-long-term-agent-context-memory', 'ru-sovcombank-personal-sales-scripts']) {
+  test(`Публикация и расчёт выровнены в шапке проекта ${project}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/projects/${project}/`);
+    await page.locator('body[data-ready=true]').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const toolbar = page.locator('.project-toolbar');
+    const publication = page.locator('.implementation-card');
+    const budget = page.locator('.project-budget-preview');
+    const sourceLink = await publication.locator('.source-button').getAttribute('href');
+    const sourceBox = await publication.boundingBox();
+    const budgetBox = await budget.boundingBox();
+    const actions = await toolbar.boundingBox();
+    expect(Math.abs(sourceBox.y - budgetBox.y)).toBeLessThan(2);
+    expect(sourceBox.y - (actions.y + actions.height)).toBeLessThanOrEqual(24);
+    expect(sourceBox.x + sourceBox.width).toBeLessThan(budgetBox.x);
+
+    await page.locator('.content-tabs [data-tab=data]').click();
+    await expect(publication.locator('.source-button')).toHaveAttribute('href', sourceLink);
+    await expect(budget).toBeVisible();
+
+    await page.setViewportSize({ width: 360, height: 820 });
+    const mobileSource = await publication.boundingBox();
+    const mobileBudget = await budget.boundingBox();
+    expect(mobileSource.y).toBeGreaterThanOrEqual(mobileBudget.y + mobileBudget.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+}
