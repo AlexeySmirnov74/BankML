@@ -1,4 +1,5 @@
 import{normalizeSettings}from'./model.js';
+import{quickEconomicsProjectId}from'./economics.js';
 const MAX=24000;
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
 export function scenarioFor(idea,settings,readiness){
@@ -17,6 +18,7 @@ export function validateScenario(value,idea){
   if(typeof defaults[key]==='string'&&typeof v!=='string')throw Error('Некорректное значение: '+key);
   raw[key]=v;
  }
+ if(idea.id===quickEconomicsProjectId&&raw.effectMode==='cash'&&!Object.hasOwn(raw,'quickCashBasis'))raw.effectMode='capacity';
  const normalized=normalizeSettings(raw,idea);for(const key of Object.keys(raw))if(normalized[key]!==raw[key])throw Error('Параметр за допустимым диапазоном: '+key);
  if(value.readiness!==undefined&&(!Array.isArray(value.readiness)||value.readiness.length>6||value.readiness.some(v=>!['yes','no','unknown'].includes(v))))throw Error('Некорректный чек-лист готовности.');
  return scenarioFor(idea,normalized,value.readiness);

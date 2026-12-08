@@ -93,7 +93,11 @@ export function estimate(idea,salaries,settings={}) {
   const resources=capacity(idea,normalized);
   const team=staffing(idea.teamProfile,salaries,normalized.salaryFactor);
   const projectStaffing=estimateStaffing(idea,salaries,normalized);
-  return {resources,team,staffing:projectStaffing,settings:normalized,economics:businessEconomics(idea,salaries,normalized,projectStaffing,resources),employerMonthly:{min:team.min.monthly*normalized.employerFactor,recommended:team.recommended.monthly*normalized.employerFactor}};
+  const economicsOptions=idea.id===quickEconomicsProjectId ? {
+    laborMonthly:Math.round(normalized.monthly/normalized.messagesPerInquiry),
+    technicalPerLaborUnit:normalized.messagesPerInquiry
+  } : undefined;
+  return {resources,team,staffing:projectStaffing,settings:normalized,economics:businessEconomics(idea,salaries,normalized,projectStaffing,resources,economicsOptions),employerMonthly:{min:team.min.monthly*normalized.employerFactor,recommended:team.recommended.monthly*normalized.employerFactor}};
 }
 
 export const money=value=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value);
@@ -143,4 +147,4 @@ export function createBrief(idea,result,{title=idea.title,context='',goal='',pre
     '- Какие решения остаются за человеком?','- Каковы реальные SLA, RTO/RPO и предел допустимой ошибки?','- Как выглядит один самостоятельный результат первой итерации?'];
   return lines.join('\n');
 }
-import{normalizeEconomics,businessEconomics,grossSalary}from'./economics.js';
+import{normalizeEconomics,businessEconomics,grossSalary,quickEconomicsProjectId}from'./economics.js';

@@ -46,7 +46,15 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
    expect(actual.check,i.id).toBe(stage.check);
    expect(actual.exception,i.id).toBe(stage.exception);
   }
-  await page.locator('[data-tab=economics]').click();await expect(page.locator('.economic-results')).toContainText('ROI за 36 месяцев');await expect(page.locator('[data-econ=environment]')).toBeVisible();
+  const quickEconomics=i.id==='client-knowledge-assistant';
+  await page.locator('[data-tab=economics]').click();
+  if(quickEconomics){
+   await expect(page.locator('#quick-economics-results')).toBeVisible();
+   await expect(page.locator('#quick-environment')).toBeVisible();
+  }else{
+   await expect(page.locator('.economic-results')).toContainText('ROI за 36 месяцев');
+   await expect(page.locator('[data-econ=environment]')).toBeVisible();
+  }
   await page.locator('[data-tab=quality]').click();
   await expect(page.locator('.acceptance-plan')).toBeVisible();
   await expect(page.locator('[data-metric-kind=outcome]')).toHaveCount(1);
@@ -54,6 +62,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
   await page.locator('.quality-controls>summary').click();await expect(page.locator('.control-list>article')).toHaveCount(d.technical.controls.length);await expect(page.locator('.tab-content')).toContainText('Контракты обмена');
   await page.locator('[data-tab=resources]').click();await expect(page.locator('.tab-content')).toContainText('CPU');await expect(page.locator('.hardware-presets>article')).toHaveCount(3);
   await page.locator('[data-tab=economics]').click();
+  if(quickEconomics)await page.locator('.quick-economics-team-details > summary').click();
   const staffing=page.locator('.budget-team[data-staffing]');
   await expect(staffing).toBeVisible();
   for(const [phase,label] of [['pilot','Минимальный пилот'],['operations','Промышленная эксплуатация']]){

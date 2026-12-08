@@ -12,6 +12,8 @@ import {additionalVideoUrl} from './source-video.js';
 import {sourceHealthNotice} from './source-health.js';
 import {relatedProjectsView} from './wizard.js';
 import {buildPilotPreparation} from './pilot-preparation.js';
+import {quickEconomicsProjectId} from './quick-economics-model.js';
+import {quickEconomicsTab} from './quick-economics-view.js';
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const pill=(text,cls='')=>`<span class="pill ${cls}">${esc(text)}</span>`;
 export const list=items=>`<ul class="detail-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -174,7 +176,7 @@ export function catalogView(idea,e,state,demo){
 export function projectTab(idea,e,state,demo){
  switch(state.tab){
   case 'overview': return guideOverview(idea,demo,e,state);
-  case 'economics': return staffingView(e)+economicsView(idea,e)+calculationSettings(idea,e);
+  case 'economics': return idea.id===quickEconomicsProjectId?quickEconomicsTab(idea,e,staffingView(e)):staffingView(e)+economicsView(idea,e)+calculationSettings(idea,e);
   case 'data': return dataView(idea,demo);
   case 'quality': return discoveryQuality(projectDiscovery(idea,demo))+demoQuality(idea,demo)+`<details class="quality-controls content-card"><summary>Контроль, риски, контракты и ИБ</summary>${complianceBankView(idea)}${demoControls(idea,demo)}</details>`;
   case 'controls': return complianceBankView(idea)+demoControls(idea,demo);

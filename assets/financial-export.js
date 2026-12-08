@@ -1,5 +1,6 @@
 import { parameterNames } from './handbook.js';
 import { buildXlsx } from './xlsx.js';
+import { quickEconomicsCashLabels } from './economics.js';
 
 const contours = { cpu: 'Только CPU', onprem: 'Собственный контур', cloud: 'Корпоративное облако' };
 const effectModes = { capacity: 'Пропускная способность', cash: 'Денежный эффект' };
@@ -46,6 +47,7 @@ function summaryRows(idea, { staffing: { pilot }, settings, economics }) {
   rows.push(
     [],
     ['Нагрузка в месяц', settings.monthly, idea.workload.unit],
+    ...(settings.messagesPerInquiry ? [['Обращений в месяц', Math.round(settings.monthly / settings.messagesPerInquiry), 'Для расчёта трудозатрат']] : []),
     ['Контур', contours[settings.environment] || settings.environment],
     ['Срок пилота, мес.', round2(pilot.months)],
     ['Команда пилота, FTE', round2(pilot.fte), `Выделено ${pilot.dedicatedPeople}, подключаются ${pilot.sharedPeople}`],
@@ -186,7 +188,7 @@ function resourceRows({ resources, settings, economics }) {
 
 function settingsRows(settings) {
   const rows = Object.entries(settings).map(([key, value]) => [
-    parameterNames[key] || key, effectModes[value] ?? contours[value] ?? value
+    parameterNames[key] || key, key === 'quickCashBasis' ? quickEconomicsCashLabels[value] ?? '—' : effectModes[value] ?? contours[value] ?? value
   ]);
   return [['Параметр расчёта', 'Значение'], ...rows];
 }
