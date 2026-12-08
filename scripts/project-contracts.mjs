@@ -16,6 +16,7 @@ const technicalKeys = [
   'inputContract', 'outputContract', 'automation', 'modelPlan', ...Object.keys(recordFields), 'dataPolicy', 'openDecisions', 'assurance',
 ];
 const types = ['string', 'integer', 'number', 'boolean', 'object', 'array', 'null'];
+const fieldKey = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 const exampleIds = /\b(?!(?:ISO|IEC|RFC|HTTP|UTF|TLS|C|R|AT)-)[A-Z]{1,18}-(?:(?:REF|DEMO|SAMPLE)-)?\d{2,}(?:[-/.]\d+)*\b/;
 const exampleVersion = /\b(?:case-\d+\.\d+|RISK-\d{4}Q[1-4]-v\d+|PL-(?:RISK|FTR)-\d+\.\d+)\b|(?:верси[а-яё]*|редакци[а-яё]*|пункт[а-яё]*|фрагмент[а-яё]*)\s+\d+\.\d+/i;
 const exampleDate = /\b(?:20\d{2}-\d{2}(?:-\d{2})?|\d{2}\.\d{2}\.20\d{2})(?:T\d{2}:\d{2})?\b/;
@@ -81,6 +82,7 @@ export function validateProjectContracts(ideas, contracts) {
       const keys = new Set();
       for (const column of artifact.columns) {
         checkKeys(column, columnKeys, `${location}.${column.key}`);
+        if (!fieldKey.test(column.key)) throw Error(`Field key must use English snake_case: ${location}.${column.key}`);
         if (keys.has(column.key) || column.type !== normalizeType(column.type)) throw Error(`Invalid or duplicated field: ${location}.${column.key}`);
         keys.add(column.key);
       }

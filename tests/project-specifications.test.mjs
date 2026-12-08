@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { artifactSchema, csvFor, demoBrief, demoControls, demoData, demoOverview, demoQuality } from '../assets/demo.js';
+import { validateProjectContracts } from '../scripts/project-contracts.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name + '.json', import.meta.url), 'utf8'));
 const ideas = read('ideas');
@@ -41,6 +42,21 @@ test('CSV и JSON Schema описывают рабочие поля', () => {
       assert.equal(csv.split(/\r?\n/).length, columns.length + 1, id);
       assert.ok(csv.includes('Поле') && csv.includes('Формат'), id);
     }
+  }
+});
+
+test('Ключ поля английский, подпись и описание остаются русскими', () => {
+  const id = 'ru-atb-loan-face-match';
+  const contract = structuredClone(contracts[id]);
+  const input = contract.artifacts.find(artifact => artifact.id === contract.technical.inputContract);
+  const selfie = input.columns.find(column => column.key === 'selfie_ref');
+  assert.equal(selfie.label, 'Ссылка на селфи');
+  assert.match(csvFor(input), /"selfie_ref";"Ссылка на селфи"/u);
+  assert.ok(Object.hasOwn(artifactSchema(input).properties, 'selfie_ref'));
+  validateProjectContracts([{ id }], { [id]: contract });
+  for (const invalid of ['селфи', 'selfie_', 'selfie__ref']) {
+    selfie.key = invalid;
+    assert.throws(() => validateProjectContracts([{ id }], { [id]: contract }), /Field key must use English snake_case/);
   }
 });
 

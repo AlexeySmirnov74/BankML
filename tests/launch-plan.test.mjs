@@ -51,7 +51,7 @@ test('Входные поля, испытания и возврат отлича
   assert.match(ocr[3], /реквизит.*изображением/);
   assert.match(ocr[4], /ручного ввода/);
   const forecast = projectPlan('ru-alfa-atm-cash-forecast').map(step => JSON.stringify(step));
-  assert.match(forecast[1], /остаток_на_начало_руб/);
+  assert.match(forecast[1], /opening_balance_rub/);
   assert.match(forecast[3], /backtest/);
   assert.match(forecast[4], /базовый расчёт по тому же срезу/);
   const ranking = projectPlan('ru-otp-recruitment-resume-search').map(step => JSON.stringify(step));
