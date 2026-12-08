@@ -43,6 +43,66 @@
   font-size: 15px;
 }
 
+.discovery-comparison {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.discovery-comparison h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.discovery-comparison p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.discovery-comparison .discovery-note {
+  font-size: 14px;
+}
+
+.discovery-comparison table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.discovery-comparison th,
+.discovery-comparison td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: inherit;
+  line-height: inherit;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.discovery-comparison th:first-child {
+  width: 44%;
+  text-align: left;
+}
+
+.discovery-comparison thead {
+  background: var(--paper);
+  color: var(--muted);
+}
+
+.discovery-comparison tbody th {
+  font-weight: 650;
+}
+
+.discovery-comparison td:last-child {
+  font-weight: 750;
+}
+
 .discovery-check {
   margin-top: 21px;
   padding-top: 16px;
@@ -143,6 +203,28 @@
   .discovery-check ul,
   .discovery-measures > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discovery-comparison {
+    padding: 12px;
+  }
+
+  .discovery-comparison table {
+    font-size: 12px;
+  }
+
+  .discovery-comparison th:first-child {
+    width: 38%;
+  }
+
+  .discovery-comparison thead th:nth-child(2),
+  .discovery-comparison thead th:nth-child(3) {
+    width: 18%;
+  }
+
+  .discovery-comparison th,
+  .discovery-comparison td {
+    padding: 8px 4px;
   }
 }
 

@@ -1,7 +1,44 @@
 import { safe } from './demo.js';
 import { metricKinds } from './discovery.js';
+import { quickEconomicsProjectId } from './economics.js';
+import { num } from './model.js';
+import { createQuickEconomicsDraft } from './quick-economics-model.js';
 
-export function discoveryOverview(idea, demo, discovery) {
+function signedChange(value, unit, digits = 0) {
+  const magnitude = num(Math.abs(value), digits);
+  const sign = magnitude === '0' ? '' : value < 0 ? '−' : '+';
+  return `${sign}${magnitude}${unit}`;
+}
+
+function clientKnowledgeComparison(idea, result) {
+  const { settings, economics } = result;
+  const { beforeMinutes, afterMinutes, monthlyInquiries } = createQuickEconomicsDraft(idea, settings);
+  const { releasedHours, riskVolume } = economics;
+  const timeChange = (afterMinutes - beforeMinutes) / beforeMinutes * 100;
+  const hours = num(Math.abs(releasedHours), 1);
+  let workloadChange = 'нагрузка на команду прежняя';
+  if (releasedHours > 0) workloadChange = `команда высвобождает около ${hours} ч в месяц`;
+  if (releasedHours < 0) workloadChange = `команде потребуется около ${hours} дополнительных часов в месяц`;
+
+  const rows = [
+    ['Полезные ответы с источником', '80%', '90%', '+10 п. п.'],
+    ['Повтор по теме за 7 дней', '18%', '12%', '−6 п. п.'],
+    ['Время сотрудника на обращение', `${num(beforeMinutes, 3)} мин`, `${num(afterMinutes, 3)} мин`, signedChange(timeChange, '%', 1)]
+  ];
+
+  return `<section class="discovery-comparison" aria-labelledby="pilot-comparison-heading">
+    <h3 id="pilot-comparison-heading">Как может измениться результат</h3>
+    <p class="discovery-note">Доли — ориентиры для пилота. Активное время сотрудника берём из калькулятора.</p>
+    <table aria-labelledby="pilot-comparison-heading">
+      <thead><tr><th scope="col">Показатель</th><th scope="col">Без ИИ</th><th scope="col">С ИИ</th><th scope="col">Разница</th></tr></thead>
+      <tbody>${rows.map(([label, before, after, change]) => `<tr><th scope="row">${safe(label)}</th><td>${before}</td><td>${after}</td><td>${change}</td></tr>`).join('')}</tbody>
+    </table>
+    <p class="discovery-comparison-impact">При охвате <strong>${num(riskVolume, 1)} из ${num(monthlyInquiries)} обращений</strong> ${workloadChange}.</p>
+    <p class="discovery-note">Все 100 тестовых вопросов без источника должны получить отказ или уйти специалисту.</p>
+  </section>`;
+}
+
+export function discoveryOverview(idea, demo, discovery, result) {
   const { primary, metrics, verification } = discovery;
   const indicators = [primary, metrics.find(metric => metric.kind === 'guardrail')].filter(Boolean);
   const current = discovery.current || (idea.implementation ? discovery.baseline : idea.problem || demo?.context || discovery.baseline);
@@ -14,6 +51,7 @@ export function discoveryOverview(idea, demo, discovery) {
     ${proposed ? `<div><dt>Предлагаемый процесс</dt><dd>${safe(proposed)}</dd></div>` : ''}
   </dl>
   ${verification ? `<p class="discovery-verification"><strong>Что проверить в результате.</strong> ${safe(verification)}</p>` : ''}
+  ${idea.id === quickEconomicsProjectId ? clientKnowledgeComparison(idea, result) : ''}
   <div class="discovery-check">
     <h3>Что проверить на пилоте</h3>
     <ul>${indicators.map(({kind, name}) => `<li><span>${metricKinds[kind]}</span><strong>${safe(name)}</strong></li>`).join('')}</ul>

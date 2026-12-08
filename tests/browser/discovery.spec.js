@@ -48,3 +48,38 @@ test('Опубликованный результат GeoAutoML указан р�
   await expect(quality).toContainText('Исходные значения, период проверки и пороги');
   await expect(quality).not.toContainText('с месяца до 10 дней');
 });
+
+test('Обзор помощника сравнивает качество, повторные обращения и время из калькулятора', async ({ page }) => {
+  const url = '/projects/client-knowledge-assistant/';
+  await page.setViewportSize({ width: 320, height: 800 });
+  const html = await (await page.request.get(url)).text();
+  expect(html).toContain('Как может измениться результат');
+
+  await page.goto(url);
+  await page.locator('body[data-ready=true]').waitFor();
+  const change = page.locator('#project-change');
+  const table = change.getByRole('table', { name: 'Как может измениться результат' });
+  await expect(table.getByRole('row', { name: /Полезные ответы с источником/u }).getByRole('cell')).toHaveText(['80%', '90%', '+10 п. п.']);
+  await expect(table.getByRole('row', { name: /Повтор по теме/u }).getByRole('cell')).toHaveText(['18%', '12%', '−6 п. п.']);
+  const time = table.getByRole('row', { name: /Время сотрудника/u }).getByRole('cell');
+  await expect(time).toHaveText(['6 мин', '2 мин', '−66,7%']);
+  await expect(change.locator('.discovery-comparison-impact')).toContainText(/35\s*000 из 50\s*000 обращений.*2\s*333,3 ч в месяц/u);
+  expect(await table.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(await table.evaluate(element => element.clientWidth));
+
+  await page.locator('.content-tabs [data-tab=economics]').click();
+  await page.locator('#quick-beforeMinutes').fill('10');
+  await page.locator('#quick-afterMinutes').fill('5');
+  await page.locator('#quick-economics-submit').click();
+  await page.locator('.content-tabs [data-tab=overview]').click();
+  await expect(time).toHaveText(['10 мин', '5 мин', '−50%']);
+  await expect(change.locator('.discovery-comparison-impact')).toContainText(/2\s*916,7 ч в месяц/u);
+
+  await change.getByRole('button', { name: 'Как измерить' }).click();
+  const quality = page.getByRole('region', { name: 'Метрики пилота' });
+  await expect(quality).toContainText('полным семидневным окном наблюдения');
+  await expect(quality).toContainText('100 вопросов без доступного основания');
+
+  await page.goto('/projects/employee-knowledge/');
+  await page.locator('body[data-ready=true]').waitFor();
+  await expect(table).toHaveCount(0);
+});
