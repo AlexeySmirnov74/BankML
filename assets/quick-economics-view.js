@@ -2,6 +2,7 @@ import { safe } from './demo.js';
 import { compactMoney, money, num } from './model.js';
 import { createQuickEconomicsDraft } from './quick-economics-model.js';
 import { quickEconomicsCashLabels } from './economics.js';
+import { quickEconomicsHasCash } from './quick-economics-feedback.js';
 
 const environments = {
   onprem: 'Свой контур с GPU',
@@ -9,6 +10,7 @@ const environments = {
   cloud: 'Корпоративное облако',
 };
 const formId = 'quick-economics-form';
+const feedback = target => `<section id="quick-feedback-${target}" class="quick-economics-feedback" data-quick-feedback role="status" hidden></section>`;
 
 function amount(value) {
   if (value === 0) return '0 ₽';
@@ -17,7 +19,7 @@ function amount(value) {
 
 function input(key, label, value, { min = 0, max, step = 'any', linked = false, advanced = false, percent = false } = {}) {
   return `<label for="quick-${key}">${safe(label)}
-    <input id="quick-${key}" name="${key}" type="number" value="${safe(value)}" min="${min}" ${max === undefined ? '' : `max="${max}"`} step="${step}"${linked || advanced ? ` form="${formId}"` : ''}${advanced ? ' data-quick-setting' : ''}${percent ? ' data-quick-percent' : ''} aria-describedby="quick-error-${key}">
+    <input id="quick-${key}" name="${key}" type="number" data-quick-label="${safe(label)}" value="${safe(value)}" min="${min}" ${max === undefined ? '' : `max="${max}"`} step="${step}"${linked || advanced ? ` form="${formId}"` : ''}${advanced ? ' data-quick-setting' : ''}${percent ? ' data-quick-percent' : ''} aria-describedby="quick-error-${key}">
     <small class="quick-economics-error" id="quick-error-${key}" data-quick-error="${key}"></small>
   </label>`;
 }
@@ -81,8 +83,8 @@ function cashFlow(e, discountRate) {
 export function quickEconomicsResults(idea, r) {
   const e = r.economics, s = r.settings;
   const flow = createQuickEconomicsDraft(idea, s);
-  const cashEstimate = (s.effectMode === 'cash' && s.quickCashBasis && s.realizationRate > 0) || e.direct !== 0 || e.riskBenefit !== 0;
-  const cash = cashEstimate && e.valid ? `${amount(e.annualBenefit)} / год` : 'Не оценён';
+  const cashEstimate = quickEconomicsHasCash(r);
+  const cash = cashEstimate ? `${amount(e.annualBenefit)} / год` : 'Не оценён';
   return `<section id="quick-economics-results" class="quick-economics-results" aria-labelledby="quick-result-heading" tabindex="-1">
     <h3 id="quick-result-heading">Плановая оценка</h3>
     <dl class="quick-economics-metrics">
@@ -95,7 +97,7 @@ export function quickEconomicsResults(idea, r) {
     ${costChart(e)}
     <div class="quick-economics-cash-result"><span>Денежный эффект до расходов эксплуатации</span><strong data-quick-metric="cash">${cash}</strong></div>
     ${s.effectMode === 'cash' && s.quickCashBasis ? `<p class="quick-economics-note">${safe(quickEconomicsCashLabels[s.quickCashBasis])} · ${num(s.realizationRate * 100, 1)}% резерва времени.</p>` : ''}
-    ${cashEstimate && e.valid ? cashFlow(e, s.discountRate) : ''}
+    ${cashEstimate ? cashFlow(e, s.discountRate) : ''}
   </section>`;
 }
 
@@ -125,7 +127,8 @@ function advancedFields(s) {
       ${adv('cpuDecode', 'CPU, выходных токенов/с', 10000, 'any', false, .1)}
       ${adv('discountRate', 'Дисконтирование, % в год', 100, 'any', true)}
     </div></fieldset>
-    <button class="button secondary" type="submit" form="${formId}">Применить вводные</button>
+    <button class="button secondary" type="submit" id="quick-economics-submit-advanced" data-quick-action="advanced" form="${formId}">Применить вводные</button>
+    ${feedback('advanced')}
   </details>`;
 }
 
@@ -138,23 +141,24 @@ function monetaryFields(fields, s) {
   return `<details class="quick-economics-money"${cash || s.impactEnabled ? ' open' : ''}>
     <summary>Посчитать денежный эффект</summary>
     <p>Укажите, какие оплачиваемые часы или расходы действительно изменятся.</p>
-    <label class="quick-economics-check"><input form="${formId}" name="effectMode" type="checkbox" value="cash"${cash ? ' checked' : ''}> Учесть снижение расходов на ФОТ</label>
+    <label class="quick-economics-check"><input id="quick-effectMode" form="${formId}" name="effectMode" type="checkbox" data-quick-label="Учесть снижение расходов на ФОТ" value="cash"${cash ? ' checked' : ''}> Учесть снижение расходов на ФОТ</label>
     <fieldset id="quick-cash-fields"${cash ? '' : ' disabled'}><legend>Основание и доля снижения ФОТ</legend><div class="quick-economics-fields">
       <label for="quick-cashBasis">За счёт какого решения меняются расходы
-        <select id="quick-cashBasis" name="cashBasis" form="${formId}" aria-describedby="quick-error-cashBasis"><option value="">Выберите основание</option>${options(quickEconomicsCashLabels, fields.cashBasis)}</select>
+        <select id="quick-cashBasis" name="cashBasis" data-quick-label="Основание снижения расходов на ФОТ" form="${formId}" aria-describedby="quick-error-cashBasis"><option value="">Выберите основание</option>${options(quickEconomicsCashLabels, fields.cashBasis)}</select>
         <small class="quick-economics-error" id="quick-error-cashBasis" data-quick-error="cashBasis"></small>
       </label>
       ${linkedInput('realizationRatePct', 'Доля резерва времени, которая снизит расходы, %', fields.realizationRatePct, { min: 0, max: 100 })}
     </div></fieldset>
     <details class="quick-economics-direct"><summary>Учесть отдельный прямой эффект</summary>
-      <label class="quick-economics-check"><input form="${formId}" name="impactEnabled" type="checkbox" data-quick-setting${s.impactEnabled ? ' checked' : ''}> Добавить подтверждаемое снижение других расходов или прирост маржи</label>
+      <label class="quick-economics-check"><input id="quick-impactEnabled" form="${formId}" name="impactEnabled" type="checkbox" data-quick-label="Учесть отдельный прямой эффект" data-quick-setting${s.impactEnabled ? ' checked' : ''}> Добавить подтверждаемое снижение других расходов или прирост маржи</label>
       <div class="quick-economics-fields">
         ${input('baselineLoss', 'База прямого эффекта, ₽/мес.', s.baselineLoss, { max: 1e12, advanced: true })}
         ${input('lossReduction', 'Снижение расходов или прирост маржи, %', numInput(s.lossReduction * 100), { max: 100, advanced: true, percent: true })}
         ${input('impactAttribution', 'Доля эффекта, относимая к проекту, %', numInput(s.impactAttribution * 100), { max: 100, advanced: true, percent: true })}
       </div>
     </details>
-    <button class="button secondary" type="submit" form="${formId}">Рассчитать денежный эффект</button>
+    <button class="button secondary" type="submit" id="quick-economics-submit-money" data-quick-action="money" form="${formId}">Рассчитать денежный эффект</button>
+    ${feedback('money')}
   </details>`;
 }
 
@@ -168,14 +172,14 @@ export function quickEconomicsTab(idea, r, staffingDetails) {
           <div class="quick-economics-fields">
             ${input('monthlyInquiries', 'Обращений в месяц', fields.monthlyInquiries, { max: 1e9, step: 1 })}
             <label for="quick-environment">Где запускаем
-              <select id="quick-environment" name="environment" aria-describedby="quick-error-environment">${options(environments, fields.environment)}</select>
+              <select id="quick-environment" name="environment" data-quick-label="Где запускаем" aria-describedby="quick-error-environment">${options(environments, fields.environment)}</select>
               <small class="quick-economics-error" id="quick-error-environment" data-quick-error="environment"></small>
             </label>
             ${input('beforeMinutes', 'Минут на обращение сейчас', fields.beforeMinutes, { min: .001, max: 10000 })}
             ${input('afterMinutes', 'Минут с ИИ и проверкой сотрудником', fields.afterMinutes, { max: 10000 })}
           </div>
           <p class="quick-economics-note">Для расчёта мощностей используем ${num(fields.messagesPerInquiry, 2)} сообщ. на обращение. Это допущение можно изменить в дополнительных вводных.</p>
-          <div class="quick-economics-actions"><button class="button primary" type="submit" id="quick-economics-submit">Рассчитать</button><p id="quick-economics-status" role="status"></p></div>
+          <div class="quick-economics-actions"><button class="button primary" type="submit" id="quick-economics-submit" data-quick-action="main">Рассчитать</button><p id="quick-economics-status" role="status"></p>${feedback('main')}</div>
         </form>
         ${quickEconomicsResults(idea, r)}
       </div>

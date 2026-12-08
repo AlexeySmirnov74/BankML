@@ -56,6 +56,25 @@ test('Быстрый расчёт виден сразу, подробный со
   await expect(messages).toHaveText(/150\s*000 сообщений/u);
   await expect(inquiries).toHaveText(/50\s*000 обращений/u);
   await expect(results.locator('[data-quick-metric=hours]')).toContainText(/2\s*333[,.]3/u);
+  const feedback = assumptions.locator('#quick-feedback-advanced');
+  await expect(feedback).toHaveAttribute('data-state', 'success');
+  const costChange = feedback.locator('[data-quick-delta=tco]');
+  await expect(costChange).toContainText(/стоимость за три года/iu);
+  const costBefore = costChange.locator('[data-quick-before]');
+  const costAfter = costChange.locator('[data-quick-after]');
+  await expect(costBefore).toContainText(/\d.*₽/u);
+  await expect(costAfter).toContainText(/\d.*₽/u);
+  await expect(costAfter).not.toHaveText(await costBefore.innerText());
+  const messageChange = feedback.locator('[data-quick-delta=messages]');
+  await expect(messageChange.locator('[data-quick-before]')).toHaveText(/100\s*000/u);
+  await expect(messageChange.locator('[data-quick-after]')).toHaveText(/150\s*000/u);
+  const inputs = feedback.locator('details.quick-feedback-inputs');
+  await inputs.locator(':scope > summary').click();
+  const ratioChange = inputs.locator('[data-quick-input-change=messagesPerInquiry]');
+  await expect(ratioChange).toBeVisible();
+  await expect(ratioChange).toContainText(/сообщений на обращение/iu);
+  await expect(ratioChange.locator('[data-quick-before]')).toHaveText('2');
+  await expect(ratioChange.locator('[data-quick-after]')).toHaveText('3');
 });
 
 test('Изменения нагрузки, времени и контура применяются по кнопке', async ({ page }) => {
@@ -64,7 +83,7 @@ test('Изменения нагрузки, времени и контура пр
   const before = form.locator('[name=beforeMinutes]');
   const after = form.locator('[name=afterMinutes]');
   const environment = form.locator('[name=environment]');
-  const status = form.getByRole('status');
+  const status = form.locator('#quick-economics-status');
   const hours = results.locator('[data-quick-metric=hours]');
   const tco = results.locator('[data-quick-metric=tco]');
 
@@ -72,8 +91,14 @@ test('Изменения нагрузки, времени и контура пр
   await expect(status).toContainText('Есть изменения');
   await expect(hours).toContainText(/2\s*333[,.]3/u);
   await calculate.click();
-  await expect(status).toContainText('Расчёт обновлён');
   await expect(hours).toContainText(/1\s*750/u);
+  const feedback = form.locator('#quick-feedback-main');
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute('data-state', 'success');
+  await expect(feedback).toContainText('Расчёт обновлён');
+  const hoursChange = feedback.locator('[data-quick-delta=hours]');
+  await expect(hoursChange.locator('[data-quick-before]')).toContainText(/2\s*333[,.]3/u);
+  await expect(hoursChange.locator('[data-quick-after]')).toContainText(/1\s*750/u);
 
   const appliedTco = await tco.innerText();
   await monthly.fill('54321');
@@ -94,6 +119,76 @@ test('Изменения нагрузки, времени и контура пр
   await expect(hours).toHaveText(savedHours);
 });
 
+test('Ошибки в дополнительных вводных сохраняют расчёт, черновик и место на странице', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { panel, results } = await openPrototype(page);
+  const initial = await results.innerText();
+  const assumptions = panel.locator('details.quick-economics-assumptions');
+  await assumptions.locator(':scope > summary').click();
+
+  const invalidFields = ['messagesPerInquiry', 'salaryFactor', 'buildMonths'];
+  const fields = [...invalidFields, 'employees'];
+  for (const name of fields) await assumptions.locator(`[name=${name}]`).fill('0');
+  const apply = assumptions.getByRole('button', { name: 'Применить вводные' });
+  await apply.evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await apply.click();
+
+  const feedback = assumptions.locator('#quick-feedback-advanced');
+  await expect(feedback).toHaveAttribute('role', 'status');
+  await expect(feedback).toHaveAttribute('data-state', 'error');
+  await expect(feedback).toContainText('Расчёт не изменился');
+  await expect(feedback).toContainText(/\b3\b/u);
+  await expect(feedback.getByRole('link')).toHaveCount(3);
+  const ratioLink = feedback.locator('a[data-quick-fix=messagesPerInquiry]');
+  await expect(ratioLink).toBeVisible();
+  await expect(ratioLink).toHaveAccessibleName(/сообщений на обращение/iu);
+  await expect(feedback.getByRole('link', { name: /множитель окладов/iu })).toBeVisible();
+  await expect(feedback.getByRole('link', { name: /длительность пилота/iu })).toBeVisible();
+  await expect(results).toHaveText(initial, { useInnerText: true });
+  for (const name of fields) await expect(assumptions.locator(`[name=${name}]`)).toHaveValue('0');
+  for (const name of invalidFields) {
+    const field = assumptions.locator(`[name=${name}]`);
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).not.toBeFocused();
+  }
+  await expect(assumptions.locator('[name=employees]')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(apply).toBeInViewport();
+  await expect(feedback).toBeInViewport();
+
+  const ratio = assumptions.locator('[name=messagesPerInquiry]');
+  await ratioLink.click();
+  await expect(ratio).toBeFocused();
+  await expect(ratio).toBeInViewport();
+});
+
+test('Цена облака в собственном контуре сохраняется с сообщением о прежних показателях', async ({ page }) => {
+  const { panel, form, results } = await openPrototype(page);
+  await expect(form.locator('[name=environment]')).toHaveValue('onprem');
+  const initial = await results.innerText();
+  const assumptions = panel.locator('details.quick-economics-assumptions');
+  await assumptions.locator(':scope > summary').click();
+  const cloudBase = assumptions.locator('[name=cloudBase]');
+  await expect(cloudBase).toHaveValue('150000');
+  await cloudBase.fill('250000');
+  await assumptions.getByRole('button', { name: 'Применить вводные' }).click();
+
+  const feedback = assumptions.locator('#quick-feedback-advanced');
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute('data-state', 'success');
+  await expect(feedback).toContainText('Итоговые показатели остались прежними');
+  await expect(feedback).toContainText(/учитываются при выборе корпоративного облака/iu);
+  await expect(feedback.locator('[data-quick-delta]')).toHaveCount(0);
+  const inputs = feedback.locator('details.quick-feedback-inputs');
+  await inputs.locator(':scope > summary').click();
+  const cloudChange = inputs.locator('[data-quick-input-change=cloudBase]');
+  await expect(cloudChange).toBeVisible();
+  await expect(cloudChange).toContainText(/фиксированная плата за облако/iu);
+  await expect(cloudChange.locator('[data-quick-before]')).toHaveText(/150\s*000/u);
+  await expect(cloudChange.locator('[data-quick-after]')).toHaveText(/250\s*000/u);
+  await expect(results).toHaveText(initial, { useInnerText: true });
+  await expect(cloudBase).toHaveValue('250000');
+});
+
 test('Денежный график появляется после расчёта с явно заданной долей', async ({ page }) => {
   const { panel, results } = await openPrototype(page);
   const cashFlow = results.locator('[data-quick-cashflow]');
@@ -106,6 +201,7 @@ test('Денежный график появляется после расчёт
   const realization = money.locator('[name=realizationRatePct]');
   const basis = money.locator('[name=cashBasis]');
   const calculateCash = money.getByRole('button', { name: 'Рассчитать денежный эффект', exact: true });
+  const feedback = money.locator('#quick-feedback-money');
   await expect(realization).toBeDisabled();
   await money.locator('[name=effectMode][value=cash]').check();
   await expect(realization).toBeVisible();
@@ -114,6 +210,9 @@ test('Денежный график появляется после расчёт
   await basis.selectOption('overtime');
   await calculateCash.click();
   await expect(money.locator('[data-quick-error=realizationRatePct]')).toBeVisible();
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute('data-state', 'error');
+  await expect(feedback).toContainText('Расчёт не изменился');
   await expect(cash).toHaveText(initialCash);
   await expect(cashFlow).toBeHidden();
   await expect(results.locator('[data-quick-cost-chart]')).toBeVisible();
@@ -127,9 +226,14 @@ test('Денежный график появляется после расчёт
 
   await basis.selectOption('overtime');
   await calculateCash.click();
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute('data-state', 'success');
   await expect(cashFlow.getByRole('img', { name: /денежный поток в рублях/iu })).toBeVisible();
   await expect(cash).not.toHaveText(initialCash);
   await expect(cash).toContainText(/\d.*₽/u);
+  const cashChange = feedback.locator('[data-quick-delta=cash]');
+  await expect(cashChange.locator('[data-quick-before]')).toHaveText(initialCash);
+  await expect(cashChange.locator('[data-quick-after]')).toContainText(/\d.*₽\s*\/\s*год/u);
   await expect(results.locator('[data-quick-cost-chart]')).toBeVisible();
 });
 

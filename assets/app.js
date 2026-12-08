@@ -1,11 +1,12 @@
 import{normalizePalette,applyPalette}from'./appearance.js';
 import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
 import{bankFromSlug}from'./bank-directory.js';
-import{estimate,normalizeSettings,createBrief,num,compactMoney}from'./model.js';
+import{estimate,normalizeSettings,createBrief}from'./model.js';
 import{esc,icon,catalogView,projectTab,compareView,methodView}from'./views.js';
 import{demoBrief,csvFor,sampleCsvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
 import{updateEconomy}from'./economic-controller.js';import{createDemoLoader,dataUrl}from'./loader.js';
 import{estimateQuickEconomics,quickEconomicsProjectId}from'./quick-economics-model.js';
+import{quickEconomicsErrors,quickEconomicsChanges}from'./quick-economics-feedback.js';
 import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}from'./search.js';
 import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'./scenario.js';
 import{llmView}from'./llm-view.js';
@@ -237,9 +238,30 @@ function switchProjectTab(trigger){
  }
  trackMetrikaPage();
 }
+function showQuickFeedback(action,state,html,buttonPosition){
+ const workspace=$('#workspace'),pageScroll=getComputedStyle(workspace).overflowY==='visible';
+ const scroller=pageScroll?document.scrollingElement:workspace;
+ const feedback=document.getElementById(`quick-feedback-${action}`);
+ for(const section of workspace.querySelectorAll('[data-quick-feedback]')){
+  if(section!==feedback){section.hidden=true;section.replaceChildren();}
+ }
+ feedback.dataset.state=state;
+ feedback.hidden=false;
+ feedback.innerHTML=html;
+ if(buttonPosition){
+  const button=document.getElementById(buttonPosition.id);
+  if(button)scroller.scrollTop+=button.getBoundingClientRect().top-buttonPosition.top;
+ }
+ const bottom=pageScroll?window.innerHeight:workspace.getBoundingClientRect().bottom;
+ const heading=feedback.querySelector('h4');
+ const excess=heading.getBoundingClientRect().bottom+12-bottom;
+ if(excess>0)scroller.scrollTop+=excess;
+}
 function submitQuickEconomics(form,submitter){
  if(state.id!==quickEconomicsProjectId||!demo())return;
- const previous=result(),settings={...previous.settings},raw=Object.fromEntries(new FormData(form));
+ const idea=current(),previous=result(),settings={...previous.settings},raw=Object.fromEntries(new FormData(form));
+ const action=submitter?.dataset.quickAction||'main';
+ const buttonPosition=submitter?.id?{id:submitter.id,top:submitter.getBoundingClientRect().top}:null;
  const errors={};
  raw.effectMode=raw.effectMode||'capacity';
  for(const field of form.elements){
@@ -248,7 +270,7 @@ function submitQuickEconomics(form,submitter){
   if(field.type==='checkbox')settings[field.name]=field.checked;
   else if(field.value!=='')settings[field.name]=Number(field.value)/(field.hasAttribute('data-quick-percent')?100:1);
  }
- const next=estimateQuickEconomics(current(),state.salary,settings,raw);
+ const next=estimateQuickEconomics(idea,state.salary,settings,raw);
  Object.assign(errors,next.errors);
  const status=$('#quick-economics-status');
  for(const output of document.querySelectorAll('[data-quick-error]')){
@@ -258,26 +280,16 @@ function submitQuickEconomics(form,submitter){
   if(message)field?.setAttribute('aria-invalid','true');else field?.removeAttribute('aria-invalid');
  }
  if(Object.keys(errors).length){
-  status.textContent='Уточните отмеченные вводные. Предыдущий расчёт сохранён.';
-  const field=form.elements.namedItem(Object.keys(errors)[0]);
-  for(let detail=field?.closest('details');detail;detail=detail.parentElement.closest('details'))detail.open=true;
-  field?.focus();
+  status.textContent='Вводные пока не применены.';
+  showQuickFeedback(action,'error',quickEconomicsErrors(form,errors),buttonPosition);
   return;
  }
+ const changes=quickEconomicsChanges(form,idea,previous,next.estimate);
  state.settings[state.id]=next.estimate.settings;
  save();
- const advanced=submitter&&!form.contains(submitter);
  render();
- const updated=next.estimate.economics,old=previous.economics,changes=[];
- const time=updated.releasedHours-old.releasedHours,total=updated.tco36-old.tco36;
- if(Math.abs(time)>=.05)changes.push(`Резерв времени ${time>0?'+':'−'}${num(Math.abs(time),1)} ч/мес.`);
- if(Math.abs(total)>=500)changes.push(`Стоимость за три года ${total>0?'+':'−'}${compactMoney(Math.abs(total))}.`);
- $('#quick-economics-status').textContent=['Расчёт обновлён.',...changes].join(' ');
- const results=$('#quick-economics-results');
- if(advanced||results.getBoundingClientRect().top>=window.innerHeight-48){
-  results.focus({preventScroll:true});
-  results.scrollIntoView({block:'start',behavior:'instant'});
- }
+ if(action!=='main')$('#quick-economics-status').textContent='Расчёт обновлён.';
+ showQuickFeedback(action,'success',changes,buttonPosition);
 }
 function home(push=true){showPage('home',root.href,push)}
 async function select(id,historyMode='push',tab='overview'){
@@ -314,6 +326,15 @@ async function importScenario(value,push=true){
  const data=await loader.load(value.id),valid=validateScenario(value,data.project);state.settings[value.id]=valid.settings;save();await select(value.id,push?'push':'none');state.tab='economics';render();toast('Параметры сценария применены. Проверьте вводные расчёта.');
 }
 document.addEventListener('click',async event=>{
+ const quickFix=event.target.closest('a[data-quick-fix]');
+ if(quickFix){
+  event.preventDefault();
+  const field=document.getElementById(quickFix.hash.slice(1));
+  for(let detail=field?.closest('details');detail;detail=detail.parentElement.closest('details'))detail.open=true;
+  field?.focus({preventScroll:true});
+  field?.scrollIntoView({block:'center',behavior:'instant'});
+  return;
+ }
  if(event.target.closest('.skip-link')&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
   event.preventDefault();
   $('#workspace').focus();
@@ -467,11 +488,12 @@ document.addEventListener('submit',event=>{
 });
 document.addEventListener('input',event=>{
  if(event.target.form?.id==='quick-economics-form'){
-  if(event.target.name==='effectMode')$('#quick-cash-fields').disabled=!event.target.checked;
-  event.target.removeAttribute('aria-invalid');
-  const error=document.getElementById(`quick-error-${event.target.name}`);
+  const field=event.target;
+  if(field.name==='effectMode')$('#quick-cash-fields').disabled=!field.checked;
+  field.removeAttribute('aria-invalid');
+  const error=document.getElementById(`quick-error-${field.name}`);
   if(error)error.textContent='';
-  $('#quick-economics-status').textContent='Есть изменения. Нажмите «Рассчитать», чтобы обновить итог.';
+  $('#quick-economics-status').textContent='Есть изменения. Примените вводные, чтобы обновить итог.';
   return;
  }
  if(event.target.dataset.portfolioNote&&state.portfolio.includes(event.target.dataset.portfolioNote)){
