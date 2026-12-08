@@ -16,14 +16,14 @@ function amount(value) {
   return value < 0 ? `−${compactMoney(-value)}` : compactMoney(value);
 }
 
-export function quickBudgetPreview({ economics: e, settings: s }, visible) {
+export function quickBudgetPreview({ economics: e, settings: s }) {
   const costs = [
     ['pilot', 'Команда пилота', e.buildCost],
     ['launch', e.infraCapex > 0 ? 'Переход и закупка' : 'Переход в эксплуатацию', e.transitionCost + e.infraCapex],
     ['operations', 'Эксплуатация в месяц', e.opex],
     ['tco', 'Всего за три года', e.tco36]
   ];
-  return `<section class="project-budget-preview" aria-labelledby="project-budget-preview-heading"${visible ? '' : ' hidden'}>
+  return `<section class="project-budget-preview" aria-labelledby="project-budget-preview-heading">
     <div class="project-budget-heading">
       <h2 id="project-budget-preview-heading">Плановая оценка</h2>
       <button class="project-budget-link" type="button" data-tab="economics" data-tab-target="budget-calculator">К расчёту</button>

@@ -219,8 +219,6 @@ function switchProjectTab(trigger){
    annotateTerms(panel);
    const related=workspace.querySelector('.project-related');
    if(related)related.hidden=next!=='overview';
-   const budgetPreview=workspace.querySelector('.project-budget-preview');
-   if(budgetPreview)budgetPreview.hidden=next!=='overview';
    for(const button of tabs.querySelectorAll('[data-tab]')){
     const active=button.dataset.tab===next;
     button.classList.toggle('active',active);

@@ -47,7 +47,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
    expect(actual.exception,i.id).toBe(stage.exception);
   }
   const quickEconomics=i.id==='client-knowledge-assistant';
-  await page.locator('[data-tab=economics]').click();
+  await page.locator('.content-tabs [data-tab=economics]').click();
   if(quickEconomics){
    await expect(page.locator('#quick-economics-results')).toBeVisible();
    await expect(page.locator('#quick-environment')).toBeVisible();
@@ -61,7 +61,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
   await expect(page.locator('.quality-metric')).toHaveCount(0);
   await page.locator('.quality-controls>summary').click();await expect(page.locator('.control-list>article')).toHaveCount(d.technical.controls.length);await expect(page.locator('.tab-content')).toContainText('Контракты обмена');
   await page.locator('[data-tab=resources]').click();await expect(page.locator('.tab-content')).toContainText('CPU');await expect(page.locator('.hardware-presets>article')).toHaveCount(3);
-  await page.locator('[data-tab=economics]').click();
+  await page.locator('.content-tabs [data-tab=economics]').click();
   if(quickEconomics)await page.locator('.quick-economics-team-details > summary').click();
   const staffing=page.locator('.budget-team[data-staffing]');
   await expect(staffing).toBeVisible();

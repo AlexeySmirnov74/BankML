@@ -158,7 +158,7 @@ export function catalogView(idea,e,state,demo){
      <h1>${esc(idea.title)}</h1>
      ${overviewFirst?'':projectThumbnail(idea,true)}
      <p class="idea-summary">${esc(idea.summary)}</p>
-     ${overviewFirst?quickBudgetPreview(e,state.tab==='overview')+toolbar:''}
+     ${overviewFirst?quickBudgetPreview(e)+toolbar:''}
    </div>
    ${implementationView(idea.implementation,idea.sourceHealth,discoveryPublished[idea.id])}
    ${overviewFirst?'':toolbar}

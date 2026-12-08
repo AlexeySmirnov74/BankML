@@ -487,7 +487,7 @@
     scroll-margin-top: calc(var(--header-height, 64px) + 10px);
   }
 }
-.project-lead:has(> .project-budget-preview:not([hidden])) {
+.project-lead:has(> .project-budget-preview) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(285px, 33%, 355px);
   grid-template-rows: auto auto 1fr;
@@ -573,7 +573,7 @@
 }
 
 @media (max-width: 960px) {
-  .project-lead:has(> .project-budget-preview:not([hidden])) {
+  .project-lead:has(> .project-budget-preview) {
     display: block;
   }
 

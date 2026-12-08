@@ -16,7 +16,7 @@ async function openPrototype(page) {
   };
 }
 
-test('Оценка в шапке показывает сохранённый расчёт и открывает калькулятор', async ({ page }) => {
+test('Оценка в шапке доступна на всех вкладках, обновляется и открывает калькулятор', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(overviewUrl);
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
@@ -34,9 +34,18 @@ test('Оценка в шапке показывает сохранённый р�
   const title = await page.locator('.project-lead h1').boundingBox();
   expect(desktop.x).toBeGreaterThan(title.x + title.width);
 
+  const tabs = page.locator('.content-tabs');
+  for (const tab of ['data', 'resources', 'economics', 'quality', 'requirements', 'overview']) {
+    const control = tabs.locator(`[data-tab=${tab}]`);
+    await control.click();
+    await expect(control).toHaveAttribute('aria-current', 'page');
+    await expect(preview).toBeInViewport();
+    await expect(amount('tco')).toHaveText('30,15 млн ₽');
+  }
+
   await preview.getByRole('button', { name: 'К расчёту' }).click();
   await expect(page).toHaveURL(prototypeUrl);
-  await expect(preview).toBeHidden();
+  await expect(preview).toBeVisible();
   await expect(page.locator('#budget-calculator')).toBeFocused();
   await page.locator('#quick-monthlyInquiries').fill('20000');
   await page.locator('#quick-environment').selectOption('cloud');
@@ -45,11 +54,12 @@ test('Оценка в шапке показывает сохранённый р�
   for (const key of ['pilot', 'operations', 'tco']) {
     adjusted[key] = await page.locator(`[data-quick-metric=${key}]`).innerText();
   }
-  await page.locator('.content-tabs [data-tab=overview]').click();
   await expect(context).toHaveText(/Корпоративное облако · 40\s*000 сообщений\/мес\./u);
   for (const [key, value] of Object.entries(adjusted)) await expect(amount(key)).toHaveText(value);
   await expect(preview.getByText('Переход в эксплуатацию', { exact: true })).toBeVisible();
   await expect(amount('launch')).toHaveText('1,14 млн ₽');
+  await preview.getByRole('button', { name: 'К расчёту' }).click();
+  await expect(page.locator('#budget-calculator')).toBeFocused();
 
   await page.setViewportSize({ width: 320, height: 800 });
   await page.reload();
@@ -59,6 +69,16 @@ test('Оценка в шапке показывает сохранённый р�
   const intro = await page.locator('.project-lead .idea-summary').boundingBox();
   expect(mobile.y).toBeGreaterThanOrEqual(intro.y + intro.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.goto(`${overviewUrl}?tab=resources`);
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await expect(tabs.locator('[data-tab=resources]')).toHaveAttribute('aria-current', 'page');
+  await expect(amount('tco')).toHaveText(adjusted.tco);
+  await page.locator('.calculation-settings > summary').click();
+  await page.locator('#param-monthly').fill('62000');
+  await page.locator('#param-monthly').press('Tab');
+  await expect(context).toHaveText(/Корпоративное облако · 62\s*000 сообщений\/мес\./u);
+  await expect(amount('tco')).not.toHaveText(adjusted.tco);
 
   await page.goto('/projects/employee-knowledge/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
