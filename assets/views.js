@@ -159,7 +159,7 @@ export function catalogView(idea,e,state,demo){
    </div>
  </div>
  <nav class="content-tabs" aria-label="Разделы сценария">${tabs.map(([id,label])=>`<button data-tab="${id}" ${state.tab===id?'aria-current="page"':''} class="${state.tab===id?'active':''}">${label}</button>`).join('')}</nav>
- <div class="tab-content">${projectTab(idea,e,state,demo)}</div>
+ <div class="tab-content" tabindex="-1">${projectTab(idea,e,state,demo)}</div>
  <p class="demo-estimate-heading">Плановая оценка при текущих настройках</p>
  <div class="estimate-strip">
    <div>${icon('database')}<span>ПОТОК<strong>${num(e.settings.monthly)} / мес.</strong></span></div>
@@ -168,10 +168,10 @@ export function catalogView(idea,e,state,demo){
    <div><span class="ruble-icon">₽</span><span>ФОТ ЗА ПИЛОТ<strong>${staffing.gross}</strong></span></div>
  </div>
  ${idea.implementation?.bank?`<nav class="project-bank-footer" aria-label="Кейсы банка">${bankCasesLink(idea.implementation.bank,`Все кейсы · ${idea.implementation.bank}`)}</nav>`:''}
- ${state.tab==='overview'&&state.ideas?.length?relatedProjectsView(state.ideas,idea):''}`;
+ ${state.ideas?.length?`<div class="project-related"${state.tab==='overview'?'':' hidden'}>${relatedProjectsView(state.ideas,idea)}</div>`:''}`;
 }
 
-function projectTab(idea,e,state,demo){
+export function projectTab(idea,e,state,demo){
  switch(state.tab){
   case 'overview': return guideOverview(idea,demo,e,state);
   case 'economics': return staffingView(e)+economicsView(idea,e)+calculationSettings(idea,e);

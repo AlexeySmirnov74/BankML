@@ -2,7 +2,7 @@ import{normalizePalette,applyPalette}from'./appearance.js';
 import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
 import{bankFromSlug}from'./bank-directory.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
-import{esc,icon,catalogView,compareView,methodView}from'./views.js';
+import{esc,icon,catalogView,projectTab,compareView,methodView}from'./views.js';
 import{demoBrief,csvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
 import{updateEconomy}from'./economic-controller.js';import{createDemoLoader,dataUrl}from'./loader.js';
 import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}from'./search.js';
@@ -156,12 +156,18 @@ function tree(){
  }).join('')||'<p class="empty-state">Ничего не найдено.</p>';
  $('#compare-badge').textContent=state.compare.length;
 }
+function expandedDetailClasses(container){
+ return [...container.querySelectorAll('details[open]')].map(detail=>[...detail.classList].map(CSS.escape).join('.')).filter(Boolean);
+}
+function restoreExpandedDetails(container,classes){
+ for(const name of classes){const detail=container.querySelector(`details.${name}`);if(detail)detail.open=true;}
+}
 function render(){
  if(!state.ideas.length)return;
  const workspace=$('#workspace');
  // Keep the pre-rendered project visible until its specification is ready.
  if(state.view==='catalog'&&!demo()&&!state.demoError&&workspace.querySelector('.project-heading')?.dataset.projectId===state.id)return;
- const scroll=workspace.scrollTop,focus=document.activeElement?.id,selection=document.activeElement?.selectionStart,open=[...workspace.querySelectorAll('details[open]')].map(x=>[...x.classList].map(CSS.escape).join('.')).filter(Boolean);
+ const scroll=workspace.scrollTop,focus=document.activeElement?.id,selection=document.activeElement?.selectionStart,open=expandedDetailClasses(workspace);
  closeTerm(false);document.body.classList.toggle('home-mode',[...publicPages,'bank','portfolio','wizard','print'].includes(state.view));
  document.querySelectorAll('.topnav [data-page],.topnav [data-view]').forEach(x=>{const active=x.dataset.page===state.view||x.dataset.page==='home'&&state.view==='catalog'||x.dataset.view===state.view;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
  if(state.view==='home')workspace.innerHTML=homeView(state.ideas,state,searchIndex,version);
@@ -182,9 +188,53 @@ function render(){
  else workspace.innerHTML=methodView(state.salary);
  if(state.view!=='print')workspace.insertAdjacentHTML('beforeend',siteFooter());
  if(state.scenarioError)workspace.insertAdjacentHTML('afterbegin',`<p class="calculation-warning" role="alert">${esc(state.scenarioError)}</p>`);
- annotateTerms(workspace);workspace.scrollTop=scroll;for(const cls of open){const d=workspace.querySelector(`details.${cls}`);if(d)d.open=true}
+ annotateTerms(workspace);workspace.scrollTop=scroll;restoreExpandedDetails(workspace,open);
  if(state.reveal){const target=workspace.querySelector('.quality-controls');if(target){target.open=true;state.reveal=false;}}
  if(focus){const input=document.getElementById(focus);if(input){input.focus({preventScroll:true});if(typeof selection==='number')try{input.setSelectionRange(selection,selection)}catch{}}}
+}
+function switchProjectTab(trigger){
+ if(state.view!=='catalog')return;
+ const next=canonicalTab(trigger.dataset.tab),changed=state.tab!==next;
+ state.tab=next;
+ state.reveal=trigger.dataset.tab==='controls';
+ const url=new URL(location.href);
+ if(next==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',next);
+ history.replaceState(history.state,'',url);
+
+ const workspace=$('#workspace'),tabs=workspace.querySelector('.content-tabs'),panel=workspace.querySelector('.tab-content');
+ if(demo()&&tabs&&panel){
+  const fromTabs=tabs.contains(trigger),tabTop=tabs.getBoundingClientRect().top,tabLeft=tabs.scrollLeft;
+  const scroller=getComputedStyle(workspace).overflowY==='visible'?document.scrollingElement:workspace;
+  closeTerm(false);
+  if(changed){
+   const open=expandedDetailClasses(panel);
+   panel.innerHTML=projectTab(current(),result(),state,demo());
+   restoreExpandedDetails(panel,open);
+   annotateTerms(panel);
+   const related=workspace.querySelector('.project-related');
+   if(related)related.hidden=next!=='overview';
+   for(const button of tabs.querySelectorAll('[data-tab]')){
+    const active=button.dataset.tab===next;
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+   }
+  }
+  const controls=state.reveal?panel.querySelector('.quality-controls'):null;
+  if(controls)controls.open=true;
+  state.reveal=false;
+
+  let target=tabs,desiredTop=tabTop;
+  if(!fromTabs){
+   target=controls?.querySelector('summary')||panel;
+   target.focus({preventScroll:true});
+   const scrollportTop=scroller===workspace?workspace.getBoundingClientRect().top:0;
+   desiredTop=Math.max(0,scrollportTop,$('.topbar').getBoundingClientRect().bottom)+12;
+  }
+  const offset=target.getBoundingClientRect().top-desiredTop;
+  if(Math.abs(offset)>=1)scroller.scrollTo({top:scroller.scrollTop+offset,behavior:'instant'});
+  if(tabs.scrollLeft!==tabLeft)tabs.scrollTo({left:tabLeft,behavior:'instant'});
+ }
+ trackMetrikaPage();
 }
 function home(push=true){showPage('home',root.href,push)}
 async function select(id,historyMode='push',tab='overview'){
@@ -292,15 +342,7 @@ document.addEventListener('click',async event=>{
   download(buildPortfolioXlsx(currentPortfolio()),XLSX_MIME,'bankml-portfolio.xlsx');return;
  }
  if(b.dataset.view){if(b.dataset.view==='home'||b.dataset.view==='catalog'){home();return}if(b.dataset.view==='portfolio'){showPage('home',new URL('?view=portfolio',root));$('#workspace').focus({preventScroll:true});return}state.view=b.dataset.view;if(state.view==='compare')await Promise.all(state.compare.map(id=>loader.load(id).catch(e=>toast(e.message))));render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#workspace').focus({preventScroll:true})}
- if(b.dataset.tab){
-  const restoreFocus=document.activeElement===b;
-  state.tab=canonicalTab(b.dataset.tab);state.reveal=b.dataset.tab==='controls';
-  const url=new URL(location.href);
-  if(state.tab==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',state.tab);
-  history.replaceState(history.state,'',url);
-  render();trackMetrikaPage();$('#workspace').scrollTop=0;
-  if(restoreFocus)$('[data-tab="'+state.tab+'"]')?.focus({preventScroll:true});
- }
+ if(b.dataset.tab){switchProjectTab(b);return;}
  if(b.hasAttribute('data-retry-demo'))await select(state.id,'none');
  if(b.dataset.volume){state.settings[state.id]={...result().settings,monthly:Number(b.dataset.volume)};save();render()}
  if(b.hasAttribute('data-brief'))openBrief();
