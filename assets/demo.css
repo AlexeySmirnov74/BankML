@@ -20,7 +20,7 @@
   width: 34%;
 }
 .artifact-table thead th:nth-child(2) {
-  width: 23%;
+  width: clamp(3.75rem, 23%, 8rem);
 }
 .artifact-table th[scope="row"] code {
   display: block;

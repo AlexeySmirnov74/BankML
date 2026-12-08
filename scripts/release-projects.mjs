@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateProjectContracts } from './project-contracts.mjs';
+import { validateReleaseLanguage } from './public-project-language.mjs';
 
 function summarize(files) {
   const limit = 10;
@@ -43,9 +44,15 @@ export async function validateReleaseProjects(distDirectory, ideas) {
   return expected.size;
 }
 
+export async function validateRelease(distDirectory, ideas) {
+  const count = await validateReleaseProjects(distDirectory, ideas);
+  await validateReleaseLanguage(distDirectory, ideas, { hydrate: true });
+  return count;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dist = fileURLToPath(new URL('../dist/', import.meta.url));
   const ideas = JSON.parse(await readFile(new URL('../data/ideas.json', import.meta.url), 'utf8'));
-  const count = await validateReleaseProjects(dist, ideas);
-  console.log(`Проверены файлы ${count} проектов в dist/data/projects.`);
+  const count = await validateRelease(dist, ideas);
+  console.log(`Проверены спецификации и содержание всех вкладок ${count} проектов.`);
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { artifactSchema, csvFor, demoBrief, demoControls, demoData, demoOverview, demoQuality } from '../assets/demo.js';
+import { artifactSchema, artifactView, csvFor, demoBrief, demoControls, demoData, demoOverview, demoQuality } from '../assets/demo.js';
 import { validateProjectContracts } from '../scripts/project-contracts.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name + '.json', import.meta.url), 'utf8'));
@@ -41,6 +41,19 @@ test('CSV и JSON Schema описывают рабочие поля', () => {
       const csv = csvFor(artifact);
       assert.equal(csv.split(/\r?\n/).length, columns.length + 1, id);
       assert.ok(csv.includes('Поле') && csv.includes('Формат'), id);
+    }
+  }
+});
+
+test('Таблицы всех проектов сохраняют точные ключи полей с переносами по подчёркиваниям', () => {
+  for (const contract of Object.values(contracts)) {
+    for (const artifact of contract.artifacts) {
+      const html = artifactView(contract, artifact);
+      const rows = [...html.matchAll(/<tr data-field="([^"]+)"><th scope="row">[^<]*<code>(.*?)<\/code><\/th>/g)];
+      const keys = artifact.columns.map(({ key }) => key);
+      const where = `${contract.id}/${artifact.id}`;
+      assert.deepEqual(rows.map(row => row[1]), keys, where);
+      assert.deepEqual(rows.map(row => row[2]), keys.map(key => key.replaceAll('_', '_<wbr>')), where);
     }
   }
 });

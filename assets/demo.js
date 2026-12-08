@@ -28,7 +28,7 @@ export function artifactView(_project, artifact, {limit, schema = false} = {}) {
     <div class="table-scroll" tabindex="0" role="region" aria-label="${safe(artifact.title)} — описание полей">
       <table class="artifact-table">
         <thead><tr><th scope="col">Поле</th><th scope="col">Формат</th><th scope="col">Назначение</th></tr></thead>
-        <tbody>${shown.map(field => `<tr data-field="${safe(field.key)}"><th scope="row">${safe(field.label)}<code>${safe(field.key)}</code></th><td><code>${safe(field.type)}</code></td><td>${safe(field.description)}</td></tr>`).join('')}</tbody>
+        <tbody>${shown.map(field => `<tr data-field="${safe(field.key)}"><th scope="row">${safe(field.label)}<code>${safe(field.key).replaceAll('_', '_<wbr>')}</code></th><td><code>${safe(field.type)}</code></td><td>${safe(field.description)}</td></tr>`).join('')}</tbody>
       </table>
     </div>
     ${shown.length < fields.length ? `<p class="artifact-note">Показано ${shown.length} из ${fields.length} полей. Полный состав — во вкладке «Данные».</p>` : ''}
