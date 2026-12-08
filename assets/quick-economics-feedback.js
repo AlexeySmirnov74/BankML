@@ -1,6 +1,6 @@
 import { safe } from './demo.js';
 import { money, num } from './model.js';
-import { createQuickEconomicsDraft } from './quick-economics-model.js';
+import { createQuickEconomicsDraft, quickEconomicsHasCash } from './quick-economics-model.js';
 
 const labelOf = field => field?.dataset.quickLabel || field?.name;
 
@@ -14,11 +14,6 @@ export function quickEconomicsErrors(form, errors) {
     }).join('')}</ul>`;
 }
 
-export function quickEconomicsHasCash(r) {
-  const e = r.economics, s = r.settings;
-  return e.valid && ((s.effectMode === 'cash' && s.quickCashBasis && s.realizationRate > 0) || e.direct !== 0 || e.riskBenefit !== 0);
-}
-
 function metrics(idea, r) {
   const e = r.economics, cash = quickEconomicsHasCash(r), flow = createQuickEconomicsDraft(idea, r.settings);
   const hours = e.releasedHours < 0 ? `Дополнительно ${num(-e.releasedHours, 1)} ч/мес.` : `${num(e.releasedHours, 1)} ч/мес.`;
@@ -28,8 +23,8 @@ function metrics(idea, r) {
     pilot: ['Бюджет пилота', money(e.buildCost)],
     operations: ['Эксплуатация в месяц', money(e.opex)],
     tco: ['Стоимость за три года', money(e.tco36)],
-    hours: ['Резерв времени', hours],
-    cash: ['Денежный эффект до расходов эксплуатации', cash ? `${money(e.annualBenefit)} / год` : 'Не оценён'],
+    hours: ['Изменение трудозатрат', hours],
+    cash: ['Денежный эффект за год работы', cash ? `${money(e.annualBenefit)} / год` : 'Не оценён'],
     payback: ['Окупаемость', cash ? (e.paybackMonths === null ? 'За 120 мес. не достигнута' : `${num(e.paybackMonths)} мес.`) : 'Не оценена'],
     npv: ['NPV за 36 месяцев', cash ? money(e.npv36) : 'Не оценён'],
   };

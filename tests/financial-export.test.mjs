@@ -78,6 +78,20 @@ test('проведённый пилот содержит кликабельны�
   assert.equal((rels.match(/TargetMode="External"/g) || []).length, 2);
 });
 
+test('выгрузка прототипа различает оценку времени и рассчитанный денежный эффект', () => {
+  const idea = ideas.find(item => item.id === 'client-knowledge-assistant');
+  const summary = readWorkbook(buildFinancialModelXlsx(idea, estimate(idea, salaries))).get(sheet(1));
+  assert.equal(numericValueAfterLabel(summary, 'Обращений в месяц'), 50_000);
+  assert.match(summary, /Денежный эффект ещё не оценён/u);
+
+  const cash = estimate(idea, salaries, { effectMode: 'cash', quickCashBasis: 'overtime', realizationRate: 0.25 });
+  const calculated = readWorkbook(buildFinancialModelXlsx(idea, cash)).get(sheet(1));
+  assert.equal(numericValueAfterLabel(calculated, 'Денежный эффект за год работы, ₽'), 10_237_500);
+  assert.equal(numericValueAfterLabel(calculated, 'NPV за 36 месяцев, ₽'), -4_948_786);
+  assert.equal(numericValueAfterLabel(calculated, 'Окупаемость от старта, мес.'), 45);
+  assert.doesNotMatch(calculated, /Денежный эффект ещё не оценён/u);
+});
+
 test('строки остаются текстом, а ссылки и имена листов проверяются', () => {
   const files = readWorkbook(buildXlsx([{ name: 'Проверка', rows: [[
     '=HYPERLINK("https://example.com")', '<&', '\u0001_x0041_', false,

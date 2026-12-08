@@ -49,6 +49,48 @@ test('Денежный эффект требует основания и пол�
   assert.equal(result.estimate.settings.realizationRate, 0.23);
 });
 
+test('Денежный поток учитывает неполный месяц старта и линейный выход на плановый охват', () => {
+  const { economics: e } = estimate(idea, salaries, {
+    buildMonths: 1.5, effectMode: 'cash', quickCashBasis: 'overtime', realizationRate: 0.25
+  });
+  assert.equal(e.productionStartMonths, 2.5);
+  assert.equal(e.monthlyBenefit, 853_125);
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.01, `${actual} ≈ ${expected}`);
+  const benefitShares = [0, 0, 1 / 24, 1 / 3, 2 / 3, 23 / 24];
+  const expectedNpv = e.months.reduce((balance, actual, index) => {
+    const benefit = e.monthlyBenefit * (benefitShares[index] ?? 1);
+    const opex = e.opex * (index < 2 ? 0 : index === 2 ? 0.5 : 1);
+    close(actual.benefit, benefit);
+    close(actual.opex, opex);
+    close(actual.net, benefit - opex);
+    return balance + (benefit - opex) / 1.15 ** ((index + 1) / 12);
+  }, -e.investment);
+  close(e.benefit36, e.monthlyBenefit * 32);
+  close(e.npv36, expectedNpv);
+  close(e.months.at(-1).cumulative, e.benefit36 - e.tco36);
+  assert.equal(e.paybackMonths, 45);
+});
+
+test('При нулевом охвате более медленная обработка не создаёт трудозатрат', () => {
+  const { economics: e } = estimate(idea, salaries, { employees: 0, beforeMinutes: 6, afterMinutes: 8 });
+  assert.equal(e.releasedHours, 0);
+  assert.equal(e.releasedFte, 0);
+  assert.equal(e.annualBenefit, 0);
+});
+
+test('Порог покрытия OpEx учитывает насыщение команды на дробном объёме', () => {
+  const settings = {
+    employees: 1, beforeMinutes: 6.01, afterMinutes: 2, processSalaryGross: 3_000_000,
+    effectMode: 'cash', quickCashBasis: 'overtime', realizationRate: 0.28420671346
+  };
+  const { economics: e } = estimate(idea, salaries, settings);
+  assert.equal(e.breakEvenVolume, 3195);
+  assert.ok(e.monthlyBenefit > e.opex);
+  const { economics: below } = estimate(idea, salaries, { ...settings, realizationRate: 0.28 });
+  assert.ok(below.monthlyBenefit < below.opex);
+  assert.equal(below.breakEvenVolume, null);
+});
+
 test('Валидация отклоняет объём выше предела до расчёта ресурсов', () => {
   const draft = createQuickEconomicsDraft(idea);
   const limit = estimateQuickEconomics(idea, salaries, {}, { ...draft, monthlyInquiries: 500_000_001, messagesPerInquiry: 2 });

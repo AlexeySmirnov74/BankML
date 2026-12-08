@@ -3,6 +3,10 @@ import { quickEconomicsCashBases, quickEconomicsMessageRatio, quickEconomicsProj
 
 export { quickEconomicsProjectId };
 
+export function quickEconomicsHasCash({ economics: e, settings: s }) {
+  return e.valid && ((s.effectMode === 'cash' && s.quickCashBasis && s.realizationRate > 0) || e.direct !== 0 || e.riskBenefit !== 0);
+}
+
 const maxMonthlyMessages = 1_000_000_000;
 const environments = ['onprem', 'cpu', 'cloud'];
 const effectModes = ['capacity', 'cash'];
@@ -61,8 +65,8 @@ export function validateQuickEconomicsDraft(raw) {
 
   const validRate = within(realizationRatePct, 0, 100) && realizationRatePct > 0;
   if (effectMode === 'cash') {
-    if (!validRate) errors.realizationRatePct = 'Введите положительную долю высвобождаемого времени до 100% включительно.';
-    if (!cashBasis) errors.cashBasis = 'Укажите, какие расходы сократятся.';
+    if (!validRate) errors.realizationRatePct = 'Введите положительную долю от изменения времени до 100% включительно.';
+    if (!cashBasis) errors.cashBasis = 'Укажите, какие расходы изменятся.';
   }
 
   return {

@@ -8,7 +8,7 @@ import{updateEconomy}from'./economic-controller.js';import{createDemoLoader,data
 import{estimateQuickEconomics,quickEconomicsProjectId}from'./quick-economics-model.js';
 import{quickEconomicsErrors,quickEconomicsChanges}from'./quick-economics-feedback.js';
 import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}from'./search.js';
-import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'./scenario.js';
+import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario,migrateLegacyProjectSettings}from'./scenario.js';
 import{llmView}from'./llm-view.js';
 import{llmFit,normalizeLlmOptions}from'./llm-fit.js';
 import{buildPilotPreparation}from'./pilot-preparation.js';
@@ -23,7 +23,11 @@ const version=$('meta[name=bankml-version]')?.content;
 const loader=createDemoLoader(root,fetch,version);
 let saved={};try{saved=JSON.parse(localStorage.getItem('bankml-v1')||localStorage.getItem('specai-v1')||'{}')}catch{}
 if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};
-const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{},compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:initialHardware(saved.hardware),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:false,palette:normalizePalette(saved.palette)};
+const savedSettings=saved.settings&&typeof saved.settings==='object'?saved.settings:{};
+if(Object.hasOwn(savedSettings,quickEconomicsProjectId)){
+ savedSettings[quickEconomicsProjectId]=migrateLegacyProjectSettings(quickEconomicsProjectId,savedSettings[quickEconomicsProjectId]);
+}
+const state={ideas:[],salary:null,id:null,tab:'overview',view:'home',settings:savedSettings,compare:Array.isArray(saved.compare)?saved.compare.slice(0,3):[],theme:saved.theme==='dark'?'dark':'light',open:new Set(),search:'',type:'all',bank:'all',task:'all',data:'all',technology:'all',topic:'all',limit:24,demoError:'',selection:0,scenarioError:'',printFull:false,glossaryQuery:'',glossaryCategory:'all',hardware:initialHardware(saved.hardware),hardwareResult:null,hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24,reveal:false,palette:normalizePalette(saved.palette)};
 state.portfolio=Array.isArray(saved.portfolio)?[...new Set(saved.portfolio)].filter(id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id)).slice(0,PORTFOLIO_LIMIT):[];
 state.portfolioNotes=Object.fromEntries(state.portfolio
  .filter(id=>typeof saved.portfolioNotes?.[id]==='string')

@@ -19,7 +19,7 @@ function cashFlow(e) {
    ${a.map(p=>`<circle cx="${x(p.month)}" cy="${y(p.cumulative)}" r="3" fill="var(--blue)"><title>Месяц ${p.month} · ${money(p.cumulative)}</title></circle>`).join('')}
    <text x="52" y="207">Старт</text><text x="650" y="207">36 месяцев</text>
   </svg>
-  <figcaption>Пилот, доведение и закупка отнесены к старту. Расходы эксплуатации и эффект возникают после перехода. Эффект нарастает три месяца.</figcaption>
+  <figcaption>Пилот, доведение и закупка отнесены к старту. Расходы эксплуатации начинаются с промышленного запуска. Эффект растёт линейно первые три месяца работы.</figcaption>
  </figure>`;
 }
 export function economicResults(i,r) {

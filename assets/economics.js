@@ -32,13 +32,19 @@ export function normalizeEconomics(raw={},idea={}){
  baselineFP:bound(raw.baselineFP,0,0,1000),baselineFN:bound(raw.baselineFN,0,0,1000),modelFP:bound(raw.modelFP,0,0,1000),modelFN:bound(raw.modelFN,0,0,1000),
  costFP:bound(raw.costFP,0,0,1e9),costFN:bound(raw.costFN,0,0,1e9),caughtFP:bound(raw.caughtFP,0,0,1),caughtFN:bound(raw.caughtFN,0,0,1)
 }}
+const rampUpMonths=3;
+function accruedBenefitMonths(activeMonths){
+ const rampMonths=Math.min(activeMonths,rampUpMonths);
+ return rampMonths**2/(2*rampUpMonths)+(activeMonths-rampMonths);
+}
 function projectCashflow(investment,monthlyBenefit,monthlyOpex,productionStartMonths,discountRate){
  const months=[],monthDiscount=(1+discountRate)**(1/12);
  let cumulative=-investment,discounted=-investment,benefit36=0,npv36=0,payback=null,discountedPayback=null;
  for(let month=1;month<=120;month++){
-  const activeMonths=Math.max(0,month-productionStartMonths);
-  const activeShare=Math.min(1,activeMonths);
-  const benefit=monthlyBenefit*Math.min(1,activeMonths/3)*activeShare;
+  const activeEnd=Math.max(0,month-productionStartMonths);
+  const activeStart=Math.max(0,month-1-productionStartMonths);
+  const activeShare=Math.min(1,activeEnd);
+  const benefit=monthlyBenefit*(accruedBenefitMonths(activeEnd)-accruedBenefitMonths(activeStart));
   const opex=monthlyOpex*activeShare,net=benefit-opex;
   cumulative+=net;discounted+=net/monthDiscount**month;
   if(payback===null&&cumulative>=0)payback=month;
@@ -54,10 +60,11 @@ export function businessEconomics(idea,salaries,s,staffing,resources,{laborMonth
  if(!idea.economics)return null;
  const e=idea.economics,role=salaries.roles.find(r=>r.id===e.people_fot.salary_role_id);if(!role)throw Error('Missing process salary');
  const hours=e.people_fot.productive_hours_month,processGross=s.processSalaryGross||grossSalary(role,salaries)*s.salaryFactor;
- const eligible=laborMonthly*s.eligibleShare,covered=Math.min(eligible,s.employees*hours*60/s.beforeMinutes),releasedHours=covered*(s.beforeMinutes-s.afterMinutes)/60*s.adoption,releasedFte=releasedHours/hours;
+ const eligible=laborMonthly*s.eligibleShare,covered=Math.min(eligible,s.employees*hours*60/s.beforeMinutes);
+ const riskVolume=covered*s.adoption,releasedHours=riskVolume>0?riskVolume*(s.beforeMinutes-s.afterMinutes)/60:0,releasedFte=releasedHours/hours;
  const capacityValue=releasedFte*processGross*s.employerFactor,realizedPeople=s.effectMode==='cash'?capacityValue*s.realizationRate:0;
  const errorsValid=s.baselineFP+s.baselineFN<=1000&&s.modelFP+s.modelFN<=1000;
- const riskVolume=covered*s.adoption,baselineErrorLoss=riskVolume*(s.baselineFP*s.costFP+s.baselineFN*s.costFN)/1000;
+ const baselineErrorLoss=riskVolume*(s.baselineFP*s.costFP+s.baselineFN*s.costFN)/1000;
  const modelErrorLoss=riskVolume*(s.modelFP*(1-s.caughtFP)*s.costFP+s.modelFN*(1-s.caughtFN)*s.costFN)/1000;
  const riskBenefit=s.errorEnabled&&errorsValid?baselineErrorLoss-modelErrorLoss:0;
  const overlapBlocked=s.errorEnabled&&s.impactEnabled&&!s.independentImpact;
@@ -85,9 +92,11 @@ export function businessEconomics(idea,salaries,s,staffing,resources,{laborMonth
  const variablePerUnit=s.environment==='cloud'?s.cloudUnit:0;
  const uncoveredFixedCost=opex-s.monthly*variablePerUnit-direct,contribution=cashPerUnit-variablePerUnit;
  const candidate=uncoveredFixedCost<=0?0:contribution>0?Math.ceil(uncoveredFixedCost/contribution):null;
- const staffedVolume=s.eligibleShare>0?s.employees*hours*60/s.beforeMinutes/s.eligibleShare*technicalPerLaborUnit:0,breakEvenVolume=candidate!==null&&candidate<=staffedVolume?candidate:null;
+ const staffedVolume=s.eligibleShare>0?s.employees*hours*60/s.beforeMinutes/s.eligibleShare*technicalPerLaborUnit:0;
+ const coversOpex=candidate!==null&&(candidate<=staffedVolume||cashPerUnit*staffedVolume>=uncoveredFixedCost+candidate*variablePerUnit);
+ const breakEvenVolume=coversOpex?candidate:null;
  return{processRole:role.name,processGross,eligible,covered,releasedHours,releasedFte,capacityValue,realizedPeople,direct,monthlyBenefit,annualCapacityValue:capacityValue*12,annualBenefit:monthlyBenefit*12,annualNet:(monthlyBenefit-opex)*12,buildGross,buildCost,transitionGross,transitionCost,infraCapex,infraMonthly,servers,supportGross,supportMonthly,licenses,opex,investment,productionStartMonths,operationMonths36,tco36,benefit36,roi36,paybackMonths:valid?base.payback:null,breakEvenVolume:s.errorEnabled?null:breakEvenVolume,months,
   valid,errorsValid,riskVolume,baselineErrorLoss,modelErrorLoss,riskBenefit,overlapBlocked,scenarios,npv36:scenarios[1].npv36,discountedPaybackMonths:scenarios[1].discountedPayback,
   formulas:{fte:'min(поток × доля ручного этапа, ёмкость сотрудников) × (AS-IS − TO-BE) / 60 / часов на FTE × внедрение',tco:'Пилот + промышленный переход + CapEx + месяцы эксплуатации из 36 × (инфраструктура + сопровождение + лицензии)',roi:'(денежный эффект за 36 месяцев − TCO36) / TCO36',cash:'Стоимость высвобождённого времени × подтверждаемая доля экономии + отдельно атрибутированный прямой эффект'},
-  note:'Бюджет пилота, переход и закупка отнесены к старту. Расходы сопровождения и эффект начисляются с промышленного запуска. NPV дисконтирует денежные потоки помесячно, а TCO и ROI считаются в номинальных рублях. Бюджет работодателя использует сценарный коэффициент. Проверка каждой операции учитывается во времени TO-BE. Команда эксплуатации включает отдельно контрольную выборку и приёмку изменений.'};
+  note:'Бюджет пилота, переход и закупка отнесены к старту. Расходы сопровождения начисляются с промышленного запуска. Эффект растёт линейно в первые три месяца работы. NPV дисконтирует денежные потоки помесячно, а TCO и ROI считаются в номинальных рублях. Бюджет работодателя использует сценарный коэффициент. Проверка каждой операции учитывается во времени TO-BE. Команда эксплуатации включает отдельно контрольную выборку и приёмку изменений.'};
 }

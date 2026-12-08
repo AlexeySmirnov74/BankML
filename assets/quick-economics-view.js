@@ -1,8 +1,7 @@
 import { safe } from './demo.js';
 import { compactMoney, money, num } from './model.js';
-import { createQuickEconomicsDraft } from './quick-economics-model.js';
+import { createQuickEconomicsDraft, quickEconomicsHasCash } from './quick-economics-model.js';
 import { quickEconomicsCashLabels } from './economics.js';
-import { quickEconomicsHasCash } from './quick-economics-feedback.js';
 
 const environments = {
   onprem: 'Свой контур с GPU',
@@ -75,8 +74,9 @@ function cashFlow(e, discountRate) {
       <polyline points="${series.map(point => `${x(point.month)},${y(point.cumulative)}`).join(' ')}" class="quick-chart-line"/>
       ${payback ? `<circle cx="${x(payback.month)}" cy="${y(payback.cumulative)}" r="5" class="quick-chart-payback"><title>Окупаемость · ${payback.month} мес.</title></circle>` : ''}
     </svg>
-    <p>${e.paybackMonths === null ? 'При этих вводных окупаемость не достигается за 120 месяцев.' : `Окупаемость от старта пилота · ${e.paybackMonths} мес.`}</p>
+    <p>${e.paybackMonths === null ? 'При этих вводных окупаемость не достигается за 120 месяцев.' : `Окупаемость от старта пилота · ${e.paybackMonths} мес.${e.paybackMonths > 36 ? ' (за пределами графика)' : ''}`}</p>
     <p class="quick-economics-note">NPV за 36 месяцев · ${amount(e.npv36)} при ставке ${num(discountRate * 100, 1)}% в год.</p>
+    <p class="quick-economics-note">После промышленного запуска денежный эффект растёт линейно первые три месяца.</p>
   </figure>`;
 }
 
@@ -85,6 +85,10 @@ export function quickEconomicsResults(idea, r) {
   const flow = createQuickEconomicsDraft(idea, s);
   const cashEstimate = quickEconomicsHasCash(r);
   const cash = cashEstimate ? `${amount(e.annualBenefit)} / год` : 'Не оценён';
+  const realization = num(s.realizationRate * 100, 1);
+  let payrollNote = `${quickEconomicsCashLabels[s.quickCashBasis]} · ${realization}% резерва времени.`;
+  if (e.releasedHours < 0) payrollNote = `Дополнительные расходы на ФОТ · ${realization}% дополнительного времени.`;
+  if (e.releasedHours === 0) payrollNote = 'По этим вводным оплачиваемое время остаётся прежним.';
   return `<section id="quick-economics-results" class="quick-economics-results" aria-labelledby="quick-result-heading" tabindex="-1">
     <h3 id="quick-result-heading">Плановая оценка</h3>
     <dl class="quick-economics-metrics">
@@ -93,10 +97,13 @@ export function quickEconomicsResults(idea, r) {
       <div><dt>Стоимость за три года</dt><dd data-quick-metric="tco">${amount(e.tco36)}</dd></div>
       <div><dt>${e.releasedHours < 0 ? 'Дополнительное время' : 'Резерв времени'}</dt><dd data-quick-metric="hours">${num(Math.abs(e.releasedHours), 1)} ч/мес.</dd></div>
     </dl>
-    <p class="quick-economics-note"><strong data-quick-flow="inquiries">${num(flow.monthlyInquiries)} обращений</strong> для расчёта времени · <strong data-quick-flow="messages">${num(s.monthly)} сообщений</strong> для расчёта мощностей в месяц. Внедрение охватывает ${num(s.adoption * 100, 1)}% доступного потока${e.covered < e.eligible ? ` из ${num(e.covered)} обращений, которые обслуживает текущая команда` : ''}.</p>
+    <p class="quick-economics-note"><strong data-quick-flow="inquiries">${num(flow.monthlyInquiries)} обращений</strong> для расчёта времени · <strong data-quick-flow="messages">${num(s.monthly)} сообщений</strong> для расчёта мощностей в месяц.</p>
+    <p class="quick-economics-note" data-quick-manual-flow>Ручной этап требуется для ${num(e.eligible, 1)} обращений. Команда покрывает ${num(e.covered, 1)}, из них ${num(e.riskVolume, 1)} входят в расчёт эффекта.</p>
+    <p class="quick-economics-note">Бюджет пилота покрывает работу команды и начисления.${s.monthly === 0 ? ' При нулевом потоке смета включает минимальную инфраструктуру, сопровождение и лицензии.' : ''}</p>
     ${costChart(e)}
-    <div class="quick-economics-cash-result"><span>Денежный эффект до расходов эксплуатации</span><strong data-quick-metric="cash">${cash}</strong></div>
-    ${s.effectMode === 'cash' && s.quickCashBasis ? `<p class="quick-economics-note">${safe(quickEconomicsCashLabels[s.quickCashBasis])} · ${num(s.realizationRate * 100, 1)}% резерва времени.</p>` : ''}
+    <div class="quick-economics-cash-result"><span>Денежный эффект за год работы</span><strong data-quick-metric="cash">${cash}</strong></div>
+    ${cashEstimate ? '<p class="quick-economics-note" data-quick-cash-period>За полный год после выхода на плановый охват, до расходов эксплуатации.</p>' : ''}
+    ${s.effectMode === 'cash' && s.quickCashBasis ? `<p class="quick-economics-note">${safe(payrollNote)}</p>` : ''}
     ${cashEstimate ? cashFlow(e, s.discountRate) : ''}
   </section>`;
 }
@@ -112,9 +119,9 @@ function advancedFields(s) {
       ${adv('eligibleShare', 'Доля обращений с ручной обработкой, %', 100, 'any', true)}
       ${adv('adoption', 'Доля внедрения, %', 100, 'any', true)}
       ${adv('processSalaryGross', 'Оклад сотрудника, ₽/мес. (0 — по справочнику)', 3e6)}
-      ${adv('salaryFactor', 'Множитель окладов команды проекта', 2.5, 'any', false, .5)}
+      ${adv('salaryFactor', 'Множитель окладов из справочника', 2.5, 'any', false, .5)}
       ${adv('employerFactor', 'Коэффициент начислений работодателя', 2.5, 'any', false, 1)}
-    </div></fieldset>
+    </div><p class="quick-economics-note">Множитель влияет на оклады команды проекта и на оклад сотрудника текущего процесса, если он взят из справочника.</p></fieldset>
     <fieldset><legend>Инфраструктура и сроки</legend><div class="quick-economics-fields">
       ${adv('buildMonths', 'Длительность пилота, мес.', 36, 'any', false, .25)}
       ${adv('cpuServerPrice', 'Цена CPU-сервера, ₽', 1e9)}
@@ -141,14 +148,14 @@ function monetaryFields(fields, s) {
   return `<details class="quick-economics-money"${cash || s.impactEnabled ? ' open' : ''}>
     <summary>Посчитать денежный эффект</summary>
     <p>Укажите, какие оплачиваемые часы или расходы действительно изменятся.</p>
-    <label class="quick-economics-check"><input id="quick-effectMode" form="${formId}" name="effectMode" type="checkbox" data-quick-label="Учесть снижение расходов на ФОТ" value="cash"${cash ? ' checked' : ''}> Учесть снижение расходов на ФОТ</label>
-    <fieldset id="quick-cash-fields"${cash ? '' : ' disabled'}><legend>Основание и доля снижения ФОТ</legend><div class="quick-economics-fields">
+    <label class="quick-economics-check"><input id="quick-effectMode" form="${formId}" name="effectMode" type="checkbox" data-quick-label="Учесть изменение затрат на ФОТ" value="cash"${cash ? ' checked' : ''}> Учесть изменение затрат на ФОТ</label>
+    <fieldset id="quick-cash-fields"${cash ? '' : ' disabled'}><legend>Основание и доля изменения ФОТ</legend><div class="quick-economics-fields">
       <label for="quick-cashBasis">За счёт какого решения меняются расходы
-        <select id="quick-cashBasis" name="cashBasis" data-quick-label="Основание снижения расходов на ФОТ" form="${formId}" aria-describedby="quick-error-cashBasis"><option value="">Выберите основание</option>${options(quickEconomicsCashLabels, fields.cashBasis)}</select>
+        <select id="quick-cashBasis" name="cashBasis" data-quick-label="Основание изменения расходов на ФОТ" form="${formId}" aria-describedby="quick-error-cashBasis"><option value="">Выберите основание</option>${options(quickEconomicsCashLabels, fields.cashBasis)}</select>
         <small class="quick-economics-error" id="quick-error-cashBasis" data-quick-error="cashBasis"></small>
       </label>
-      ${linkedInput('realizationRatePct', 'Доля резерва времени, которая снизит расходы, %', fields.realizationRatePct, { min: 0, max: 100 })}
-    </div></fieldset>
+      ${linkedInput('realizationRatePct', 'Доля изменения времени, которая отразится на расходах, %', fields.realizationRatePct, { min: 0, max: 100 })}
+    </div><p class="quick-economics-note">Если обработка занимает больше времени, та же доля используется для оценки дополнительных расходов.</p></fieldset>
     <details class="quick-economics-direct"><summary>Учесть отдельный прямой эффект</summary>
       <label class="quick-economics-check"><input id="quick-impactEnabled" form="${formId}" name="impactEnabled" type="checkbox" data-quick-label="Учесть отдельный прямой эффект" data-quick-setting${s.impactEnabled ? ' checked' : ''}> Добавить подтверждаемое снижение других расходов или прирост маржи</label>
       <div class="quick-economics-fields">

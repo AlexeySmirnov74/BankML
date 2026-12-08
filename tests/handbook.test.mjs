@@ -1,5 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
-import{estimate}from'../assets/model.js';import{guideFor,searchEntry}from'../scripts/guide-content.mjs';import{searchCatalog}from'../assets/search.js';import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'../assets/scenario.js';import{inspectSource}from'../scripts/check-sources.mjs';
+import{estimate}from'../assets/model.js';import{guideFor,searchEntry}from'../scripts/guide-content.mjs';import{searchCatalog}from'../assets/search.js';import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario,migrateLegacyProjectSettings}from'../assets/scenario.js';import{inspectSource}from'../scripts/check-sources.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),contracts=read('data/project-contracts.json'),salary=read('data/salaries.json'),full=ideas.map(i=>({...i,guide:guideFor(i,contracts[i.id])}));
 test('Каждый сценарий публикуется со своей векторной пиктограммой',()=>{
  const catalog=read('dist/data/catalog.json');
@@ -49,6 +49,28 @@ test('NPV воспроизводится из помесячных потоко�
 test('Сценарий проходит Unicode URL/JSON roundtrip и отклоняет неизвестные поля, версии и диапазоны',()=>{
  const i=full[0],s=scenarioFor(i,{monthly:12345,environment:'cpu'},['yes','no','unknown']);assert.deepEqual(validateScenario(decodeScenario(encodeScenario(s)),i),s);assert.deepEqual(validateScenario(parseScenario(JSON.stringify(s)),i),s);
  for(const mutate of[v=>{v.version=999},v=>{v.id='other-project'},v=>{v.settings.unknown=1},v=>{v.settings.monthly=-1},v=>{v.settings.monthly='500'},v=>{v.settings.environment='public-api'},v=>{v.readiness=['approved']}]){const bad=structuredClone(s);mutate(bad);assert.throws(()=>validateScenario(bad,i));}assert.throws(()=>validateScenario(JSON.parse('{"type":"BankML-scenario","version":1,"id":"employee-knowledge","settings":{"__proto__":{}}}'),i));assert.throws(()=>decodeScenario('a'.repeat(24001)));
+});
+test('Прежние вводные контакт-центра сохраняют время на сообщение при импорте и восстановлении',()=>{
+ const idea=full.find(project=>project.id==='client-knowledge-assistant');
+ const settings={monthly:52_501,beforeMinutes:7,afterMinutes:3,employees:63,adoption:.75};
+ const legacy={type:'BankML-scenario',version:1,id:idea.id,settings};
+ const restored=validateScenario(parseScenario(JSON.stringify(legacy)),idea);
+ assert.deepEqual(validateScenario(decodeScenario(encodeScenario(legacy)),idea),restored);
+ assert.equal(restored.settings.messagesPerInquiry,1);
+ assert.equal(restored.settings.monthly,settings.monthly);
+ assert.equal(restored.settings.beforeMinutes,settings.beforeMinutes);
+ assert.equal(restored.settings.afterMinutes,settings.afterMinutes);
+ const economics=estimate(idea,salary,restored.settings).economics;
+ assert.equal(economics.eligible,settings.monthly);
+ assert.ok(Math.abs(economics.releasedHours-2_625.05)<1e-8);
+ assert.deepEqual(migrateLegacyProjectSettings(idea.id,settings),{...settings,messagesPerInquiry:1});
+ assert.equal(Object.hasOwn(settings,'messagesPerInquiry'),false);
+ assert.equal(migrateLegacyProjectSettings(idea.id,undefined),undefined);
+ assert.equal(migrateLegacyProjectSettings('employee-knowledge',settings),settings);
+ assert.equal(scenarioFor(idea,{}).settings.messagesPerInquiry,2);
+ const current=scenarioFor(idea,{...settings,messagesPerInquiry:2.5});
+ assert.equal(migrateLegacyProjectSettings(idea.id,current.settings),current.settings);
+ assert.deepEqual(validateScenario(current,idea),current);
 });
 test('Проверка ссылки различает отсутствие страницы, ограничения и HEAD-fallback',async()=>{
  const methods=[],restricted=await inspectSource('https://example.test/a',async(url,options)=>{methods.push(options.method);return{status:options.method==='HEAD'?403:200,url,body:{cancel:async()=>{}}}});assert.equal(restricted.status,'available');assert.deepEqual(methods,['HEAD','GET']);assert.equal((await inspectSource('https://example.test/a',async()=>({status:404}))).status,'broken');assert.equal((await inspectSource('https://example.test/a',async()=>({status:403}))).status,'restricted');assert.equal((await inspectSource('javascript:alert(1)')).status,'invalid-url');assert.equal((await inspectSource('https://example.test/a',async()=>{throw Error('Network')})).status,'unreachable');

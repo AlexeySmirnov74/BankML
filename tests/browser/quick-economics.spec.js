@@ -189,6 +189,24 @@ test('Цена облака в собственном контуре сохра�
   await expect(cloudBase).toHaveValue('250000');
 });
 
+test('Для эффекта учитывается ручной поток в пределах текущей команды и доли внедрения', async ({ page }) => {
+  const { panel, results } = await openPrototype(page);
+  const tco = results.locator('[data-quick-metric=tco]');
+  const initialTco = await tco.textContent();
+  const assumptions = panel.locator('details.quick-economics-assumptions');
+  await assumptions.locator(':scope > summary').click();
+  await assumptions.locator('[name=eligibleShare]').fill('50');
+  await assumptions.locator('[name=employees]').fill('1');
+  await assumptions.locator('[name=adoption]').fill('25');
+  await assumptions.getByRole('button', { name: 'Применить вводные' }).click();
+
+  const coverage = results.locator('[data-quick-manual-flow]');
+  await expect(coverage).toHaveText(/Ручной этап требуется для 25\s*000 обращений\. Команда покрывает 1\s*600, из них 400 входят в расчёт эффекта\./u);
+  await expect(results.locator('[data-quick-metric=hours]')).toHaveText('26,7 ч/мес.');
+  await expect(results.locator('[data-quick-flow=messages]')).toHaveText(/100\s*000 сообщений/u);
+  await expect(tco).toHaveText(initialTco);
+});
+
 test('Денежный график появляется после расчёта с явно заданной долей', async ({ page }) => {
   const { panel, results } = await openPrototype(page);
   const cashFlow = results.locator('[data-quick-cashflow]');
@@ -229,11 +247,15 @@ test('Денежный график появляется после расчёт
   await expect(feedback).toBeVisible();
   await expect(feedback).toHaveAttribute('data-state', 'success');
   await expect(cashFlow.getByRole('img', { name: /денежный поток в рублях/iu })).toBeVisible();
-  await expect(cash).not.toHaveText(initialCash);
-  await expect(cash).toContainText(/\d.*₽/u);
+  await expect(cash).toHaveText('10,24 млн ₽ / год');
+  await expect(results.locator('[data-quick-cash-period]')).toHaveText('За полный год после выхода на плановый охват, до расходов эксплуатации.');
+  await expect(cashFlow).toContainText('Окупаемость от старта пилота · 45 мес.');
+  await expect(cashFlow).toContainText('−4,95 млн ₽');
   const cashChange = feedback.locator('[data-quick-delta=cash]');
   await expect(cashChange.locator('[data-quick-before]')).toHaveText(initialCash);
-  await expect(cashChange.locator('[data-quick-after]')).toContainText(/\d.*₽\s*\/\s*год/u);
+  await expect(cashChange.locator('[data-quick-after]')).toHaveText(/10\s*237\s*500\s*₽ \/ год/u);
+  await expect(feedback.locator('[data-quick-delta=payback] [data-quick-after]')).toHaveText('45 мес.');
+  await expect(feedback.locator('[data-quick-delta=npv] [data-quick-after]')).toHaveText(/[−-]4\s*948\s*786\s*₽/u);
   await expect(results.locator('[data-quick-cost-chart]')).toBeVisible();
 });
 

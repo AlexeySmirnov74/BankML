@@ -2,6 +2,13 @@ import{normalizeSettings}from'./model.js';
 import{quickEconomicsProjectId}from'./economics.js';
 const MAX=24000;
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
+export function migrateLegacyProjectSettings(projectId,settings){
+ if(projectId===quickEconomicsProjectId&&object(settings)&&!Object.hasOwn(settings,'messagesPerInquiry')){
+  // The original calculator used one message as the unit for both volume and time.
+  return {...settings,messagesPerInquiry:1};
+ }
+ return settings;
+}
 export function scenarioFor(idea,settings,readiness){
  const scenario={type:'BankML-scenario',version:1,id:idea.id,settings:normalizeSettings(settings,idea)};
  if(readiness)scenario.readiness=readiness.slice(0,6).map(v=>['yes','no','unknown'].includes(v)?v:'unknown');
@@ -19,7 +26,8 @@ export function validateScenario(value,idea){
   raw[key]=v;
  }
  if(idea.id===quickEconomicsProjectId&&raw.effectMode==='cash'&&!Object.hasOwn(raw,'quickCashBasis'))raw.effectMode='capacity';
- const normalized=normalizeSettings(raw,idea);for(const key of Object.keys(raw))if(normalized[key]!==raw[key])throw Error('Параметр за допустимым диапазоном: '+key);
+ const migrated=migrateLegacyProjectSettings(idea.id,raw);
+ const normalized=normalizeSettings(migrated,idea);for(const key of Object.keys(migrated))if(normalized[key]!==migrated[key])throw Error('Параметр за допустимым диапазоном: '+key);
  if(value.readiness!==undefined&&(!Array.isArray(value.readiness)||value.readiness.length>6||value.readiness.some(v=>!['yes','no','unknown'].includes(v))))throw Error('Некорректный чек-лист готовности.');
  return scenarioFor(idea,normalized,value.readiness);
 }
