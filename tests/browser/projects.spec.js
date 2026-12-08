@@ -14,13 +14,15 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
   await expect(page.locator('.process-sequence .process-step h3')).toHaveText(d.stages.map(stage=>stage.title));
   await expect(page.locator('.process-step-description')).toHaveText(d.stages.map(stage=>stage.description));
   await expect(page.locator('.process-step-data > div:last-child dd')).toHaveText(d.stages.map(stage=>d.artifacts.find(artifact=>artifact.id===stage.output).title));
+  await expect(page.locator('.example-pair .artifact-records tbody tr')).toHaveCount(10);
   await expect(page.locator('#pilot-preparation .pilot-preparation-card')).toHaveCount(4);
   await expect(page.locator('#pilot-preparation select, img[src*="/processes/"]')).toHaveCount(0);
   await expect(page.locator('[data-play],[data-step],[data-process-speed]')).toHaveCount(0);
   await page.locator('.content-tabs [data-tab=data]').click();
   const stages=page.locator('.demo-stage');
   await expect(stages).toHaveCount(d.stages.length);
-  await expect(page.locator('.artifact-table').first()).toBeVisible();
+  await expect(page.locator('.artifact-records').first()).toBeVisible();
+  await expect(page.locator('.artifact-examples-label')).toHaveCount(1);
   await expect(page.locator('.sample-table,.sample-text')).toHaveCount(0);
   const stageContent=await stages.evaluateAll(elements=>elements.map(element=>({
    title:element.querySelector('.stage-heading h2').textContent,
@@ -28,6 +30,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
    inputs:element.querySelector('.stage-input').textContent,
    output:element.querySelector('.stage-output').textContent,
    fields:[...element.querySelectorAll('.stage-output tr[data-field]')].map(row=>row.dataset.field),
+   recordCount:element.querySelectorAll('.stage-output .artifact-records tbody tr').length,
    check:element.querySelector('.stage-check p').textContent,
    exception:element.querySelector('.stage-exception p').textContent
   })));
@@ -39,6 +42,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
    for(const input of stage.inputs)expect(actual.inputs,i.id).toContain(artifacts.get(input).title);
    expect(actual.output,i.id).toContain(artifacts.get(stage.output).title);
    expect(actual.fields,i.id).toEqual(artifacts.get(stage.output).columns.map(column=>column.key));
+   expect(actual.recordCount,i.id).toBe(5);
    expect(actual.check,i.id).toBe(stage.check);
    expect(actual.exception,i.id).toBe(stage.exception);
   }

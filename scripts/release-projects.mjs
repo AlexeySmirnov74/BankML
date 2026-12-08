@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateProjectContracts } from './project-contracts.mjs';
 import { validateReleaseLanguage } from './public-project-language.mjs';
+import { validateProjectExamples } from './project-example-validation.mjs';
 
 function summarize(files) {
   const limit = 10;
@@ -25,7 +26,7 @@ export async function validateReleaseProjects(distDirectory, ideas) {
     throw Error(`Release project files differ from the catalogue (${differences.join('; ')})`);
   }
 
-  const contracts = [];
+  const entriesToValidate = [];
   for (const { id } of ideas) {
     let payload;
     try {
@@ -37,10 +38,11 @@ export async function validateReleaseProjects(distDirectory, ideas) {
       || !payload.project.economics || typeof payload.project.economics !== 'object' || Array.isArray(payload.project.economics)) {
       throw Error(`Release project ID or metadata mismatch: ${id}.json`);
     }
-    const { project, ...contract } = payload;
-    contracts.push([id, contract]);
+    const { project, examples, ...contract } = payload;
+    entriesToValidate.push({ id, contract, examples });
   }
-  validateProjectContracts(ideas, Object.fromEntries(contracts));
+  validateProjectContracts(ideas, Object.fromEntries(entriesToValidate.map(({ id, contract }) => [id, contract])));
+  for (const { contract, examples } of entriesToValidate) validateProjectExamples(contract, examples);
   return expected.size;
 }
 

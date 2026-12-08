@@ -55,3 +55,71 @@
     padding: 8px 7px;
   }
 }
+.artifact-record-scroll {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.artifact-records th, .artifact-records td {
+  min-width: 5rem;
+  max-width: 17rem;
+  padding: 10px 11px;
+  overflow-wrap: anywhere;
+}
+.artifact-records th {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.artifact-records .artifact-time {
+  min-width: 13rem;
+}
+.artifact-records td.artifact-time {
+  white-space: nowrap;
+}
+.artifact-records .artifact-long-text {
+  min-width: 12rem;
+}
+.artifact-null {
+  color: var(--muted);
+  font-family: Consolas, monospace;
+}
+.artifact-records .artifact-number {
+  font-variant-numeric: tabular-nums;
+}
+.artifact-records td {
+  white-space: pre-wrap;
+}
+.artifact-examples-label {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.schema-details[open] > .table-scroll {
+  margin-top: 12px;
+}
+.schema-details > [data-csv] {
+  margin-top: 10px;
+}
+@media (max-width: 780px) {
+  .artifact-records {
+    width: max-content;
+    min-width: 100%;
+  }
+}
+@media print {
+  .artifact-records {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .artifact-records th, .artifact-records td, .artifact-records .artifact-time, .artifact-records .artifact-long-text {
+    min-width: 0;
+    padding: 4px;
+    font-size: 8pt;
+  }
+  .artifact-records td.artifact-time {
+    white-space: normal;
+  }
+}

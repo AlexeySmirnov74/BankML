@@ -41,7 +41,7 @@ test('Словоформы находят проекты, найденное п�
  await search.fill('document_key');
  await page.locator('.scenario-row:has(h2 a[data-project=employee-knowledge]) a.search-match').click();
  await expect(page.locator('.content-tabs [data-tab=data]')).toHaveClass('active');
- await expect(page.locator('tr[data-field=document_key]').first()).toBeVisible();
+ await expect(page.locator('.artifact-records th[data-column=document_key]').first()).toBeVisible();
  await page.goBack();
  await expect(search).toHaveValue('document_key');
 });

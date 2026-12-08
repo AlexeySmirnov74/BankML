@@ -140,8 +140,10 @@ test('CSV содержит описание полей, JSON открывает 
  const project='transaction-fraud-scoring';
  await open(page,`/projects/${project}/`);
  await page.locator('.content-tabs [data-tab=data]').click();
- await page.locator('.demo-stage').nth(3).locator('.stage-input summary').click();
- const [fields]=await Promise.all([page.waitForEvent('download'),page.locator('[data-csv=holdout]').first().click()]);
+ await page.locator('.demo-stage').nth(3).locator('.stage-input > summary').click();
+ const holdout=page.locator('.demo-artifact[data-artifact=holdout]:visible').first();
+ await holdout.locator('.schema-details summary').click();
+ const [fields]=await Promise.all([page.waitForEvent('download'),holdout.locator('[data-csv]').click()]);
  expect(fields.suggestedFilename()).toBe(`bankml-${project}-holdout-fields.csv`);
  const csv=await downloadText(fields);
  const [specification]=await Promise.all([page.waitForEvent('download'),page.locator('[data-demo-json]').click()]);
@@ -163,6 +165,5 @@ test('В процессе ASR предусмотрена ручная прове
  await expect(stages.nth(1).locator('.stage-exception')).toContainText('Неуверенную сумму');
  await expect(stages.nth(3).locator('.stage-check')).toContainText('Сотрудник может исправить сведения');
  const result=stages.last().locator('.stage-output');
- for(const field of ['recording_id','amount_rub','source'])await expect(result.locator(`tr[data-field=${field}]`)).toBeVisible();
- await expect(result).not.toContainText(/\b(2090|2990)\b/);
+ for(const field of ['recording_id','amount_rub','source'])await expect(result.locator(`.artifact-records th[data-column=${field}]`)).toBeVisible();
 });

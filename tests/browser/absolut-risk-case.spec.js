@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const project = 'ru-absolut-risk-model-factory';
 
 async function checkSchemas(page, artifacts, { preview = false } = {}) {
-  const schemas = await page.locator('#workspace .artifact-table:visible').evaluateAll(tables =>
+  const schemas = await page.locator('#workspace .demo-artifact:visible .artifact-table').evaluateAll(tables =>
     tables.map(table => ({
       id: table.closest('[data-artifact]').dataset.artifact,
       fields: [...table.querySelectorAll('tr[data-field]')].map(row => row.dataset.field)
@@ -35,7 +35,9 @@ test('Карточка Абсолют Банка сохраняет поля и 
   for (const summary of await page.locator('.stage-input > summary').all()) await summary.click();
   await checkSchemas(page, artifacts);
   for (const artifact of artifacts) {
-    const control = page.locator(`[data-csv=${artifact.id}]:visible`).first();
+    const section = page.locator(`.demo-artifact[data-artifact=${artifact.id}]:visible`).first();
+    await section.locator('.schema-details summary').click();
+    const control = section.locator('[data-csv]');
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), control.click()]);
     expect(download.suggestedFilename()).toBe(`bankml-${project}-${artifact.id}-fields.csv`);
     const chunks = [];

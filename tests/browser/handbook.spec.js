@@ -172,8 +172,10 @@ test('Кейс ВТБ показывает техническую подгото
  await expect(page.locator('.process-step')).toHaveCount(5);
  const inputs=page.locator('.example-pair [data-artifact=files]');
  const results=page.locator('.example-pair [data-artifact=result]');
- await expect(inputs.locator('tr[data-field=case_id]')).toBeVisible();
- await expect(results.locator('tr[data-field=case_id]')).toBeVisible();
+ for(const artifact of [inputs,results]){
+  await expect(artifact.locator('.artifact-records tbody tr')).toHaveCount(5);
+  await expect(artifact.getByRole('columnheader',{name:'Дело',exact:true})).toHaveCount(1);
+ }
  await expect(page.locator('.example-pair')).not.toContainText(/\bdemo\b/i);
  const preparation=page.locator('#pilot-preparation');
  await expect(preparation).toContainText('синхронизац');

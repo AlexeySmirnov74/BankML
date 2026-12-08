@@ -3,7 +3,7 @@ import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./g
 import{bankFromSlug}from'./bank-directory.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
 import{esc,icon,catalogView,projectTab,compareView,methodView}from'./views.js';
-import{demoBrief,csvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
+import{demoBrief,csvFor,sampleCsvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
 import{updateEconomy}from'./economic-controller.js';import{createDemoLoader,dataUrl}from'./loader.js';
 import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}from'./search.js';
 import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'./scenario.js';
@@ -351,6 +351,11 @@ document.addEventListener('click',async event=>{
  }
  if(b.hasAttribute('data-demo-json')&&demo())download(JSON.stringify(demo(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-specification.json`);
  if(b.hasAttribute('data-csv')&&demo()){const a=demo().artifacts.find(a=>a.id===b.dataset.csv);if(a?.kind==='table')download(csvFor(a),'text/csv;charset=utf-8',`bankml-${state.id}-${a.id}-fields.csv`)}
+ if(b.hasAttribute('data-example-csv')&&demo()){
+  const specification=demo(),artifact=specification.artifacts.find(item=>item.id===b.dataset.exampleCsv);
+  const records=artifact&&specification.examples?.[artifact.id];
+  if(records)download(sampleCsvFor(artifact,records),'text/csv;charset=utf-8',`bankml-${state.id}-${artifact.id}-examples.csv`);
+ }
  if(b.hasAttribute('data-share')){const url=projectURL(state.id)+'#s='+encodeScenario(scenario());try{await navigator.clipboard.writeText(url);toast('Ссылка с вашими настройками скопирована. Передавайте её только вместе с разрешёнными вводными.')}catch{download(url,'text/plain;charset=utf-8',`bankml-${state.id}-link.txt`);toast('Ссылка с настройками сохранена в файл.')}}
  if(b.hasAttribute('data-scenario-export'))download(JSON.stringify(scenario(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-scenario.json`);
  if(b.hasAttribute('data-scenario-import'))$('#scenario-file').click();

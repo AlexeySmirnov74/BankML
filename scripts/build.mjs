@@ -1,6 +1,8 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
 import{projectEditorial}from'./project-editorial.mjs';
 import{validateRelease}from'./release-projects.mjs';
+import{projectExamples}from'./project-examples.mjs';
+import{validateProjectExamples}from'./project-example-validation.mjs';
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';
 import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
@@ -15,6 +17,12 @@ const llmCatalog=await read('data/llm-catalog.json');
 const {caseCount:bankCases,conferenceCount:conferenceCases,videoCount:videoCases,banks}=catalogStats(sourceIdeas);
 validateBankDirectory(banks);
 const report=await validateContent(sourceIdeas,contracts);
+const seeds=await read('data/project-example-seeds.json');
+const specifications=Object.fromEntries(sourceIdeas.map(({id})=>{
+ const contract=contracts[id],examples=projectExamples(contract,seeds[id]);
+ validateProjectExamples(contract,examples);
+ return [id,{...contract,examples}];
+}));
 const {sprite,version:spriteVersion,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
 let health={};try{health=await read('.local/source-health.json')}catch{}
 const sourceHealth=new Map((health.results||[]).map(result=>[result.url,result]));
@@ -31,7 +39,7 @@ const metrikaHash=`'sha256-${createHash('sha256').update(metrikaScript).digest('
 const publicIcons=['favicon.svg','favicon.ico','apple-touch-icon.png'];
 const frontendFiles=(await readdir('assets')).filter(f=>/\.(js|css|svg)$/.test(f)&&!publicIcons.includes(f)).sort();
 const fontFiles=(await readdir('assets/fonts')).sort().map(f=>'fonts/'+f);
-const hash=createHash('sha256');hash.update(JSON.stringify([ideas,contracts,salary,searchIndex,sourceTemplate,llmCatalog]));
+const hash=createHash('sha256');hash.update(JSON.stringify([ideas,specifications,salary,searchIndex,sourceTemplate,llmCatalog]));
 for(const file of new Set([...frontendFiles,...fontFiles,...publicIcons])){
  hash.update(file);
  hash.update(await readFile('assets/'+file));
@@ -58,7 +66,7 @@ const apacheConfig=await readFile('hosting/.htaccess','utf8');
 await writeFile('dist/.htaccess',apacheConfig.replace('__METRIKA_SCRIPT_HASH__',metrikaHash));
 for (const name of ['robots.txt', 'yandex_f6809faba84c401e.html']) await cp(`hosting/${name}`, `dist/${name}`);
 for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await cp('data/'+name,'dist/data/'+name);
-for(const idea of ideas)await writeFile(`dist/data/projects/${idea.id}.json`,JSON.stringify({...contracts[idea.id],project:idea})+'\n');
+for(const idea of ideas)await writeFile(`dist/data/projects/${idea.id}.json`,JSON.stringify({...specifications[idea.id],project:idea})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
 await writeFile('dist/data/catalog.json',JSON.stringify(catalog)+'\n');
 await writeFile('dist/data/search-index.json',JSON.stringify(searchIndex)+'\n');
@@ -91,7 +99,7 @@ function htmlFor(i,page=i?'project':'home',bank){
   .replaceAll(/<a class="nav-button" ([^>]*data-page="([^"]+)")>/g,(_,attrs,navPage)=>
    navPage===navSection?`<a class="nav-button active" aria-current="page" ${attrs}>`:`<a class="nav-button" ${attrs}>`);
  if(!i)html=html.replace('<body>','<body class="home-mode">');
- const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary,ideas:catalog},contracts[i.id]):bank?bankView(catalog,bank):publicBody[page]();
+ const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary,ideas:catalog},specifications[i.id]):bank?bankView(catalog,bank):publicBody[page]();
  html=html.replace(/<main id="workspace"[^>]*>[\s\S]*?<\/main>/,()=>`<main id="workspace" class="workspace" tabindex="-1">${body}${siteFooter({interactive:!unavailable})}</main>`);
  html=html.replace(/(<span id="idea-count" class="micro">)\d*(<\/span>)/,(_,start,end)=>start+catalog.length+end);
  return html;

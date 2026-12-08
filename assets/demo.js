@@ -19,20 +19,63 @@ export function artifactSchema(artifact) {
   };
 }
 
-export function artifactView(_project, artifact, {limit, schema = false} = {}) {
+const exampleLabel = project => project.examples ? '<p class="artifact-examples-label">Пример заполнения</p>' : '';
+const exportFields = artifact => artifact.kind === 'table' ? `<button type="button" class="text-button" data-csv="${safe(artifact.id)}">Скачать описание полей (CSV)</button>` : '';
+const valueText = value => value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
+
+function artifactFields(artifact, fields) {
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${safe(artifact.title)} — описание полей">
+      <table class="artifact-table">
+        <thead><tr><th scope="col">Поле</th><th scope="col">Формат</th><th scope="col">Назначение</th></tr></thead>
+        <tbody>${fields.map(field => `<tr data-field="${safe(field.key)}"><th scope="row">${safe(field.label)}<code>${safe(field.key).replaceAll('_', '_<wbr>')}</code></th><td><code>${safe(field.type)}</code></td><td>${safe(field.description)}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function artifactRecords(artifact, fields, records) {
+  const columns = fields.map(({key, label}) => {
+    const values = records.map(record => valueText(Object.hasOwn(record, key) ? record[key] : null));
+    const timestamps = values.some(value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/u.test(value));
+    const longText = values.some(value => typeof value === 'string' && value.length > 30);
+    const style = timestamps ? 'artifact-time' : longText ? 'artifact-long-text' : '';
+    return {key, label, values, style};
+  });
+  return `<div class="table-scroll artifact-record-scroll" tabindex="0" role="region" aria-label="${safe(artifact.title)} — записи">
+    <table class="artifact-records">
+      <thead><tr>${columns.map(({key, label, style}) => `<th scope="col" data-column="${safe(key)}"${style ? ` class="${style}"` : ''}>${safe(label.replaceAll('_', ' '))}</th>`).join('')}</tr></thead>
+      <tbody>${records.map((_, index) => `<tr>${columns.map(({values, style}) => {
+        const value = values[index];
+        const cellClass = typeof value === 'number' ? 'artifact-number' : style;
+        const display = value == null ? '<span class="artifact-null">NULL</span>'
+          : safe(typeof value === 'boolean' ? (value ? 'Да' : 'Нет') : value);
+        return `<td${cellClass ? ` class="${cellClass}"` : ''}>${display}</td>`;
+      }).join('')}</tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+export function artifactView(project, artifact, {limit, schema = false} = {}) {
   if (!artifact) return '<p>Описание данных недоступно.</p>';
   const fields = artifact.columns;
   const shown = limit === undefined ? fields : fields.slice(0, limit);
+  const records = project.examples?.[artifact.id];
+  const jsonSchema = schema ? `<pre>${safe(JSON.stringify(artifactSchema(artifact), null, 2))}</pre>` : '';
+  const schemaTitle = schema ? 'Схема полей и типы (JSON Schema)' : 'Схема полей и типы';
+  const fieldTable = artifactFields(artifact, shown);
+  const note = shown.length < fields.length ? `<p class="artifact-note">Показано ${shown.length} из ${fields.length} полей. Полный состав — во вкладке «Данные».</p>` : '';
+  if (!records?.length) {
+    return `<article class="demo-artifact" data-artifact="${safe(artifact.id)}">
+      <div class="artifact-heading"><h3>${safe(artifact.title)}</h3>${exportFields(artifact)}</div>
+      ${fieldTable}${note}
+      ${schema ? `<details class="schema-details"><summary>${schemaTitle}</summary>${jsonSchema}</details>` : ''}
+    </article>`;
+  }
   return `<article class="demo-artifact" data-artifact="${safe(artifact.id)}">
-    <div class="artifact-heading"><h3>${safe(artifact.title)}</h3>${artifact.kind === 'table' ? `<button type="button" class="text-button" data-csv="${safe(artifact.id)}">Скачать описание полей (CSV)</button>` : ''}</div>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="${safe(artifact.title)} — описание полей">
-      <table class="artifact-table">
-        <thead><tr><th scope="col">Поле</th><th scope="col">Формат</th><th scope="col">Назначение</th></tr></thead>
-        <tbody>${shown.map(field => `<tr data-field="${safe(field.key)}"><th scope="row">${safe(field.label)}<code>${safe(field.key).replaceAll('_', '_<wbr>')}</code></th><td><code>${safe(field.type)}</code></td><td>${safe(field.description)}</td></tr>`).join('')}</tbody>
-      </table>
-    </div>
-    ${shown.length < fields.length ? `<p class="artifact-note">Показано ${shown.length} из ${fields.length} полей. Полный состав — во вкладке «Данные».</p>` : ''}
-    ${schema ? `<details class="schema-details"><summary>Схема полей и типы (JSON Schema)</summary><pre>${safe(JSON.stringify(artifactSchema(artifact), null, 2))}</pre></details>` : ''}
+    <div class="artifact-heading"><h3>${safe(artifact.title)}</h3><button type="button" class="text-button" data-example-csv="${safe(artifact.id)}">Скачать записи (CSV)</button></div>
+    ${artifactRecords(artifact, shown, records)}${note}
+    <details class="schema-details"><summary>${schemaTitle}</summary>
+      ${fieldTable}${exportFields(artifact)}${jsonSchema}
+    </details>
   </article>`;
 }
 
@@ -62,7 +105,7 @@ export function demoOverview(idea, project) {
   const result = project.artifacts.find(artifact => artifact.id === project.result);
   return `<section class="demo-intro"><span class="eyebrow">${safe(project.family)}</span><h2>${safe(project.title)}</h2><p>${safe(project.context)}</p><div class="demo-outcome"><span>Что получаем</span><strong>${safe(project.outcome)}</strong></div></section>
     ${processSequence(project)}
-    ${block('Данные на выходе', artifactView(project, result))}
+    ${block('Данные на выходе', exampleLabel(project) + artifactView(project, result))}
     <div class="demo-navigation"><button type="button" class="button primary" data-tab="data">Разобрать данные и этапы</button><button type="button" class="button secondary" data-tab="quality">Открыть план приёмки</button></div>
     <div class="two-columns">${block('Задача бизнеса', `<p>${safe(idea.problem)}</p>`)}${block('Границы автоматизации', `<p>${safe(project.technical.automation)}</p>`)}</div>`;
 }
@@ -71,7 +114,7 @@ export function demoData(project) {
   const artifacts = new Map(project.artifacts.map(artifact => [artifact.id, artifact]));
   const stageOutputs = new Set(project.stages.map(stage => stage.output));
   const inputs = [...new Set(project.stages.flatMap(stage => stage.inputs))].filter(id => !stageOutputs.has(id));
-  return `${block('Исходные материалы', inputs.map(id => artifactView(project, artifacts.get(id), {schema: true})).join(''))}
+  return `${block('Исходные материалы', exampleLabel(project) + inputs.map(id => artifactView(project, artifacts.get(id), {schema: true})).join(''))}
     <div class="stage-list">${project.stages.map((stage, index) => `<section class="content-card demo-stage" id="stage-${index + 1}">
       <div class="stage-heading"><span class="stage-number" aria-hidden="true">${index + 1}</span><div><h2>${safe(stage.title)}</h2><p>${safe(stage.actor)}</p></div></div>
       <p>${safe(stage.description)}</p>
@@ -100,7 +143,7 @@ export function demoControls(_idea, project) {
   return `${block('Как ограничиваем модель и действия', `<p>${safe(t.automation)}</p><p class="assurance-note">${safe(t.assurance)}</p>
     <div class="control-list">${t.controls.map(control => `<article><span class="requirement-id">${safe(control.id)}</span><div><h3>${safe(control.boundary)}</h3><p>${safe(control.rule)}</p><p class="control-enforcement"><b>Механизм.</b> ${safe(control.enforcement)}</p><p><b>При нарушении.</b> ${safe(control.failure)}</p></div></article>`).join('')}</div>`)}
     ${block('Как выбираем модель и ограничиваем результат', `<dl class="spec-description">${Object.entries(t.modelPlan).map(([key, text]) => pair(modelLabels[key] ?? key, text)).join('')}</dl>`)}
-    ${block('Контракты обмена', `<p>Согласуйте названия, форматы и обязательность полей с владельцами систем перед интеграцией.</p>${[t.inputContract, t.outputContract].map(id => artifactView(project, artifacts.get(id), {schema: true})).join('')}`)}
+    ${block('Контракты обмена', `<p>Согласуйте названия, форматы и обязательность полей с владельцами систем перед интеграцией.</p>${exampleLabel(project)}${[t.inputContract, t.outputContract].map(id => artifactView(project, artifacts.get(id), {schema: true})).join('')}`)}
     ${block('Из каких компонентов состоит решение', `<div class="component-list">${t.components.map(component => `<article><h3>${safe(component.name)}</h3><p>${safe(component.purpose)}</p></article>`).join('')}</div>`)}
     ${block('Риски и реакция', `<div class="risk-list">${t.risks.map(risk => `<article><h3>${safe(risk.id)} · ${safe(risk.risk)}</h3><p>${safe(risk.impact)}</p><dl>${pair('Обнаружение', risk.detection)}${pair('Реакция', risk.response)}${pair('Владелец', risk.owner)}</dl></article>`).join('')}</div>`)}
     ${block('Испытания до запуска', `<div class="acceptance-tests">${t.tests.map(test => `<article><h3>${safe(test.id)}</h3><dl>${pair('Подаём', test.input)}${pair('Ожидаем', test.expected)}${pair('Условие приёмки', test.gate)}</dl></article>`).join('')}</div>`)}
@@ -110,17 +153,25 @@ export function demoControls(_idea, project) {
     ${downloadSpecification}`;
 }
 
-export function csvFor(artifact) {
+function csvText(lines) {
   const quote = value => {
-    const text = String(value ?? '');
-    const prefix = /^(?:\s*[=+\-@]|[\t\r\n])/u.test(text) ? "'" : '';
+    const text = String(valueText(value) ?? '');
+    const prefix = typeof value === 'string' && /^(?:\s*[=+\-@]|[\t\r\n])/u.test(text) ? "'" : '';
     return `"${prefix}${text.replaceAll('"', '""')}"`;
   };
-  const lines = [
+  return '\uFEFF' + lines.map(line => line.map(quote).join(';')).join('\r\n');
+}
+
+export function csvFor(artifact) {
+  return csvText([
     ['Поле', 'Название', 'Формат', 'Назначение'],
     ...artifact.columns.map(({key, label, type, description}) => [key, label, type, description])
-  ];
-  return '\uFEFF' + lines.map(line => line.map(quote).join(';')).join('\r\n');
+  ]);
+}
+
+export function sampleCsvFor(artifact, records) {
+  const keys = artifact.columns.map(({key}) => key);
+  return csvText([keys, ...records.map(record => keys.map(key => Object.hasOwn(record, key) ? record[key] : null))]);
 }
 
 const md = value => String(value ?? '').replaceAll('\\', '\\\\').replaceAll('|', '\\|').replace(/\r?\n/g, ' ');

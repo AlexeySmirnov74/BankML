@@ -59,11 +59,12 @@ test('Карточка АТБ показывает поля входа и пер
   await expect(source).toHaveAttribute('href', /^https:\/\/smartengines\.ru\/news\//);
   const input = page.locator('.demo-artifact[data-artifact=source-data]').first();
   await expect(input).toContainText('Селфи клиента и портрет из его паспорта');
+  await expect(input.locator('.artifact-records tbody tr')).toHaveCount(5);
+  await input.locator('.schema-details summary').click();
   const selfie = input.locator('tr[data-field=selfie_ref]');
   await expect(selfie).toContainText('Ссылка на селфи');
   await expect(selfie).toContainText('selfie_ref');
   await expect(input.locator('tr[data-field=passport_photo_ref]')).toBeVisible();
-  await input.locator('.schema-details summary').click();
   await expect(input.locator('.schema-details pre')).toContainText('"selfie_ref"');
   await expect(input.locator('.schema-details pre')).not.toContainText('"селфи"');
   await expect(input).not.toContainText(/SELF-26|ATB-APP/);
