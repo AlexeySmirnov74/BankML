@@ -6,14 +6,14 @@ import{discoveryQuality,publishedMetricView}from'./discovery-view.js';
 import{businessIntro,economicsView,discoveryPlanView,architectureBankView,complianceBankView}from'./bank-views.js';
 import {demoData,demoQuality,demoControls} from './demo.js';
 import {money,compactMoney,num,ASSUMPTIONS} from './model.js';
-import {projectThumbnail} from './project-thumbnails.js';
 import {bankCasesLink} from './pages.js';
 import {additionalVideoUrl} from './source-video.js';
 import {sourceHealthNotice} from './source-health.js';
 import {relatedProjectsView} from './wizard.js';
 import {buildPilotPreparation} from './pilot-preparation.js';
 import {quickEconomicsProjectId} from './quick-economics-model.js';
-import {quickBudgetPreview,quickEconomicsTab} from './quick-economics-view.js';
+import {quickEconomicsTab} from './quick-economics-view.js';
+import {projectBudgetPreview} from './project-budget-view.js';
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const pill=(text,cls='')=>`<span class="pill ${cls}">${esc(text)}</span>`;
 export const list=items=>`<ul class="detail-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -130,38 +130,35 @@ function requirementsView(idea){return card('Стартовые требован
 export function catalogView(idea,e,state,demo){
  const compared=state.compare.includes(idea.id);
  const inPortfolio=state.portfolio?.includes(idea.id)??false;
- const overviewFirst=idea.id===quickEconomicsProjectId;
  const staffing=staffingStrip(e);
- const toolbar=`<div class="project-toolbar${overviewFirst?' project-toolbar-quiet':''}">
-     <div class="project-actions">${overviewFirst?'':'<button class="button primary" data-brief>Подготовить требования</button>'}
-       <button class="button secondary" data-compare="${idea.id}" aria-pressed="${compared}">${compared?'В сравнении':'Сравнить'}</button>
-       <button class="button secondary" id="project-portfolio-toggle" data-portfolio-toggle="${idea.id}" aria-pressed="${inPortfolio}">${inPortfolio?'В портфеле':'В портфель'}</button>
-       ${inPortfolio?'<a class="text-button" href="/?view=portfolio" data-view="portfolio">Открыть портфель</a>':''}
-     </div>
-     <details class="export-menu">
-       <summary>Сохранить материалы</summary>
-       <div class="export-options">
-         <button data-brief>Основа требований · Markdown</button>
-         <button data-print="brief">Краткая записка · PDF</button>
-         <button data-print="full">Полная версия · PDF</button>
-         <button data-financial-xlsx>Расчёт бюджета · Excel</button>
-         <button data-scenario-export>Скачать расчёт · JSON</button>
-         <button data-share>Скопировать ссылку с расчётом</button>
-         <p class="export-note">Файл и ссылка содержат введённые параметры расчёта.</p>
-         <button class="import-scenario" data-scenario-import>Открыть сохранённый расчёт</button>
-       </div>
-     </details>
-   </div>`;
  return `<div class="workspace-heading project-heading" data-project-id="${esc(idea.id)}">
    <a class="project-back" href="/scenarios/" data-page="scenarios">Все сценарии</a>
    <div class="project-lead">
      <h1>${esc(idea.title)}</h1>
-     ${overviewFirst?'':projectThumbnail(idea,true)}
      <p class="idea-summary">${esc(idea.summary)}</p>
-     ${overviewFirst?quickBudgetPreview(e)+toolbar:''}
+     ${projectBudgetPreview(idea,e)}
+     <div class="project-toolbar">
+       <div class="project-actions">
+         <button class="button secondary" data-compare="${idea.id}" aria-pressed="${compared}">${compared?'В сравнении':'Сравнить'}</button>
+         <button class="button secondary" id="project-portfolio-toggle" data-portfolio-toggle="${idea.id}" aria-pressed="${inPortfolio}">${inPortfolio?'В портфеле':'В портфель'}</button>
+         ${inPortfolio?'<a class="text-button" href="/?view=portfolio" data-view="portfolio">Открыть портфель</a>':''}
+       </div>
+       <details class="export-menu">
+         <summary>Сохранить материалы</summary>
+         <div class="export-options">
+           <button data-brief>Основа требований · Markdown</button>
+           <button data-print="brief">Краткая записка · PDF</button>
+           <button data-print="full">Полная версия · PDF</button>
+           <button data-financial-xlsx>Расчёт бюджета · Excel</button>
+           <button data-scenario-export>Скачать расчёт · JSON</button>
+           <button data-share>Скопировать ссылку с расчётом</button>
+           <p class="export-note">Файл и ссылка содержат введённые параметры расчёта.</p>
+           <button class="import-scenario" data-scenario-import>Открыть сохранённый расчёт</button>
+         </div>
+       </details>
+     </div>
    </div>
    ${implementationView(idea.implementation,idea.sourceHealth,discoveryPublished[idea.id])}
-   ${overviewFirst?'':toolbar}
  </div>
  <nav class="content-tabs" aria-label="Разделы сценария">${tabs.map(([id,label])=>`<button data-tab="${id}" ${state.tab===id?'aria-current="page"':''} class="${state.tab===id?'active':''}">${label}</button>`).join('')}</nav>
  <div class="tab-content" tabindex="-1">${projectTab(idea,e,state,demo)}</div>

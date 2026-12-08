@@ -42,7 +42,9 @@ test('Опубликованный результат GeoAutoML указан р�
   await page.goto('/projects/ru-vtb-real-estate-project-geoautoml/');
   await page.locator('body[data-ready=true]').waitFor();
 
-  const result = page.locator('.implementation-card .discovery-published');
+  const header = page.locator('.project-heading');
+  await expect(header.locator('.project-budget-note')).toHaveText('Оценка BankML для аналогичного запуска.');
+  const result = header.locator('.implementation-card .discovery-published');
   await expect(result).toContainText('с месяца до 10 дней');
   await expect(result.getByRole('link')).toHaveAttribute('href', 'https://www.kommersant.ru/doc/6535819');
   await expect(page.locator('.implementation-card')).toContainText('Разбор BankML');
@@ -58,6 +60,7 @@ test('Опубликованный результат GeoAutoML указан р�
   const quality = page.getByRole('region', { name: 'Метрики пилота' });
   await expect(quality).toContainText('Исходные значения, период проверки и пороги');
   await expect(quality).not.toContainText('с месяца до 10 дней');
+  await expect(result.getByRole('link')).toHaveAttribute('href', 'https://www.kommersant.ru/doc/6535819');
 });
 
 test('ОТП показывает сравнимое время, а Газпромбанк сохраняет одиночное опубликованное значение', async ({ page }) => {
@@ -161,42 +164,44 @@ test('Обзор помощника сравнивает качество, по�
   await expect(quality).toContainText('100 вопросов без доступного основания');
 });
 
-test('В обзоре помощника действия появляются рядом с нужным материалом', async ({ page }) => {
-  const url = '/projects/client-knowledge-assistant/';
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(url);
-  await page.locator('body[data-ready=true]').waitFor();
+for (const [id, calculatorHeading] of [
+  ['client-knowledge-assistant', 'Быстрая оценка затрат и эффекта'],
+  ['ru-vtb-mobile-identity-ocr', 'Калькулятор затрат и эффекта']
+]) {
+  test(`В обзоре ${id} действия появляются рядом с нужным материалом`, async ({ page }) => {
+    const url = `/projects/${id}/`;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    await page.locator('body[data-ready=true]').waitFor();
 
-  const toolbar = page.locator('.project-toolbar');
-  await expect(toolbar.locator('.project-actions [data-brief]')).toHaveCount(0);
-  await expect(toolbar.getByRole('button', { name: 'Сравнить', exact: true })).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'В портфель', exact: true })).toBeVisible();
+    const toolbar = page.locator('.project-toolbar');
+    await expect(page.locator('.project-lead .project-budget-preview')).toBeVisible();
+    await expect(toolbar.locator('.project-actions [data-brief]')).toHaveCount(0);
+    await expect(toolbar.getByRole('button', { name: 'Сравнить', exact: true })).toBeVisible();
+    await expect(toolbar.getByRole('button', { name: 'В портфель', exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Посмотреть вход и результат' }).click();
-  const example = page.locator('#project-data-example');
-  await expect(example).toBeFocused();
-  await expect(example).toBeInViewport();
-  await expect(page.locator('.example-pair .artifact-records tbody tr')).toHaveCount(10);
-  await expect(page).toHaveURL(url);
+    await page.getByRole('button', { name: 'Посмотреть вход и результат' }).click();
+    const example = page.locator('#project-data-example');
+    await expect(example).toBeFocused();
+    await expect(example).toBeInViewport();
+    await expect(page.locator('.example-pair .artifact-records tbody tr')).toHaveCount(10);
+    await expect(page).toHaveURL(url);
 
-  await page.getByRole('button', { name: 'Проверить на своих вводных' }).click();
-  await expect(page).toHaveURL(`${url}?tab=economics`);
-  const calculator = page.locator('#budget-calculator');
-  await expect(calculator).toBeFocused();
-  await expect(calculator.getByRole('heading', { name: 'Быстрая оценка затрат и эффекта' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Проверить на своих вводных' }).click();
+    await expect(page).toHaveURL(`${url}?tab=economics`);
+    const calculator = page.locator('#budget-calculator');
+    await expect(calculator).toBeFocused();
+    await expect(calculator.getByRole('heading', { name: calculatorHeading })).toBeInViewport();
 
-  await page.locator('.content-tabs [data-tab=overview]').click();
-  await page.locator('.guide-export').getByRole('button', { name: 'Собрать черновик требований' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Основа требований к проекту' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Закрыть' }).click();
-  await toolbar.getByText('Сохранить материалы', { exact: true }).click();
-  await toolbar.getByRole('button', { name: 'Основа требований · Markdown' }).click();
-  await expect(dialog).toBeVisible();
-
-  await page.goto('/projects/employee-knowledge/');
-  await page.locator('body[data-ready=true]').waitFor();
-  await expect(toolbar.locator('.project-actions [data-brief]')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-});
+    await page.locator('.content-tabs [data-tab=overview]').click();
+    await page.locator('.guide-export').getByRole('button', { name: 'Собрать черновик требований' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Основа требований к проекту' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Закрыть' }).click();
+    await toolbar.getByText('Сохранить материалы', { exact: true }).click();
+    await toolbar.getByRole('button', { name: 'Основа требований · Markdown' }).click();
+    await expect(dialog).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}

@@ -11,26 +11,6 @@
   border-radius: 14px;
 }
 
-.project-lead:has(> .project-thumbnail) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  align-items: start;
-  column-gap: clamp(14px, 3vw, 32px);
-}
-
-.project-lead > h1 {
-  overflow-wrap: anywhere;
-}
-
-.project-lead > .project-thumbnail {
-  grid-area: 1 / 2 / span 2;
-}
-
-.project-lead > .idea-summary {
-  grid-column: 1;
-}
-
 .scenario-row-content,
 .case-card-heading {
   display: flex;
@@ -67,15 +47,6 @@
 }
 
 @media (max-width: 780px) {
-  .project-lead > .project-thumbnail {
-    grid-row: 1;
-    width: clamp(64px, 19vw, 112px);
-  }
-
-  .project-lead > .idea-summary {
-    grid-column: 1 / -1;
-  }
-
   .scenario-row-content,
   .case-card-heading {
     gap: 12px;

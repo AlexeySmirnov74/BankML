@@ -1,9 +1,32 @@
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
-import{quickEconomicsProjectId}from'../assets/economics.js';
-import{estimate}from'../assets/model.js';import{guideFor,searchEntry}from'../scripts/guide-content.mjs';import{searchCatalog}from'../assets/search.js';import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario,migrateLegacyProjectSettings}from'../assets/scenario.js';import{inspectSource}from'../scripts/check-sources.mjs';
+import{estimate,compactMoney,num}from'../assets/model.js';import{safe}from'../assets/demo.js';
+import{projectBudgetPreview}from'../assets/project-budget-view.js';
+import{guideFor,searchEntry}from'../scripts/guide-content.mjs';import{searchCatalog}from'../assets/search.js';import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario,migrateLegacyProjectSettings}from'../assets/scenario.js';import{inspectSource}from'../scripts/check-sources.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),contracts=read('data/project-contracts.json'),salary=read('data/salaries.json'),full=ideas.map(i=>({...i,guide:guideFor(i,contracts[i.id])}));
-test('Каждый сценарий публикуется со своей векторной пиктограммой',()=>{
+
+function assertBudgetPreview(html,idea,result) {
+ const {economics:e,settings:s,resources}=result;
+ const context=`${idea.id} (${s.environment})`;
+ const previews=[...html.matchAll(/<section class="project-budget-preview"[^>]*>[\s\S]*?<\/section>/g)];
+ assert.equal(previews.length,1,context);
+ const preview=previews[0][0];
+ const amounts=Object.fromEntries([...preview.matchAll(/data-project-budget-metric="([^"]+)">([^<]+)<\/dd>/g)].map(([,key,value])=>[key,value]));
+ const expected={pilot:e.buildCost,launch:e.transitionCost+e.infraCapex,operations:e.opex,tco:e.tco36};
+ const moneyLabel=value=>value<.01&&value>0?'&lt; 0,01 ₽':value<1000?`${num(value,2)} ₽`:compactMoney(value);
+ for(const value of Object.values(expected))assert.ok(Number.isFinite(value)&&value>=0,context);
+ assert.deepEqual(amounts,Object.fromEntries(Object.entries(expected).map(([key,value])=>[key,moneyLabel(value)])),context);
+
+ const contour=s.environment==='cloud'?'Корпоративное облако':
+  s.environment==='cpu'?'Свой контур на CPU':resources.recommended.gpu?'Свой контур с GPU':'Свой контур без GPU';
+ assert.ok(preview.includes(`${contour} · ${num(s.monthly)} ${safe(idea.workload.unit)}/мес.`),context);
+ assert.ok(preview.includes(e.infraCapex>0?'Переход и закупка':'Переход в эксплуатацию'),context);
+ assert.equal(preview.includes('Оценка BankML для аналогичного запуска.'),Boolean(idea.implementation),context);
+ assert.ok(preview.includes('data-tab="economics" data-tab-target="budget-calculator"'),context);
+}
+
+test('У каждого сценария есть пиктограмма для каталога и расчёт в шапке проекта',()=>{
  const catalog=read('dist/data/catalog.json');
+ const ideasById=new Map(full.map(idea=>[idea.id,idea]));
  const spriteVersion=catalog[0].thumbnail.version;
  const sprite=fs.readFileSync(new URL('../dist/assets/pictograms/'+spriteVersion+'.svg',import.meta.url),'utf8');
  const symbols=new Map([...sprite.matchAll(/<symbol id="([^"]+)" viewBox="0 0 64 64">([\s\S]*?)<\/symbol>/g)].map(([,id,art])=>[id,art]));
@@ -17,16 +40,24 @@ test('Каждый сценарий публикуется со своей ве�
   assert.ok(symbols.has(id),id);
   assert.ok(image.includes(symbols.get(id)),id);
   const html=fs.readFileSync(new URL('../dist/projects/'+id+'/index.html',import.meta.url),'utf8');
-  if(id===quickEconomicsProjectId){
-   assert.ok(html.includes('class="project-budget-preview"'),id);
-  }else{
-   assert.ok(html.includes('/assets/pictograms/'+thumbnail.version+'.svg#'+id),id);
-  }
+  const header=html.match(/<div class="project-lead"[^>]*>[\s\S]*?(?=<nav class="content-tabs")/)?.[0];
+  assert.ok(header,id);
+  assert.ok(!header.includes('class="project-thumbnail"'),id);
+  const idea=ideasById.get(id);
+  assertBudgetPreview(header,idea,estimate(idea,salary));
  }
  assert.equal(versions.size,1);
  assert.equal(symbols.size,ideas.length);
  assert.equal(new Set(symbols.values()).size,ideas.length);
  assert.ok(!fs.readdirSync(new URL('../dist/assets/projects-thumbnails',import.meta.url)).some(name=>name.endsWith('.webp')));
+});
+
+test('Шапки всех проектов берут суммы и нагрузку из расчёта в трёх контурах',()=>{
+ for(const idea of full) for(const environment of ['onprem','cpu','cloud']){
+  const result=estimate(idea,salary,{environment});
+  if(environment==='cloud')assert.equal(result.economics.infraCapex,0,idea.id);
+  assertBudgetPreview(projectBudgetPreview(idea,result),idea,result);
+ }
 });
 test('Руководства имеют данные, первый шаг и разные сроки MVP по семейству',()=>{
  const ranges=new Set();for(const i of full){assert.ok(i.guide.task);assert.ok(i.guide.inputTitle);assert.ok(i.guide.blocker);assert.equal(i.guide.readiness.length,6);assert.ok(i.guide.pilotWeeks[0]<=i.guide.pilotWeeks[1]);ranges.add(i.guide.pilotWeeks.join('-'));const r=estimate(i,salary);assert.ok(r.settings.buildMonths>0);assert.equal(r.economics.buildGross,r.staffing.pilot.monthlyGross*r.settings.buildMonths)}assert.ok(ranges.size>=5);

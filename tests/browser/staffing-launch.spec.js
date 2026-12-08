@@ -67,6 +67,13 @@ async function downloadText(download) {
   return text;
 }
 
+async function openRequirements(page) {
+  await page.locator('.export-menu > summary').click();
+  const control = page.locator('.export-options [data-brief]');
+  await control.click();
+  return control;
+}
+
 for (const width of [390, 1440]) {
   test.describe(`Окна справочника при ширине ${width} px`, () => {
     test.use({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
@@ -97,8 +104,7 @@ for (const width of [390, 1440]) {
         }
       }
 
-      const requirements = page.locator('.project-actions [data-brief]');
-      await requirements.click();
+      const requirements = await openRequirements(page);
       const dialog = page.getByRole('dialog', { name: 'Основа требований к проекту' });
       await expect(dialog.getByRole('textbox').first()).toBeVisible();
       await expect(dialog.locator('#download-brief')).toBeVisible();
@@ -107,6 +113,7 @@ for (const width of [390, 1440]) {
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
       await expect(requirements).toBeFocused();
+      await page.locator('.export-menu > summary').click();
 
       await page.locator('.content-tabs [data-tab=economics]').click();
       const term = page.locator('.estimate-strip [data-term=fte]').first();
@@ -153,7 +160,7 @@ test('Окна палитры, подсказки и требований пом
 
   await page.setViewportSize({ width: 320, height: 844 });
   await open(page, projectPath);
-  await page.locator('.project-actions [data-brief]').click();
+  await openRequirements(page);
   const dialog = page.locator('#brief-dialog');
   await expect(dialog).toBeVisible();
   expect(await fitsViewport(dialog)).toBe(true);
@@ -236,7 +243,7 @@ test('План казначейства показывает конкретны�
 
   const headings = await steps.locator('.launch-step-heading > strong').allTextContents();
   expect(headings).toHaveLength(6);
-  await page.locator('.project-actions [data-brief]').click();
+  await openRequirements(page);
   await page.locator('#project-context').fill('Сверяем проверяемые события с источниками.');
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 5000 }),

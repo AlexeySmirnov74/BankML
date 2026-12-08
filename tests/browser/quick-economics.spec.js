@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { compactMoney, estimate, num } from '../../assets/model.js';
+import { scenarioFor } from '../../assets/scenario.js';
+import { ideas } from './catalog-fixture.js';
 
 const prototypeUrl = '/projects/client-knowledge-assistant/?tab=economics';
 const overviewUrl = '/projects/client-knowledge-assistant/';
@@ -82,8 +86,89 @@ test('Оценка в шапке доступна на всех вкладках
 
   await page.goto('/projects/employee-knowledge/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
-  await expect(preview).toHaveCount(0);
-  await expect(page.locator('.project-lead .project-thumbnail')).toBeVisible();
+  await expect(preview).toBeVisible();
+  await expect(page.locator('.project-lead .project-thumbnail')).toHaveCount(0);
+});
+
+const budgetCases = [
+  ['employee-knowledge', 'data'],
+  ['call-summary-quality', 'resources'],
+  ['credit-document-extraction', 'resources'],
+  ['transaction-fraud-scoring', 'quality'],
+  ['treasury-market-briefing', 'requirements'],
+  ['aml-investigation-copilot', 'overview'],
+  ['ru-atb-loan-face-match', 'data'],
+  ['ru-psb-payment-scan', 'resources'],
+  ['ru-otp-collections-call-summary', 'economics'],
+  ['ru-gazprombank-aml-payment-ner', 'quality'],
+  ['ru-vtb-real-estate-project-geoautoml', 'overview'],
+  ['ru-sber-oros-construction-project-control', 'requirements'],
+  ['ru-bspb-passport-ocr', 'data']
+];
+
+for (const [id, tab] of budgetCases) {
+  test(`Шапка загружается с расчётом проекта ${id} на вкладке ${tab}`, async ({ page }) => {
+    const narrow = ['call-summary-quality', 'ru-bspb-passport-ocr'].includes(id);
+    await page.setViewportSize({ width: narrow ? 320 : 1440, height: 900 });
+    const idea = ideas.find(item => item.id === id);
+    await page.goto(`/projects/${id}/${tab === 'overview' ? '' : `?tab=${tab}`}`);
+    await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+    await expect(page.locator(`.content-tabs [data-tab=${tab}]`)).toHaveAttribute('aria-current', 'page');
+    const preview = page.locator('.project-budget-preview');
+    await expect(preview).toBeInViewport();
+    await expect(preview.locator('[data-project-budget-context]'))
+      .toContainText(`${num(idea.workload.defaultMonthly)} ${idea.workload.unit}/мес.`);
+    await expect(preview.locator('[data-project-budget-metric]')).toHaveCount(4);
+    await expect(preview.locator('.project-budget-note')).toHaveCount(idea.implementation ? 1 : 0);
+    if (idea.implementation) await expect(preview.locator('.project-budget-note')).toHaveText('Оценка BankML для аналогичного запуска.');
+    await expect(page.locator('.project-lead .project-thumbnail')).toHaveCount(0);
+    if (id === 'transaction-fraud-scoring') await expect(preview).toContainText('Свой контур без GPU');
+    if (narrow) expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+}
+
+test('Обычный калькулятор обновляет шапку без потери фокуса, включая сохранение и импорт', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const projectUrl = '/projects/employee-knowledge/';
+  await page.goto(projectUrl);
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  const preview = page.locator('.project-budget-preview');
+  const context = preview.locator('[data-project-budget-context]');
+  const total = preview.locator('[data-project-budget-metric=tco]');
+
+  await preview.getByRole('button', { name: 'К расчёту' }).click();
+  await expect(page).toHaveURL(`${projectUrl}?tab=economics`);
+  const calculator = page.locator('#budget-calculator');
+  await expect(calculator).toBeFocused();
+  await calculator.locator('[data-econ=environment]').selectOption('cloud');
+  await expect(context).toContainText('Корпоративное облако');
+  await expect(preview.getByText('Переход в эксплуатацию', { exact: true })).toBeVisible();
+
+  const volume = calculator.locator('input[type=number][data-econ=monthly]');
+  await volume.scrollIntoViewIfNeeded();
+  await volume.focus();
+  const position = await volume.evaluate(el => el.getBoundingClientRect().top);
+  await volume.fill('13579');
+  await expect(volume).toBeFocused();
+  expect(Math.abs(await volume.evaluate(el => el.getBoundingClientRect().top) - position)).toBeLessThan(2);
+  await expect(context).toHaveText(/Корпоративное облако · 13\s*579 запросов\/мес\./u);
+  const savedTotal = await total.innerText();
+  await expect(calculator.locator('.economic-results').getByText(`TCO за 36 месяцев · ${savedTotal}`, { exact: true })).toBeVisible();
+  await page.locator('.content-tabs [data-tab=quality]').click();
+  await expect(total).toHaveText(savedTotal);
+  await page.reload();
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await expect(total).toHaveText(savedTotal);
+
+  const idea = ideas.find(item => item.id === 'employee-knowledge');
+  const salaries = JSON.parse(readFileSync(new URL('../../data/salaries.json', import.meta.url), 'utf8'));
+  const scenario = scenarioFor(idea, { monthly: 22000, environment: 'cpu' });
+  await page.locator('#scenario-file').setInputFiles({
+    name: 'scenario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(scenario))
+  });
+  await expect(calculator.locator('[data-econ=environment]')).toHaveValue('cpu');
+  await expect(context).toHaveText(/Свой контур на CPU · 22\s*000 запросов\/мес\./u);
+  await expect(total).toHaveText(compactMoney(estimate(idea, salaries, scenario.settings).economics.tco36));
 });
 
 test('Быстрый расчёт виден сразу, подробный состав команды раскрывается по запросу', async ({ page }) => {

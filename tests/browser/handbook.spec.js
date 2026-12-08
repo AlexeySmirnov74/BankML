@@ -12,15 +12,11 @@ test('Пиктограмма сценария загружается на тел
  const preview=row.locator('svg.project-thumbnail');
  await expect(preview).toHaveAttribute('aria-hidden','true');
  expect(await preview.evaluate(svg=>svg.getBoundingClientRect().width)).toBe(66);
- await row.locator('h2 [data-project=employee-knowledge]').click();
- const pictogram=page.locator('.project-lead svg.project-thumbnail');
- await expect(pictogram).toBeInViewport();
- await expect(pictogram).toHaveAccessibleName(/инструкци/);
- const symbol=pictogram.locator('use');
+ const symbol=preview.locator('use');
  await expect(symbol).toHaveAttribute('href',/\/assets\/pictograms\/[0-9a-f]{12}\.svg#employee-knowledge$/);
  await expect.poll(()=>symbol.evaluate(use=>use.getBBox().width)).toBeGreaterThan(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- const colors=()=>pictogram.evaluate(svg=>{
+ const colors=()=>preview.evaluate(svg=>{
   const styles=getComputedStyle(svg);
   return [styles.color,styles.backgroundColor,styles.getPropertyValue('--pictogram-accent')];
  });
@@ -32,7 +28,10 @@ test('Пиктограмма сценария загружается на тел
  await page.locator('#theme-toggle').click();
  expect(await colors()).not.toEqual(light);
  await page.setViewportSize({width:1280,height:844});
- expect(await pictogram.evaluate(svg=>svg.getBoundingClientRect().width)).toBe(150);
+ expect(await preview.evaluate(svg=>svg.getBoundingClientRect().width)).toBe(96);
+ await row.locator('h2 [data-project=employee-knowledge]').click();
+ await expect(page.locator('.project-lead svg.project-thumbnail')).toHaveCount(0);
+ await expect(page.locator('.project-lead .project-budget-preview')).toBeInViewport();
 });
 test('После публикации вся страница использует файлы актуальной сборки',async({page,request})=>{
  const {contentVersion}=await (await request.get('/data/build-info.json')).json();
@@ -47,8 +46,7 @@ test('После публикации вся страница используе
  await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');
  await expect(page.locator('.process-sequence')).toBeVisible();
  expect(resources.some(({pathname})=>pathname.startsWith('/assets/processes/'))).toBe(false);
- const symbol=page.locator('.project-lead svg.project-thumbnail use');
- await expect.poll(()=>symbol.evaluate(use=>use.getBBox().width)).toBeGreaterThan(0);
+ await expect(page.locator('.project-lead .project-budget-preview')).toBeVisible();
 
  const assets=resources.filter(({pathname})=>/\.(?:js|css|woff2)$/.test(pathname));
  expect(assets.map(({pathname})=>pathname.split('/').pop())).toContain('handbook.js');

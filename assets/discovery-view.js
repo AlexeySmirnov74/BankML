@@ -50,10 +50,6 @@ export function discoveryOverview(idea, demo, discovery, result) {
   const indicators = [primary, metrics.find(metric => metric.kind === 'guardrail')].filter(Boolean);
   const current = discovery.current || (idea.implementation ? discovery.baseline : idea.problem || demo?.context || discovery.baseline);
   const proposed = discovery.proposed || demo?.outcome || idea.guide?.aiRole?.output;
-  const measure = '<button class="text-button" type="button" data-tab="quality">Как измерить</button>';
-  const nextSteps = idea.id === quickEconomicsProjectId
-    ? `<div class="discovery-next"><button class="text-button" type="button" data-scroll="project-data-example" aria-controls="project-data-example">Посмотреть вход и результат</button>${measure}</div>`
-    : measure;
   return `<div class="demo-intro discovery-intro">
     <h3>${safe(discovery.heading || demo?.title || idea.title)}</h3>
   </div>
@@ -66,7 +62,10 @@ export function discoveryOverview(idea, demo, discovery, result) {
   <div class="discovery-check">
     <h3>Что проверить на пилоте</h3>
     <ul>${indicators.map(({kind, name}) => `<li><span>${metricKinds[kind]}</span><strong>${safe(name)}</strong></li>`).join('')}</ul>
-    ${nextSteps}
+    <div class="discovery-next">
+      <button class="text-button" type="button" data-scroll="project-data-example" aria-controls="project-data-example">Посмотреть вход и результат</button>
+      <button class="text-button" type="button" data-tab="quality">Как измерить</button>
+    </div>
   </div>`;
 }
 
