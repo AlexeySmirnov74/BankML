@@ -1,3 +1,5 @@
+import { projectDiscovery } from './discovery.js';
+
 // A launch plan is an editorial projection of the case's own input, gates,
 // example and responsibilities. It does not contain execution statuses.
 const familyProfiles = {
@@ -317,15 +319,15 @@ export function buildLaunchPlan(idea, demo, staffing) {
   const inputDescription = artifactDescription(input) || inputs.map(item => item.name).join(', ') || 'Утверждённый вход процесса';
   const outputDescription = artifactDescription(output) || idea.guide?.resultTitle || 'Утверждённый выход процесса';
   const checkDescription = artifactDescription(qaArtifact) || sentence(idea.acceptance?.[0]) || 'Согласованный набор критериев приёмки';
-  const baseline = technical?.modelPlan?.baseline || idea.discovery_nogo?.baseline_alternative || 'Ручной процесс по действующему регламенту';
-  const indicator = idea.outcomes?.[0] || idea.economics?.time_sla?.metric || 'Время получения проверенного результата';
+  const {baseline, primary} = projectDiscovery(idea,demo);
+  const indicator = primary.name;
   const threshold = idea.acceptance?.[0] || idea.guide?.blocker || 'Согласованные пороги качества на независимом эталоне';
   const qaCase = technical?.tests?.find(test => test.id === 'AT-06');
   const proposals = idea.id === 'treasury-market-briefing' ? treasuryPlan(r) : [
     {
       actions: [
         action(r.owner, `Описать текущий процесс и согласовать, когда нужен выход ${outputDescription}.`),
-        action(r.analyst, `Зафиксировать показатель «${indicator}» и способ его замера на действующем процессе. Согласовать базовый метод: ${sentence(baseline)}`),
+        action(r.analyst, `Согласовать способ замера и исходное значение для показателя «${indicator}». ${sentence(primary.measure)} ${sentence(baseline)}`),
         action(r.security, `Согласовать доступ к исходным материалам и запреты на передачу данных: ${sentence(inputs[0]?.detail || 'Использовать разрешённые источники процесса')}`)
       ],
       inputs: [
@@ -377,14 +379,14 @@ export function buildLaunchPlan(idea, demo, staffing) {
     {
       actions: [
         action(r.owner, `Организовать параллельный разбор результата ${outputDescription} и назначить сотрудника для подтверждения, исправления или отклонения карточки.`),
-        action(r.reviewer, `В журнале писать срез, версию, решение, существенные исправления, причину возврата и «${indicator}». ${sentence(technical?.dataPolicy?.logs)}`),
+        action(r.reviewer, `Сохранить срез, версию, решение, существенные исправления и причину возврата. Данные для метрики «${indicator}» взять из согласованного источника. ${sentence(primary.source)} ${sentence(technical?.dataPolicy?.logs)}`),
         action(r.rollback, `На учебном отказе проверить маршрут возврата. ${p.manual}${r.platformSupport}`)
       ],
       inputs: [
         source(r.quality, checkDescription),
         source(r.owner, artifactDescription(pilotArtifact) || 'Форма подтверждения результата и ручной регламент')
       ],
-      result: `Журнал пилота по выходу ${outputDescription}. Есть согласования сотрудников, замер времени и протокол ручного возврата.`,
+      result: `Журнал пилота по выходу ${outputDescription}. Есть согласования сотрудников, замер основной метрики и протокол ручного возврата.`,
       gate: sentence(slots[4]?.gate) + ' Ручной маршрут испытан.'
     },
     {

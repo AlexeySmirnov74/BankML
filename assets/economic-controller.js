@@ -5,7 +5,12 @@ export function updateEconomy(event,idea,currentResult,apply){
  const key=field.dataset.econ;let value=field.type==='checkbox'?field.checked:field.value;
  if(field.hasAttribute('data-percent'))value=Number(value)/100;
  const raw={...currentResult.settings,[key]:value};if(key==='effectMode'&&value==='cash'&&raw.realizationRate===0)raw.realizationRate=.5;
- const settings=normalizeSettings(raw,idea),r=apply(settings),out=document.querySelector('.economic-results');if(out)out.innerHTML=economicResults(idea,r);
+ const settings=normalizeSettings(raw,idea),r=apply(settings),out=document.querySelector('.economic-results');
+ if(out){
+  const open=[...out.querySelectorAll('details')].map(detail=>detail.open);
+  out.innerHTML=economicResults(idea,r);
+  out.querySelectorAll('details').forEach((detail,index)=>{detail.open=open[index]??detail.open;});
+ }
  const staffing=document.querySelector('[data-staffing]');
  if(staffing){
   const open=[...staffing.querySelectorAll('details')].map(detail=>detail.open);

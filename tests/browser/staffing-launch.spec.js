@@ -161,7 +161,7 @@ test('Окна палитры, подсказки и требований пом
   await page.keyboard.press('Escape');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const term = page.locator('.guide-section [data-term=fte]').first();
+  const term = page.locator('.guide-section [data-term=gpu]').first();
   await term.click();
   const definition = page.locator('#term-popover');
   await expect(definition).toBeVisible();

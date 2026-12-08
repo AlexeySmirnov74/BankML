@@ -246,7 +246,10 @@ document.addEventListener('click',async event=>{
   let context='';
   if(b.dataset.term==='fte'&&state.view==='catalog'&&demo()){
    const r=result(),text=b.parentElement.textContent;
-   if(/Потенциал|высвобожд/i.test(text))context=`Потенциал времени по вашему расчёту — ${r.economics.releasedFte.toFixed(2)} FTE. Денежная экономия подтверждается отдельно.`;
+   if(b.closest('[data-time-estimate]')||/Потенциал|высвобожд/i.test(text)){
+    const fte=r.economics.releasedFte;
+    context=`${fte<0?'Дополнительное время':'Потенциал времени'} по вашему расчёту — ${Math.abs(fte).toFixed(2)} FTE. Денежный эффект подтверждается отдельно.`;
+   }
    else if(!b.closest('[data-staffing]'))context=`В пилоте ${r.staffing.pilot.dedicatedPeople} выделенных участников и ${r.staffing.pilot.sharedPeople} подключаемых. Общая занятость — ${r.staffing.pilot.fte.toFixed(2)} FTE.`;
   }
   openTerm(b.dataset.term,b,context);

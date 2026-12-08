@@ -1,5 +1,6 @@
 import{test,expect}from'@playwright/test';
 import{scenarioCount}from'./catalog-fixture.js';
+import{discoveryExamples}from'../../assets/discovery-examples.js';
 async function open(page,path='/projects/employee-knowledge/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 test('Калькулятор: ползунок, денежный эффект и CPU-only меняют результаты без потери фокуса',async({page})=>{
  await open(page);await page.locator('.content-tabs [data-tab=economics]').click();await expect(page.locator('.economic-results')).toContainText('TCO за 36 месяцев');
@@ -15,8 +16,40 @@ test('Калькулятор: ползунок, денежный эффект и
  await expect(purchase).toContainText(/своих GPU\s*:?\s*0\s+шт\./);
  await page.reload();await page.locator('body[data-ready=true]').waitFor();await page.locator('.content-tabs [data-tab=economics]').click();await expect(page.locator('[data-econ=environment]')).toHaveValue('cloud');
 });
+test('Сценарное время доступно с клавиатуры, обновляет оценку и сохраняется',async({page})=>{
+ await open(page);
+ await page.locator('.content-tabs [data-tab=economics]').click();
+ const before=page.getByRole('spinbutton',{name:'В текущем процессе, мин'});
+ const after=page.getByRole('spinbutton',{name:'С ИИ и проверкой сотрудником, мин'});
+ const released=page.locator('.economic-kpis article').filter({hasText:'Высвобождаемое время'}).locator('strong');
+ await expect(before).toBeVisible();
+ await expect(after).toBeVisible();
+ await expect(before).toHaveAccessibleDescription(/Сценарное допущение.*Замерить до пилота/);
+ const initialHours=await released.innerText();
+ await before.focus();
+ await page.keyboard.press('ControlOrMeta+a');
+ await page.keyboard.type('8.125');
+ await expect(before).toBeFocused();
+ await page.keyboard.press('Tab');
+ await expect(after).toBeFocused();
+ await after.fill('2.25');
+ await expect(released).not.toHaveText(initialHours);
+
+ const method=page.getByText('Как посчитать стоимость принятого результата',{exact:true});
+ await method.press('Enter');
+ const formula=page.getByText(/Стоимость принятого результата = .*число принятых результатов за тот же период/);
+ await expect(formula).toBeVisible();
+ await page.locator('input[type=number][data-econ=monthly]').fill('12345');
+ await expect(formula).toBeVisible();
+
+ await page.reload();
+ await page.locator('body[data-ready=true]').waitFor();
+ await page.locator('.content-tabs [data-tab=economics]').click();
+ await expect(before).toHaveValue('8.125');
+ await expect(after).toHaveValue('2.25');
+});
 test('Первый визит загружает одно демо; повторное открытие использует кеш',async({page})=>{
- const requests=[],json=[];page.on('request',r=>{const path=new URL(r.url()).pathname;if(path.endsWith('.json'))json.push(path);if(/\/data\/demos(?:\/|\.json)/.test(path))requests.push(path)});await open(page);expect(requests).toEqual(['/data/demos/employee-knowledge.json']);expect(json.sort()).toEqual(['/data/catalog.json','/data/demos/employee-knowledge.json','/data/salaries.json']);await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});await expect(page.locator('.demo-intro')).toContainText('Приоритет платёжного сигнала');await page.evaluate(()=>{location.hash='employee-knowledge'});await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');expect(requests).toEqual(['/data/demos/employee-knowledge.json','/data/demos/transaction-fraud-scoring.json']);
+ const requests=[],json=[];page.on('request',r=>{const path=new URL(r.url()).pathname;if(path.endsWith('.json'))json.push(path);if(/\/data\/demos(?:\/|\.json)/.test(path))requests.push(path)});await open(page);expect(requests).toEqual(['/data/demos/employee-knowledge.json']);expect(json.sort()).toEqual(['/data/catalog.json','/data/demos/employee-knowledge.json','/data/salaries.json']);await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});await expect(page.locator('.demo-intro')).toContainText(discoveryExamples['transaction-fraud-scoring'].heading);await page.evaluate(()=>{location.hash='employee-knowledge'});await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');expect(requests).toEqual(['/data/demos/employee-knowledge.json','/data/demos/transaction-fraud-scoring.json']);
 });
 test('Поздний ответ предыдущей карточки не заменяет выбранный проект',async({page})=>{
  await open(page);let release;const gate=new Promise(r=>{release=r});const demo=/\/data\/demos\/transaction-fraud-scoring\.json\?v=/;await page.route(demo,async route=>{await gate;await route.continue()});const pending=page.waitForRequest(demo),response=page.waitForResponse(demo);await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});await pending;await page.evaluate(()=>{location.hash='employee-knowledge'});await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');release();await(await response).finished();await page.evaluate(()=>new Promise(requestAnimationFrame));await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');

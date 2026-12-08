@@ -1,5 +1,6 @@
 import{test,expect}from'@playwright/test';import fs from'node:fs';
 import{ideas}from'./catalog-fixture.js';
+import{discoveryExamples}from'../../assets/discovery-examples.js';
 const demos=JSON.parse(fs.readFileSync(new URL('../../data/demos.json',import.meta.url)));
 const demosById=new Map(demos.map(d=>[d.id,d]));
 const groupSize=10;
@@ -10,7 +11,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
  for(const i of projects){
   const d=demosById.get(i.id);await page.evaluate(id=>{location.hash=id},i.id);await expect(page.locator('h1')).toHaveText(i.title);
   await page.locator('[data-tab=overview]').click();
-  await expect(page.locator('.demo-intro')).toContainText(d.context);
+  await expect(page.locator('.demo-intro')).toContainText(discoveryExamples[i.id]?.heading||d.context);
   await expect(page.locator('.process-sequence .process-step h3')).toHaveText(d.stages.map(stage=>stage.title));
   await expect(page.locator('.process-step-description')).toHaveText(d.stages.map(stage=>stage.description));
   await expect(page.locator('.process-step-data > div:last-child dd')).toHaveText(d.stages.map(stage=>d.artifacts.find(artifact=>artifact.id===stage.output).title));
@@ -38,7 +39,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
    expect(actual.check,i.id).toBe(stage.check);
    expect(actual.exception,i.id).toBe(stage.exception);
   }
-  await page.locator('[data-tab=economics]').click();await expect(page.locator('.economic-results')).toContainText('ROI за 3 года');await expect(page.locator('[data-econ=environment]')).toBeVisible();await page.locator('[data-tab=quality]').click();await expect(page.locator('.quality-metric')).toHaveCount(d.metrics.length);await expect(page.locator('.tab-content')).toContainText(d.metrics[0].name);
+  await page.locator('[data-tab=economics]').click();await expect(page.locator('.economic-results')).toContainText('ROI за 36 месяцев');await expect(page.locator('[data-econ=environment]')).toBeVisible();await page.locator('[data-tab=quality]').click();await expect(page.locator('.quality-metric')).toHaveCount(d.metrics.length);await expect(page.locator('.tab-content')).toContainText(d.metrics[0].name);
   await page.locator('.quality-controls>summary').click();await expect(page.locator('.control-list>article')).toHaveCount(d.technical.controls.length);await expect(page.locator('.tab-content')).toContainText('Контракты обмена');await expect(page.locator('.tab-content')).toContainText('не доказывают абсолютную');
   await page.locator('[data-tab=resources]').click();await expect(page.locator('.tab-content')).toContainText('CPU');await expect(page.locator('.hardware-presets>article')).toHaveCount(3);
   await page.locator('[data-tab=economics]').click();
