@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { projectComparison } from '../assets/discovery-comparison.js';
 import { discoveryPublished } from '../assets/discovery-published.js';
+import { projectDiscovery } from '../assets/discovery.js';
 import { estimate } from '../assets/model.js';
 import { catalogView, esc, tabs } from '../assets/views.js';
 
@@ -14,7 +16,7 @@ function publicationBlock(html, where) {
 }
 
 function comparisonBlock(html) {
-  return html.match(/<section class="discovery-comparison"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  return html.match(/<section\b[^>]*\bclass="[^"]*\bdiscovery-comparison(?=["\s])[^"]*"[^>]*>[\s\S]*?<\/section>/)?.[0];
 }
 
 test('Во всех проектах публикация и её результат сохраняются на каждой вкладке', () => {
@@ -26,10 +28,17 @@ test('Во всех проектах публикация и её результ
     const overview = publicationBlock(ssr, `${id} SSR`);
     const comparison = comparisonBlock(ssr);
     const publishedResult = discoveryPublished[id];
+    const result = estimate(project, salary);
+    const { pairs, targets, checks } = projectComparison(project, projectDiscovery(project, contract), result);
 
     assert.ok(comparison, `${id} SSR: нет сравнения результатов`);
-    const metrics = [...comparison.matchAll(/<tr data-metric-origin="(plan|calculation|measurement)" role="row">/g)];
-    assert.ok(metrics.length >= 2 && metrics.length <= 3, `${id} SSR: число метрик вне диапазона`);
+    const metrics = [...comparison.matchAll(/<tr\b[^>]*\bdata-metric-origin="([^"]+)"/g)];
+    assert.equal(metrics.length, pairs.length, `${id} SSR: строки с сопоставимыми значениями`);
+    assert.equal(comparison.includes('<table'), pairs.length > 0, `${id} SSR: таблица сравнения`);
+    assert.equal([...comparison.matchAll(/\bdata-pilot-target(?=[=\s>])/g)].length, targets.length, `${id} SSR: цели пилота`);
+    assert.equal([...comparison.matchAll(/\bdata-pilot-check(?=[=\s>])/g)].length, checks.length, `${id} SSR: проверки пилота`);
+    assert.ok(!metrics.some(([, origin]) => origin === 'measurement'), `${id} SSR: замер без значений попал в таблицу`);
+    assert.ok(!comparison.includes('Замерить до пилота'), `${id} SSR: повторяющаяся заглушка замера`);
     assert.equal(comparison.includes('class="discovery-comparison-evidence"'), Boolean(publishedResult), `${id} SSR: опубликованное значение`);
     if (project.workload.kind === 'audio') {
       assert.ok(!metrics.some(([, origin]) => origin === 'calculation'), `${id}: минуты аудио попали в расчёт трудозатрат`);
@@ -46,7 +55,6 @@ test('Во всех проектах публикация и её результ
       assert.ok(overview.includes(`href="${esc(publishedResult.url)}"`), `${id} SSR: ссылка на результат`);
     }
 
-    const result = estimate(project, salary);
     for (const [tab] of tabs) {
       const where = `${id} / ${tab}`;
       const html = catalogView(project, result, { compare: [], salary, tab }, contract);

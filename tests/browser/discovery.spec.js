@@ -1,8 +1,29 @@
 import { expect, test } from '@playwright/test';
 import { discoveryExamples } from '../../assets/discovery-examples.js';
+import { pilotTargets } from '../../assets/discovery-pilot-targets.js';
 
 const comparisonHeading = 'Как может измениться результат';
 const signedPercent = /[+−-]\d+(?:,\d+)?\s*%/u;
+
+async function beforeSpecificationLoads(page, project, verify) {
+  const specification = url => url.pathname === `/data/projects/${project}.json`;
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route(specification, async route => {
+    await hold;
+    await route.continue();
+  });
+
+  try {
+    await Promise.all([
+      page.waitForRequest(request => specification(new URL(request.url()))),
+      page.goto(`/projects/${project}/`, { waitUntil: 'commit' })
+    ]);
+    return await verify();
+  } finally {
+    release();
+  }
+}
 
 for (const [id, profile] of Object.entries(discoveryExamples)) {
   test(`Обзор и план проекта ${id} используют один критерий пилота`, async ({ page }) => {
@@ -19,8 +40,8 @@ for (const [id, profile] of Object.entries(discoveryExamples)) {
     await expect(change.getByRole('heading', { name: profile.heading })).toBeVisible();
     await expect(change.locator('.discovery-verification')).toContainText(profile.verification);
     await expect(change.getByText('Учебный пример.', { exact: true })).toHaveCount(0);
-    await expect(change.getByRole('table', { name: comparisonHeading })).toBeVisible();
-    await expect(change.locator('.discovery-check')).toContainText(main.name);
+    const mainLabel = pilotTargets[id]?.rows.find(row => row.metric === main.name)?.label ?? main.name;
+    await expect(change.locator('.discovery-comparison')).toContainText(mainLabel);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
     await change.getByRole('button', { name: 'Как измерить' }).click();
@@ -81,52 +102,72 @@ test('ОТП показывает сравнимое время, а Газпро
   await expect(evidence.getByRole('link')).toHaveAttribute('href', 'https://www.gazprombank.tech/blog/1217/');
 });
 
-test('Базовый замер метрик показывается на телефоне до и после загрузки спецификации', async ({ page }) => {
+test('Одиночная цель и план замера видны на телефоне до и после загрузки спецификации', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  const specification = url => url.pathname === '/data/projects/employee-knowledge.json';
-  const table = page.locator('#project-change').getByRole('table', { name: comparisonHeading });
-  const unmeasured = table.locator('tbody tr[data-metric-origin="measurement"]')
-    .filter({ hasText: 'Замерить до пилота' }).first();
-  let release;
-  const hold = new Promise(resolve => { release = resolve; });
-  await page.route(specification, async route => {
-    await hold;
-    await route.continue();
+  const comparison = page.locator('#project-change .discovery-comparison');
+  const checks = comparison.locator('[data-pilot-check]');
+  const target = comparison.locator('[data-pilot-target]');
+  const staticOverview = await beforeSpecificationLoads(page, 'employee-knowledge', async () => {
+    await expect(comparison.getByRole('heading', { name: 'Что проверим на пилоте' })).toBeVisible();
+    await expect(comparison.getByRole('table')).toHaveCount(0);
+    await expect(target).toHaveCount(1);
+    await expect(target).toContainText('≥90%');
+    await expect(target).toContainText('На 200 отложенных вопросах');
+    await expect(comparison).toContainText('100 вопросов без основания');
+    await expect(checks).toHaveCount(0);
+    return comparison.innerText();
   });
 
-  let staticRows;
-  try {
-    await Promise.all([
-      page.waitForRequest(request => specification(new URL(request.url()))),
-      page.goto('/projects/employee-knowledge/', { waitUntil: 'commit' })
-    ]);
-    await expect(table).toBeVisible();
-    await expect(unmeasured.getByRole('cell', { name: 'Замерить до пилота' })).toBeVisible();
-    await expect(table.getByRole('columnheader', { name: 'Разница' })).toHaveCount(0);
-    await expect(unmeasured.getByRole('cell')).toHaveCount(2);
-    staticRows = await table.locator('tbody tr').allTextContents();
-  } finally {
-    release();
-  }
-
   await page.locator('body[data-ready=true]').waitFor();
-  await expect(table.locator('tbody tr')).toHaveText(staticRows);
+  await expect(comparison).toHaveText(staticOverview, { useInnerText: true });
+  await expect(comparison).not.toContainText('Замерить до пилота');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  expect(await table.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(await table.evaluate(element => element.clientWidth));
 });
 
-test('Обзор использует предметные метрики выездной идентификации и антифрода', async ({ page }) => {
-  const table = page.locator('#project-change').getByRole('table', { name: comparisonHeading });
+test('Пилот наставника Альфа-Банка связывает упражнение, повтор ошибки и решение наставника', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const project = 'ru-alfa-operator-ai-coaching';
+  const profile = discoveryExamples[project];
+  const comparison = page.locator('#project-change .discovery-comparison');
+  const checks = comparison.locator('[data-pilot-check]');
+  const publication = page.locator('.implementation-card .source-button');
+  const publicationUrl = /^https:\/\/bijournal\.hse\.ru\//u;
+  const staticChecks = await beforeSpecificationLoads(page, project, async () => {
+    await expect(comparison.getByRole('heading', { name: profile.pilotQuestion, exact: true })).toBeVisible();
+    await expect(comparison).toContainText(profile.pilotExample);
+    await expect(comparison.getByRole('table')).toHaveCount(0);
+    await expect(checks).toHaveCount(3);
+    for (const metric of profile.overviewMetrics) await expect(comparison).toContainText(metric);
+    await expect(publication).toHaveAttribute('href', publicationUrl);
+    return checks.allTextContents();
+  });
+
+  await page.locator('body[data-ready=true]').waitFor();
+  await expect(checks).toHaveText(staticChecks);
+  await expect(comparison).not.toContainText(/Релевантность первых k результатов|Замерить до пилота/u);
+  await expect(comparison).toContainText('неполной оценкой');
+  await expect(publication).toHaveAttribute('href', publicationUrl);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await comparison.getByRole('button', { name: 'Как измерить' }).click();
+  const quality = page.getByRole('region', { name: 'Метрики пилота' });
+  await expect(quality).toContainText('сопоставимых симуляций');
+  await expect(publication).toHaveAttribute('href', publicationUrl);
+});
+
+test('Обзор показывает предметные проверки выездной идентификации и антифрода', async ({ page }) => {
+  const comparison = page.locator('#project-change .discovery-comparison');
 
   await page.goto('/projects/ru-vtb-mobile-identity-ocr/');
   await page.locator('body[data-ready=true]').waitFor();
-  await expect(table.getByRole('rowheader', { name: /с первого предъявления/iu })).toBeVisible();
-  await expect(table.getByRole('rowheader', { name: /критичных полях/iu })).toBeVisible();
+  await expect(comparison).toContainText(/с первого предъявления/iu);
+  await expect(comparison).toContainText(/критичных полей/iu);
+  await expect(comparison.getByRole('table')).toHaveCount(0);
 
   await page.goto('/projects/transaction-fraud-scoring/');
   await page.locator('body[data-ready=true]').waitFor();
-  await expect(table.getByRole('rowheader', { name: /подтверждённый фрод/iu })).toBeVisible();
-  await expect(table.getByRole('rowheader', { name: /охват известных подтверждённых случаев/iu })).toBeVisible();
+  await expect(comparison).toContainText(/подтверждённый фрод/iu);
+  await expect(comparison).toContainText(/пропуски по типам фрода/iu);
+  await expect(comparison.getByRole('table')).toHaveCount(0);
 });
 
 test('Обзор помощника сравнивает качество, повторные обращения и время из калькулятора', async ({ page }) => {

@@ -82,7 +82,7 @@ test('Сравнение считает процентные пункты и о�
   assert.throws(() => validateComparisonMeasurement({ unit: 'percent', before: 80, after: 90, threshold: 'min' }, 'Оценка до порога'), /invalid bound/);
 });
 
-test('Markdown переносит сравнение пилота и время по текущим вводным', () => {
+test('Markdown переносит числовые пары и время по текущим вводным', () => {
   const assistant = projectMarkdown('client-knowledge-assistant', {
     monthly: 60_000, messagesPerInquiry: 4, beforeMinutes: 12, afterMinutes: 3,
     employees: 120, adoption: 0.6, eligibleShare: 1
@@ -93,11 +93,24 @@ test('Markdown переносит сравнение пилота и время 
   assert.ok(comparison.includes('| Полезные ответы с источником | 80% | 90% | +10 п. п. | Плановый ориентир'));
   assert.match(comparison, /При охвате 9\s*000 из 15\s*000 обращений команда высвобождает около 1\s*350 ч в месяц/u);
   assert.match(assistant, /Источник замера/u);
+});
 
-  const employee = markdownSection(projectMarkdown('employee-knowledge'), 'Как может измениться результат');
-  assert.ok(employee.includes('| Показатель | До пилота | Цель пилота | Основание |'));
-  assert.ok(employee.includes('| Ответы, подтверждённые источником | Замерить до пилота | ≥90% | Плановый ориентир'));
-  assert.ok(!employee.includes('| Разница |'));
+test('Markdown оформляет одностороннюю цель одной строкой с основанием', () => {
+  const employee = projectMarkdown('employee-knowledge');
+  const targets = markdownSection(employee, 'Плановые цели пилота');
+  assert.match(targets, /Ответы, подтверждённые источником — ≥90%\. На 200 отложенных вопросах/u);
+  assert.doesNotMatch(employee, /### Как может измениться результат|Замерить до пилота \||\| По результатам пилота/u);
+});
+
+test('Markdown сохраняет пример пилота, базу сравнения и методику проверки без повторения', () => {
+  const alpha = projectMarkdown('ru-alfa-operator-ai-coaching');
+  const pilot = alpha.split('## Помогает ли ИИ-наставник исправить ошибку?\n')[1]?.split(/\n## /u)[0];
+  assert.ok(pilot);
+  assert.match(pilot, /Оператор назвал срок рассмотрения обращения, но пропустил, с какого события его считать/u);
+  assert.equal(pilot.match(/Сравнить ручной подбор и рекомендации ИИ по одним и тем же замечаниям/gu)?.length, 1);
+  assert.equal(pilot.match(/сравнить долю повторов целевой ошибки/gu)?.length, 1);
+  assert.match(pilot, /Источник замера — Оценки исходных разговоров и результаты сопоставимых симуляций/u);
+  assert.doesNotMatch(pilot, /Замерить до пилота|По результатам пилота|\| Показатель \|/u);
 });
 
 test('Markdown выводит опубликованные замеры со ссылкой и периодом, а разницу считает по двум значениям', () => {

@@ -23,8 +23,7 @@ export function projectDiscovery(idea, demo) {
 
 const comparisonOrigins = {
   plan: 'Плановый ориентир',
-  calculation: 'Из калькулятора',
-  measurement: 'Замер на пилоте'
+  calculation: 'Из калькулятора'
 };
 
 function markdownRow(cells) {
@@ -32,8 +31,9 @@ function markdownRow(cells) {
     .replaceAll('\\', '\\\\').replaceAll('|', '\\|').replace(/\r?\n/g, ' ')).join(' | ')} |`;
 }
 
-function comparisonMarkdown({ rows, labor, requirement }) {
-  const deltas = rows.map(comparisonDelta);
+function pairedComparisonMarkdown(pairs) {
+  if (!pairs.length) return [];
+  const deltas = pairs.map(comparisonDelta);
   const hasDelta = deltas.some(delta => delta !== null);
   const headings = ['Показатель', 'До пилота', 'Цель пилота', ...(hasDelta ? ['Разница'] : []), 'Основание'];
   return [
@@ -41,16 +41,27 @@ function comparisonMarkdown({ rows, labor, requirement }) {
     '',
     markdownRow(headings),
     markdownRow(headings.map(() => '---')),
-    ...rows.map((row, index) => markdownRow([
+    ...pairs.map((row, index) => markdownRow([
       row.label || row.metric,
-      comparisonValue(row.before, row.unit) ?? 'Замерить до пилота',
+      comparisonValue(row.before, row.unit),
       comparisonValue(row.after, row.unit, row.threshold),
       ...(hasDelta ? [deltas[index]] : []),
       [comparisonOrigins[row.origin], row.basis].filter(Boolean).join(' — ')
     ])),
+    ''
+  ];
+}
+
+function plannedTargetsMarkdown(targets) {
+  if (!targets.length) return [];
+  return [
+    '### Плановые цели пилота',
     '',
-    ...(labor ? [`При охвате ${labor.scope} ${labor.workloadChange}.`, ''] : []),
-    ...(requirement ? [requirement, ''] : [])
+    ...targets.map(row => {
+      const target = comparisonValue(row.after, row.unit, row.threshold);
+      return `- ${row.label || row.metric} — ${target}${row.basis ? `. ${row.basis}` : ''}`;
+    }),
+    ''
   ];
 }
 
@@ -70,13 +81,21 @@ function publishedMeasurementMarkdown(measurement) {
 }
 
 export function discoveryMarkdown(discovery, comparison) {
+  const { pairs, targets, checks, baseline, pilotTitle, pilotExample, labor, requirement } = comparison;
+  const checkNames = new Set(checks.map(check => check.name));
+  const metrics = [...checks, ...discovery.metrics.filter(metric => !checkNames.has(metric.name))];
   return [
-    '## Как проверить проект на пилоте',
-    `С чем сравнить — ${discovery.baseline}`,
-    'Исходные значения, выборку и пороги согласовать до пилота.',
+    `## ${pilotTitle || 'Как проверить проект на пилоте'}`,
     '',
-    ...comparisonMarkdown(comparison),
-    ...discovery.metrics.map(({kind, name, measure, source}) =>
+    ...(pilotExample ? [pilotExample, ''] : []),
+    ...(baseline ? [`С чем сравнить — ${baseline}`, ''] : []),
+    ...pairedComparisonMarkdown(pairs),
+    ...plannedTargetsMarkdown(targets),
+    ...(labor ? [`При охвате ${labor.scope} ${labor.workloadChange}.`, ''] : []),
+    ...(requirement ? [requirement, ''] : []),
+    '### Метрики и источники замера',
+    '',
+    ...metrics.map(({kind, name, measure, source}) =>
       `- ${metricKinds[kind]} — ${name}\n  ${measure}\n  Источник замера — ${source}`),
     ...(discovery.steps || []).map(({owner, action, output}) => `- ${owner}. ${action} Результат — ${output}`),
     discovery.decision || '',

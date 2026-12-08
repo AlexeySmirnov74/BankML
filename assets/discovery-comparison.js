@@ -65,24 +65,19 @@ export function projectComparison(idea, discovery, result) {
   const planned = plan?.rows.map(row => ({ ...row, origin: 'plan' })) ?? [];
   const labor = modeledLabor(idea, result);
   const curated = [...planned, ...(labor ? [labor.row] : [])];
-  const byMetric = new Map(curated.map(row => [row.metric, row]));
-  const guardrail = idea.id === quickEconomicsProjectId ? undefined : discovery.metrics.find(metric => metric.kind === 'guardrail');
-  const names = new Set([
-    discovery.primary?.name, ...planned.map(row => row.metric), guardrail?.name,
-    ...byMetric.keys(), ...discovery.metrics.map(metric => metric.name)
-  ].filter(Boolean));
-  const rows = [...names].slice(0, 3).map(name => {
-    if (byMetric.has(name)) return byMetric.get(name);
-    const metric = discovery.metrics.find(item => item.name === name);
-    return {
-      metric: name, unit: 'text', before: 'Замерить до пилота', origin: 'measurement',
-      after: discovery.decisionTargets?.[metric.kind] || 'По результатам пилота'
-    };
-  });
+  const measured = new Set(curated.map(row => row.metric));
+  const metrics = new Map(discovery.metrics.map(metric => [metric.name, metric]));
+  const guardrail = plan?.requirement ? undefined : discovery.metrics.find(metric => metric.kind === 'guardrail');
+  const names = discovery.overviewMetrics ?? [discovery.primary?.name, guardrail?.name];
   return {
-    rows,
+    pairs: curated.filter(row => Number.isFinite(row.before) && Number.isFinite(row.after)),
+    targets: planned.filter(row => row.before === undefined),
+    checks: names.filter(name => metrics.has(name) && !measured.has(name)).map(name => metrics.get(name)),
+    pilotTitle: discovery.pilotQuestion ?? 'Что проверим на пилоте',
+    pilotExample: discovery.pilotExample,
+    baseline: discovery.baseline,
     requirement: plan?.requirement,
-    labor: rows.includes(labor?.row) ? labor : null,
+    labor,
     published: discovery.published?.measurement ? discovery.published : null
   };
 }

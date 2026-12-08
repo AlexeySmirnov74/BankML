@@ -53,18 +53,23 @@ export function validateDiscoveryComparisons(ideas, contracts) {
 
   for (const idea of ideas) {
     const discovery = projectDiscovery(idea, contracts[idea.id]);
-    const rows = projectComparison(idea, discovery).rows;
-    const known = new Set(discovery.metrics.map(metric => metric.name));
-    requireComparison(discovery.primary && rows.length >= 2 && rows.length <= 3,
-      `${idea.id}: overview lacks a primary or supporting metric`);
-    for (const row of rows) {
-      const metric = discovery.metrics.find(metric => metric.name === row.metric);
-      requireComparison(metric && nonempty(metric.measure) && nonempty(metric.source), `${idea.id}: missing measurement method for ${row.metric}`);
+    const { pairs, targets, checks } = projectComparison(idea, discovery);
+    const metrics = new Map(discovery.metrics.map(metric => [metric.name, metric]));
+    const displayed = [...pairs, ...targets].map(row => row.metric).concat(checks.map(metric => metric.name));
+    requireComparison(discovery.primary && displayed.length > 0 && checks.length <= 3,
+      `${idea.id}: overview lacks a usable measurement`);
+    for (const name of displayed) {
+      const metric = metrics.get(name);
+      requireComparison(nonempty(metric?.measure) && nonempty(metric?.source), `${idea.id}: missing measurement method for ${name}`);
+    }
+    if (discovery.overviewMetrics) {
+      requireComparison(new Set(discovery.overviewMetrics).size === discovery.overviewMetrics.length &&
+        discovery.overviewMetrics.every(name => metrics.has(name)), `${idea.id}: unknown or repeated overview metric`);
     }
     const labor = laborComparisons[idea.id];
-    if (labor) requireComparison(known.has(labor.metric), `${idea.id}: missing labor measurement method`);
+    if (labor) requireComparison(metrics.has(labor.metric), `${idea.id}: missing labor measurement method`);
     for (const row of discovery.pilot?.rows ?? []) {
-      requireComparison(rows.some(item => item.metric === row.metric), `${idea.id}: pilot target missing from overview`);
+      requireComparison(displayed.includes(row.metric), `${idea.id}: pilot target missing from overview`);
     }
   }
 }
