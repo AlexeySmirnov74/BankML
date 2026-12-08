@@ -63,8 +63,11 @@ export function guideOverview(i,d,e,state={}){
 export function changesView(ideas){const {ideaCount,caseCount}=catalogStats(ideas);return `<div class="reading-page"><h1>Что изменилось</h1>
  <article class="content-card">
   <time datetime="2026-12-08">8 декабря 2026</time>
-  <h2>Плановая оценка и сравнение результатов</h2>
+  <h2>Схемы работы и подготовка пилота</h2>
   <ul class="detail-list">
+   <li>На вкладке «Схема работы» видны потоки данных, хранилища, серверы, очереди и источники метрик. Схему можно скачать в SVG.</li>
+   <li>Маршрут пилота ведёт по разделам выбранного проекта. В сравнении видны условия старта, приёмки и остановки.</li>
+   <li>В каталоге появился фильтр по наличию опубликованного замера. Подбор ресурсов сохраняет проект и учитывает перенесённый замер модели.</li>
    <li>Оценка бюджета видна в шапке каждой карточки на всех вкладках. Суммы обновляются при пересчёте, а «К расчёту» открывает калькулятор.</li>
    <li>В банковских кейсах публикация показана рядом с плановой оценкой. Числа из источников сопровождаются единицами, периодом и ссылкой.</li>
    <li>В обзоре показаны сравнение показателей и способ замера. Сравнение включено в Markdown, который можно получить через «Сохранить материалы» или в конце обзора.</li>
@@ -97,7 +100,7 @@ function printBrief(idea, demo, result) {
   assessment.requirement || (assessment.observation ? assessment.decision : '')].filter(Boolean).join(' ');
  const projectUrl=`https://bankml.ru/projects/${idea.id}/`;
  const budgetItems=[
-  ['Бюджет пилота',compactMoney(economics.buildCost)],
+  ['Команда пилота',compactMoney(economics.buildCost)],
   ['OpEx в месяц',compactMoney(economics.opex)],
   ['TCO за 36 месяцев',compactMoney(economics.tco36)]
  ];
@@ -113,7 +116,7 @@ function printBrief(idea, demo, result) {
   <section>
    <h2>Бюджет и ресурсы</h2>
    <dl class="brief-metrics">${budgetItems.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-   <p><strong>Команда пилота.</strong> ${num(pilot.fte,2)} FTE. Начисленный ФОТ ${compactMoney(pilot.gross)} за пилот.</p>
+   <p><strong>Команда.</strong> ${num(pilot.fte,2)} FTE. Оклады ${compactMoney(pilot.gross)}. Начисления включены в смету команды. Закупку и лицензии для пилота уточняют отдельно.</p>
    <p><strong>Сохранённые параметры расчёта.</strong> ${num(settings.monthly)} ${safe(idea.workload.unit)} в месяц, ${safe(parameterValue('environment',settings.environment))}. Для эксплуатации с резервом предусмотрено ${num(recommended.cpu)} vCPU, ${num(recommended.ram)} GB RAM и ${num(recommended.gpu)} GPU.</p>
   </section>
   <section class="brief-conditions">
@@ -150,7 +153,7 @@ export function printView(i,d,e,state,full=false) {
    <p><b>Что может остановить проект</b> — ${safe(assessment.stop||i.guide?.blocker)}</p>
    <dl>
     <div><dt>Поток / мес.</dt><dd>${num(e.settings.monthly)} ${safe(i.workload.unit)}</dd></div>
-    <div><dt>Бюджет пилота</dt><dd>${compactMoney(budget.buildCost)}</dd></div>
+    <div><dt>Команда пилота</dt><dd>${compactMoney(budget.buildCost)}</dd></div>
     <div><dt>Доведение до запуска</dt><dd>${compactMoney(budget.transitionCost)}</dd></div>
     <div><dt>Закупка</dt><dd>${compactMoney(budget.infraCapex)}</dd></div>
     <div><dt>OpEx / TCO36</dt><dd>${compactMoney(budget.opex)} / ${compactMoney(budget.tco36)}</dd></div>

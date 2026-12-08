@@ -196,7 +196,7 @@ test('Быстрый расчёт виден сразу, подробный со
     await expect(results.locator(`[data-quick-metric=${metric}]`)).toContainText(/\d.*₽/u);
   }
   await expect(results.locator('[data-quick-cost-chart]').getByRole('img', {
-    name: /Пилот.*Промышленный переход.*Закупка.*Эксплуатация/u
+    name: /Команда пилота.*Промышленный переход.*Закупка.*Эксплуатация/u
   })).toBeVisible();
   const inquiries = results.locator('[data-quick-flow=inquiries]');
   const messages = results.locator('[data-quick-flow=messages]');

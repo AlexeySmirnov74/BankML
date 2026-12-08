@@ -3,6 +3,47 @@ import{scenarioCount,caseCount,bankCount}from'./catalog-fixture.js';
 import{directoryPageSize}from'../../assets/catalog-pagination.js';
 async function open(page,path='/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 async function textDownload(d){let body='';for await(const chunk of await d.createReadStream())body+=chunk.toString();return body}
+test('На главной заголовок каталога, ссылка и счётчик помещаются при ширине 320 px',async({page})=>{
+ await page.setViewportSize({width:320,height:900});
+ await open(page);
+ const section=page.locator('#scenario-catalog .section-title');
+ await expect(section.locator('h2')).toBeVisible();
+ await expect(section.locator('a[href="/ideas/"]')).toBeVisible();
+ await expect(section.locator('.catalog-total')).toHaveText(`${scenarioCount} из ${scenarioCount}`);
+ await page.evaluate(()=>document.fonts.ready);
+ const {width,body,sectionRight,childRight}=await section.evaluate(el=>({
+  width:innerWidth,
+  body:document.documentElement.scrollWidth,
+  sectionRight:el.getBoundingClientRect().right,
+  childRight:Math.max(...Array.from(el.children,child=>child.getBoundingClientRect().right))
+ }));
+ expect(body).toBeLessThanOrEqual(width);
+ expect(childRight).toBeLessThanOrEqual(sectionRight + 1);
+});
+test('На узком экране подписи выбранных фильтров каталога и моделей помещаются целиком',async({page})=>{
+ await page.setViewportSize({width:320,height:900});
+ for(const [path,selectors] of [
+  ['/scenarios/?type=conference&status=pilot&measure=published',['#directory-type','#directory-status','#directory-measure']],
+  ['/models/',['#llm-filter-status']]
+ ]){
+  await open(page,path);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const selector of selectors){
+   const select=page.locator(selector);
+   await expect(select).toBeVisible();
+   const {labelWidth,available}=await select.evaluate(el=>{
+    const style=getComputedStyle(el);
+    const context=document.createElement('canvas').getContext('2d');
+    context.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return {
+     labelWidth:context.measureText(el.selectedOptions[0].textContent).width,
+     available:el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-12
+    };
+   });
+   expect(available,selector).toBeGreaterThan(labelWidth);
+  }
+ }
+});
 test('Пиктограмма сценария загружается на телефоне и принимает цвета темы',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const sprite=page.waitForResponse(response=>/^\/assets\/pictograms\/[0-9a-f]{12}\.svg$/.test(new URL(response.url()).pathname));

@@ -90,7 +90,7 @@ function economicsRows(economics) {
   const e = economics;
   const rows = [
     ['Затраты', 'Сумма, ₽'],
-    ['Пилот', rubles(e.buildCost)],
+    ['Команда пилота с начислениями', rubles(e.buildCost)],
     ['Доведение до эксплуатации', rubles(e.transitionCost)],
     ['Закупка (CapEx)', rubles(e.infraCapex)],
     ['Всего инвестиций на старте', rubles(e.investment)],

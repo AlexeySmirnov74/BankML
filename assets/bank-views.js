@@ -32,7 +32,7 @@ export function economicResults(i,r) {
  const effect=monetaryEffectStatus(r);
  return `<h3>Затраты на запуск и эксплуатацию</h3>
  <div class="economic-kpis">
-  <article><span>Бюджет пилота</span><strong>${compactMoney(e.buildCost)}</strong><small>Промышленный переход ещё ${compactMoney(e.transitionCost)}</small></article>
+  <article><span>Команда пилота</span><strong>${compactMoney(e.buildCost)}</strong><small>ФОТ с начислениями · промышленный переход ${compactMoney(e.transitionCost)}</small></article>
   <article><span>Закупка для эксплуатации</span><strong>${compactMoney(e.infraCapex)}</strong><small>${envName[s.environment]} · своих GPU ${production.gpu} шт.</small></article>
   <article><span>Эксплуатация в месяц (OpEx)</span><strong>${compactMoney(e.opex)}</strong><small>Сопровождение ${compactMoney(e.supportMonthly)} · остальное — инфраструктура и лицензии</small></article>
  </div>
@@ -171,7 +171,7 @@ export function bankBrief(i,r,demo) {
   `План зрелости · ${i.attribution.maturity.as_is} → ${i.attribution.maturity.to_be}. ${i.attribution.maturity.basis}`,
   '', '## Плановая экономика',
   `Контур ${envName[s.environment]}. Сотрудников ${s.employees}. Доля ручного этапа ${pct(s.eligibleShare)}.`,
-  `Пилот ${money(e.buildCost)}. Доведение ${money(e.transitionCost)}. CapEx ${money(e.infraCapex)}. OpEx ${money(e.opex)}/мес. TCO36 ${money(e.tco36)}.`,
+  `Команда пилота с начислениями ${money(e.buildCost)}. Доведение ${money(e.transitionCost)}. CapEx ${money(e.infraCapex)}. OpEx ${money(e.opex)}/мес. TCO36 ${money(e.tco36)}.`,
   `Потенциал ${num(e.releasedFte,2)} FTE. Учтённая денежная экономия ФОТ ${money(e.realizedPeople)}/мес. Прямой эффект ${money(e.direct)}/мес.`,
   `Пилот ${num(s.buildMonths,2)} мес. Эксплуатация начинается через ${num(e.productionStartMonths,2)} мес. NPV36 при ставке ${pct(s.discountRate)} — ${e.npv36===null?'не определён':money(e.npv36)}.`,
   effect==='assessed'?`ROI36 ${e.roi36===null?'не определён':pct(e.roi36)}. Окупаемость ${e.paybackMonths===null?'не достигается за 120 мес.':e.paybackMonths+' мес.'}.`

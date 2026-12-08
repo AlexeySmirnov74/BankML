@@ -41,7 +41,7 @@ function teamSummary(r, staffingDetails) {
 
 function costChart(e) {
   const segments = [
-    ['Пилот', e.buildCost], ['Промышленный переход', e.transitionCost],
+    ['Команда пилота', e.buildCost], ['Промышленный переход', e.transitionCost],
     ['Закупка', e.infraCapex], ['Эксплуатация', e.opex * e.operationMonths36],
   ];
   const label = segments.map(([name, value]) => `${name} — ${amount(value)}`).join(', ');
@@ -92,14 +92,14 @@ export function quickEconomicsResults(idea, r) {
   return `<section id="quick-economics-results" class="quick-economics-results" aria-labelledby="quick-result-heading" tabindex="-1">
     <h3 id="quick-result-heading">Плановая оценка</h3>
     <dl class="quick-economics-metrics">
-      <div><dt>Бюджет пилота</dt><dd data-quick-metric="pilot">${amount(e.buildCost)}</dd></div>
+      <div><dt>Команда пилота</dt><dd data-quick-metric="pilot">${amount(e.buildCost)}</dd></div>
       <div><dt>Эксплуатация в месяц</dt><dd data-quick-metric="operations">${amount(e.opex)}</dd></div>
       <div><dt>Стоимость за три года</dt><dd data-quick-metric="tco">${amount(e.tco36)}</dd></div>
       <div><dt>${e.releasedHours < 0 ? 'Дополнительное время' : 'Резерв времени'}</dt><dd data-quick-metric="hours">${num(Math.abs(e.releasedHours), 1)} ч/мес.</dd></div>
     </dl>
     <p class="quick-economics-note"><strong data-quick-flow="inquiries">${num(flow.monthlyInquiries)} обращений</strong> для расчёта времени · <strong data-quick-flow="messages">${num(s.monthly)} сообщений</strong> для расчёта мощностей в месяц.</p>
     <p class="quick-economics-note" data-quick-manual-flow>Ручной этап требуется для ${num(e.eligible, 1)} обращений. Команда покрывает ${num(e.covered, 1)}, из них ${num(e.riskVolume, 1)} входят в расчёт эффекта.</p>
-    <p class="quick-economics-note">Бюджет пилота покрывает работу команды и начисления.${s.monthly === 0 ? ' При нулевом потоке смета включает минимальную инфраструктуру, сопровождение и лицензии.' : ''}</p>
+    <p class="quick-economics-note">Оценка команды пилота включает ФОТ и начисления.${s.monthly === 0 ? ' При нулевом потоке смета на эксплуатацию включает минимальную инфраструктуру, сопровождение и лицензии.' : ''}</p>
     ${costChart(e)}
     <div class="quick-economics-cash-result"><span>Денежный эффект за год работы</span><strong data-quick-metric="cash">${cash}</strong></div>
     ${cashEstimate ? '<p class="quick-economics-note" data-quick-cash-period>За полный год после выхода на плановый охват, до расходов эксплуатации.</p>' : ''}

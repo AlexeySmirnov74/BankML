@@ -264,7 +264,7 @@ function switchProjectTab(trigger){
  state.tab=next;
  state.reveal=trigger.dataset.tab==='controls';
  const url=new URL(location.href);
- if(next==='overview')url.searchParams.delete('tab');else url.searchParams.set('tab',next);
+ if(next==='overview'&&!url.hash.startsWith('#s='))url.searchParams.delete('tab');else url.searchParams.set('tab',next);
  history.replaceState(history.state,'',url);
 
  const workspace=$('#workspace'),tabs=workspace.querySelector('.content-tabs'),panel=workspace.querySelector('.tab-content');
@@ -376,7 +376,7 @@ async function route(){
  }
  const path=location.pathname.match(/\/projects\/([a-z0-9-]+)\/?$/)?.[1];let legacy;try{legacy=decodeURIComponent(location.hash.slice(1))}catch{}
  if(location.hash.startsWith('#s=')){
-  try{const value=decodeScenario(location.hash.slice(3));if(path&&path!==value.id)throw Error('Ссылка и сценарий относятся к разным проектам.');await importScenario(value,false);return}catch(e){state.scenarioError=e.message;if(path&&state.ideas.some(i=>i.id===path)){await select(path,'none');state.scenarioError=e.message;render()}else{home(false);state.scenarioError=e.message;render()}return}
+  try{const value=decodeScenario(location.hash.slice(3));if(path&&path!==value.id)throw Error('Ссылка и сценарий относятся к разным проектам.');await importScenario(value,false,params.get('tab')||'economics');return}catch(e){state.scenarioError=e.message;if(path&&state.ideas.some(i=>i.id===path)){await select(path,'none',params.get('tab')||'overview');state.scenarioError=e.message;render()}else{home(false);state.scenarioError=e.message;render()}return}
  }
  const id=state.ideas.some(i=>i.id===legacy)?legacy:path;if(state.ideas.some(i=>i.id===id))await select(id,legacy===id?'replace':'none',params.get('tab')||'overview');else {home(false);if(snapshot?.filters){Object.assign(state,snapshot.filters);tree();render();}if(snapshot){$('#workspace').scrollTop=snapshot.workspaceScroll||0;window.scrollTo(0,snapshot.windowY||0);}}
 }
@@ -416,9 +416,9 @@ function openBrief(){if(!demo())return;$('#project-name').value=current().title;
 function brief(){const r=result(),idea=current(),d=demo();return createBrief(idea,r,{title:$('#project-name').value||idea.title,context:$('#project-context').value,goal:$('#project-goal').value,preparation:buildPilotPreparation(idea,d)})+demoBrief(d)+bankBrief(idea,r,d)}
 function download(data,type,filename){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function scenario(){return scenarioFor(current(),result().settings)}
-async function importScenario(value,push=true){
+async function importScenario(value,push=true,tab='economics'){
  if(!state.ideas.some(i=>i.id===value.id))throw Error('Этого проекта нет в текущем каталоге.');
- const data=await loader.load(value.id),valid=validateScenario(value,data.project);state.settings[value.id]=valid.settings;save();await select(value.id,push?'push':'none');state.tab='economics';render();toast('Параметры сценария применены. Проверьте вводные расчёта.');
+ const data=await loader.load(value.id),valid=validateScenario(value,data.project);state.settings[value.id]=valid.settings;save();await select(value.id,push?'push':'none',tab);toast('Параметры сценария применены. Проверьте вводные расчёта.');
 }
 document.addEventListener('click',async event=>{
  const diagramLink=event.target.closest('a[data-workflow-node]');

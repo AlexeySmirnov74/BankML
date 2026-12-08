@@ -20,7 +20,7 @@ function metrics(idea, r) {
   return {
     inquiries: ['Обращения в месяц', num(flow.monthlyInquiries)],
     messages: ['Сообщения в месяц', num(r.settings.monthly)],
-    pilot: ['Бюджет пилота', money(e.buildCost)],
+    pilot: ['Команда пилота', money(e.buildCost)],
     operations: ['Эксплуатация в месяц', money(e.opex)],
     tco: ['Стоимость за три года', money(e.tco36)],
     hours: ['Изменение трудозатрат', hours],

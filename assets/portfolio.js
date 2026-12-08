@@ -6,13 +6,13 @@ export const PORTFOLIO_LIMIT = 8;
 export const PORTFOLIO_NOTE_LIMIT = 240;
 
 const costs = [
-  { field: 'buildCost', label: 'Бюджет пилота', exportLabel: 'Бюджет пилота, ₽' },
+  { field: 'buildCost', label: 'Команда пилота', exportLabel: 'Команда пилота с начислениями, ₽' },
   { field: 'tco36', label: 'Стоимость за 36 месяцев', exportLabel: 'Стоимость за 36 месяцев, ₽' },
   { field: 'infraCapex', label: 'Закупка инфраструктуры', exportLabel: 'Закупка инфраструктуры, ₽' },
   { field: 'opex', label: 'Эксплуатация в месяц', exportLabel: 'Эксплуатация, ₽/мес.' }
 ];
 
-const scope = 'В отдельных оценках могут повторяться расходы на общую команду и инфраструктуру.';
+const scope = 'Команда пилота указана с начислениями. В отдельных оценках могут повторяться расходы на общую команду и инфраструктуру.';
 const statusLabels = {
   loading: 'Загружаем оценку',
   error: 'Не удалось загрузить оценку',

@@ -166,3 +166,10 @@
 .bank-profile time {
   white-space: nowrap;
 }
+
+@media (max-width: 780px) {
+  #scenario-catalog .section-title {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+}
