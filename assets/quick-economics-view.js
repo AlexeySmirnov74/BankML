@@ -16,6 +16,23 @@ function amount(value) {
   return value < 0 ? `−${compactMoney(-value)}` : compactMoney(value);
 }
 
+export function quickBudgetPreview({ economics: e, settings: s }, visible) {
+  const costs = [
+    ['pilot', 'Команда пилота', e.buildCost],
+    ['launch', e.infraCapex > 0 ? 'Переход и закупка' : 'Переход в эксплуатацию', e.transitionCost + e.infraCapex],
+    ['operations', 'Эксплуатация в месяц', e.opex],
+    ['tco', 'Всего за три года', e.tco36]
+  ];
+  return `<section class="project-budget-preview" aria-labelledby="project-budget-preview-heading"${visible ? '' : ' hidden'}>
+    <div class="project-budget-heading">
+      <h2 id="project-budget-preview-heading">Плановая оценка</h2>
+      <button class="project-budget-link" type="button" data-tab="economics" data-tab-target="budget-calculator">К расчёту</button>
+    </div>
+    <p data-project-budget-context>${environments[s.environment]} · ${num(s.monthly)} сообщений/мес.</p>
+    <dl>${costs.map(([key, label, value]) => `<div><dt>${label}</dt><dd data-project-budget-metric="${key}">${amount(value)}</dd></div>`).join('')}</dl>
+  </section>`;
+}
+
 function input(key, label, value, { min = 0, max, step = 'any', linked = false, advanced = false, percent = false } = {}) {
   return `<label for="quick-${key}">${safe(label)}
     <input id="quick-${key}" name="${key}" type="number" data-quick-label="${safe(label)}" value="${safe(value)}" min="${min}" ${max === undefined ? '' : `max="${max}"`} step="${step}"${linked || advanced ? ` form="${formId}"` : ''}${advanced ? ' data-quick-setting' : ''}${percent ? ' data-quick-percent' : ''} aria-describedby="quick-error-${key}">

@@ -1,4 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
+import{quickEconomicsProjectId}from'../assets/economics.js';
 import{estimate}from'../assets/model.js';import{guideFor,searchEntry}from'../scripts/guide-content.mjs';import{searchCatalog}from'../assets/search.js';import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario,migrateLegacyProjectSettings}from'../assets/scenario.js';import{inspectSource}from'../scripts/check-sources.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),contracts=read('data/project-contracts.json'),salary=read('data/salaries.json'),full=ideas.map(i=>({...i,guide:guideFor(i,contracts[i.id])}));
 test('Каждый сценарий публикуется со своей векторной пиктограммой',()=>{
@@ -16,7 +17,11 @@ test('Каждый сценарий публикуется со своей ве�
   assert.ok(symbols.has(id),id);
   assert.ok(image.includes(symbols.get(id)),id);
   const html=fs.readFileSync(new URL('../dist/projects/'+id+'/index.html',import.meta.url),'utf8');
-  assert.ok(html.includes('/assets/pictograms/'+thumbnail.version+'.svg#'+id),id);
+  if(id===quickEconomicsProjectId){
+   assert.ok(html.includes('class="project-budget-preview"'),id);
+  }else{
+   assert.ok(html.includes('/assets/pictograms/'+thumbnail.version+'.svg#'+id),id);
+  }
  }
  assert.equal(versions.size,1);
  assert.equal(symbols.size,ideas.length);
