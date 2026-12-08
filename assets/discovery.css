@@ -103,6 +103,54 @@
   font-weight: 750;
 }
 
+.discovery-comparison th small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .86em;
+  font-weight: 450;
+}
+
+.discovery-column-label {
+  display: none;
+}
+
+.discovery-comparison-evidence {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  background: var(--paper);
+}
+
+.discovery-comparison-evidence > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+}
+
+.discovery-comparison-evidence > div > span,
+.discovery-comparison-evidence a {
+  font-size: 13px;
+}
+
+.discovery-comparison-evidence > div > span {
+  color: var(--muted);
+}
+
+.discovery-comparison .discovery-evidence-value {
+  margin-top: 4px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.discovery-comparison-evidence a,
+.discovery-comparison-link {
+  display: inline-block;
+  margin-top: 10px;
+}
+
 .discovery-check {
   margin-top: 21px;
   padding-top: 16px;
@@ -213,18 +261,61 @@
     font-size: 12px;
   }
 
-  .discovery-comparison th:first-child {
+  .discovery-comparison-with-deltas th:first-child {
     width: 38%;
   }
 
-  .discovery-comparison thead th:nth-child(2),
-  .discovery-comparison thead th:nth-child(3) {
+  .discovery-comparison-with-deltas thead th:nth-child(2),
+  .discovery-comparison-with-deltas thead th:nth-child(3) {
     width: 18%;
   }
 
   .discovery-comparison th,
   .discovery-comparison td {
     padding: 8px 4px;
+  }
+
+  .discovery-comparison table.discovery-comparison-stacked,
+  .discovery-comparison-stacked tbody {
+    display: block;
+  }
+
+  .discovery-comparison-stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .discovery-comparison-stacked tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .discovery-comparison-stacked.discovery-comparison-with-deltas tbody tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .discovery-comparison .discovery-comparison-stacked th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  .discovery-comparison .discovery-comparison-stacked th,
+  .discovery-comparison .discovery-comparison-stacked td {
+    padding: 7px 8px;
+    border: 0;
+    text-align: left;
+  }
+
+  .discovery-comparison-stacked td .discovery-column-label {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-weight: 450;
   }
 }
 

@@ -1,6 +1,7 @@
 import { discoveryExamples } from './discovery-examples.js';
 import { discoveryProfile } from './discovery-profiles.js';
 import { discoveryPublished } from './discovery-published.js';
+import { pilotTargets } from './discovery-pilot-targets.js';
 
 export const metricKinds = {
   outcome: 'Основная метрика',
@@ -14,6 +15,7 @@ export function projectDiscovery(idea, demo) {
   return {
     ...profile,
     primary: profile.metrics.find(metric => metric.kind === 'outcome'),
+    pilot: pilotTargets[idea.id],
     published: discoveryPublished[idea.id]
   };
 }

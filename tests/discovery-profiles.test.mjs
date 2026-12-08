@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { discoveryProfile } from '../assets/discovery-profiles.js';
+import { comparisonDelta, comparisonValue } from '../assets/discovery-comparison.js';
+import { validateComparisonMeasurement } from '../scripts/validate-discovery-comparisons.mjs';
 
 function outcome(idea, demo) {
   const { baseline, metrics } = discoveryProfile(idea, demo);
@@ -47,4 +49,18 @@ test('Прикладные методы различимы по метаданн
   assert.match(outcome({ guide: { family: 'Документы и проверки' } }), /поля без исправлений/);
   assert.match(outcome({ guide: { family: 'Сравнительная аналитика' } }), /расчёты, подтверждённые пересчётом/);
   assert.match(outcome({ title: 'Прикладная методика пилота', guide: { resultTitle: 'Согласованное заключение' } }), /Пригодность результата/);
+});
+
+test('Сравнение считает процентные пункты и относительное изменение только для сопоставимых значений', () => {
+  assert.equal(comparisonDelta({ unit: 'percent', before: 85, after: 97 }), '+12 п. п.');
+  assert.equal(comparisonDelta({ unit: 'seconds', before: 420, after: 20 }), '−95,2%');
+  assert.equal(comparisonValue(420, 'seconds'), '7 мин');
+  assert.equal(comparisonValue(90, 'percent', 'min'), '≥90%');
+  assert.equal(comparisonDelta({ unit: 'text', before: '1 месяц', after: '10 дней' }), null);
+  assert.equal(comparisonDelta({ unit: 'percent', after: 90 }), null);
+  assert.equal(comparisonDelta({ unit: 'minutes', before: 0, after: 2 }), null);
+  assert.equal(comparisonDelta({ unit: 'rubles', before: -10, after: 5 }), null);
+  assert.throws(() => validateComparisonMeasurement({ unit: 'seconds', before: '1 месяц', after: 20 }, 'Несовместимые единицы'), /incompatible baseline/);
+  assert.throws(() => validateComparisonMeasurement({ unit: 'percent', after: 101 }, 'Доля'), /invalid target/);
+  assert.throws(() => validateComparisonMeasurement({ unit: 'percent', before: 80, after: 90, threshold: 'min' }, 'Оценка до порога'), /invalid bound/);
 });

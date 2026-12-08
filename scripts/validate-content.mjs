@@ -1,5 +1,6 @@
 import{readFile}from'node:fs/promises';
 import{validateProjectContracts}from'./project-contracts.mjs';
+import{validateDiscoveryComparisons}from'./validate-discovery-comparisons.mjs';
 import Ajv2020 from'ajv/dist/2020.js';
 import {isVideoSource} from '../assets/source-video.js';
 const require=(value,message)=>{if(!value)throw Error(message)};
@@ -53,6 +54,7 @@ export async function validateContent(inputIdeas, inputContracts){
  const bankCases=ideas.filter(i=>i.implementation).length;
  require(ideas.length-bankCases===30&&bankCases>=70,'Missing original catalogue entries');
  validateProjectContracts(ideas,contracts);
+ validateDiscoveryComparisons(ideas,contracts);
  const projects=Object.values(contracts);
  return {projects:projects.length,stages:projects.reduce((sum,d)=>sum+d.stages.length,0),
   datasets:projects.reduce((sum,d)=>sum+d.artifacts.length,0)};

@@ -1,40 +1,47 @@
 import { safe } from './demo.js';
 import { metricKinds } from './discovery.js';
 import { quickEconomicsProjectId } from './economics.js';
-import { num } from './model.js';
-import { createQuickEconomicsDraft } from './quick-economics-model.js';
+import { comparisonDelta, comparisonValue, projectComparison } from './discovery-comparison.js';
 
-function signedChange(value, unit, digits = 0) {
-  const magnitude = num(Math.abs(value), digits);
-  const sign = magnitude === '0' ? '' : value < 0 ? '−' : '+';
-  return `${sign}${magnitude}${unit}`;
+function comparisonEvidence(published) {
+  const { measurement: m } = published;
+  const before = comparisonValue(m.before, m.unit);
+  const after = comparisonValue(m.after, m.unit, m.threshold);
+  const delta = comparisonDelta(m);
+  return `<aside class="discovery-comparison-evidence" aria-label="Результат из публикации">
+    <div><strong>${safe(m.label)}</strong> <span>Из публикации</span></div>
+    <p class="discovery-evidence-value">${before === undefined ? '' : `${safe(before)} → `}${m.qualifier === 'approx' ? '≈ ' : ''}${safe(after)}${delta === null ? '' : ` <small>${safe(delta)}</small>`}</p>
+    <p class="discovery-note">${safe(m.denominator)}${m.period ? ` · ${safe(m.period)}` : ''}</p>
+    <a href="${safe(published.url)}" target="_blank" rel="noopener noreferrer">${safe(published.label)}</a>
+  </aside>`;
 }
 
-function clientKnowledgeComparison(idea, result) {
-  const { settings, economics } = result;
-  const { beforeMinutes, afterMinutes, monthlyInquiries } = createQuickEconomicsDraft(idea, settings);
-  const { releasedHours, riskVolume } = economics;
-  const timeChange = (afterMinutes - beforeMinutes) / beforeMinutes * 100;
-  const hours = num(Math.abs(releasedHours), 1);
-  let workloadChange = 'нагрузка на команду прежняя';
-  if (releasedHours > 0) workloadChange = `команда высвобождает около ${hours} ч в месяц`;
-  if (releasedHours < 0) workloadChange = `команде потребуется около ${hours} дополнительных часов в месяц`;
-
-  const rows = [
-    ['Полезные ответы с источником', '80%', '90%', '+10 п. п.'],
-    ['Повтор по теме за 7 дней', '18%', '12%', '−6 п. п.'],
-    ['Время сотрудника на обращение', `${num(beforeMinutes, 3)} мин`, `${num(afterMinutes, 3)} мин`, signedChange(timeChange, '%', 1)]
-  ];
-
+function comparisonView(idea, { rows, published, labor, requirement }) {
+  const clientPilot = idea.id === quickEconomicsProjectId;
+  const deltas = rows.map(comparisonDelta);
+  const hasDelta = deltas.some(delta => delta !== null);
+  const hasCalculation = rows.some(row => row.origin === 'calculation');
+  const beforeLabel = clientPilot ? 'Без ИИ' : 'До пилота';
+  const afterLabel = clientPilot ? 'С ИИ' : 'Цель пилота';
+  const layout = [hasDelta && 'discovery-comparison-with-deltas', !clientPilot && 'discovery-comparison-stacked'].filter(Boolean).join(' ');
+  const cell = (value, label) => `<td role="cell">${clientPilot ? '' : `<span class="discovery-column-label" aria-hidden="true">${label}</span>`}${safe(value)}</td>`;
   return `<section class="discovery-comparison" aria-labelledby="pilot-comparison-heading">
     <h3 id="pilot-comparison-heading">Как может измениться результат</h3>
-    <p class="discovery-note">Доли — ориентиры для пилота. Активное время сотрудника берём из калькулятора.</p>
-    <table aria-labelledby="pilot-comparison-heading">
-      <thead><tr><th scope="col">Показатель</th><th scope="col">Без ИИ</th><th scope="col">С ИИ</th><th scope="col">Разница</th></tr></thead>
-      <tbody>${rows.map(([label, before, after, change]) => `<tr><th scope="row">${safe(label)}</th><td>${before}</td><td>${after}</td><td>${change}</td></tr>`).join('')}</tbody>
+    ${published ? comparisonEvidence(published) : ''}
+    ${clientPilot ? '<p class="discovery-note">Доли — ориентиры для пилота. Активное время сотрудника берём из калькулятора.</p>' : ''}
+    <table role="table" aria-labelledby="pilot-comparison-heading" class="${layout}">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Показатель</th><th scope="col" role="columnheader">${beforeLabel}</th><th scope="col" role="columnheader">${afterLabel}</th>${hasDelta ? '<th scope="col" role="columnheader">Разница</th>' : ''}</tr></thead>
+      <tbody role="rowgroup">${rows.map((row, index) => {
+        const before = comparisonValue(row.before, row.unit) ?? 'Замерить до пилота';
+        const after = comparisonValue(row.after, row.unit, row.threshold);
+        const basis = row.basis ? `<small>${safe(row.basis)}</small>` : '';
+        const origin = row.origin === 'calculation' ? '<small>Из калькулятора</small>' : '';
+        return `<tr data-metric-origin="${row.origin}" role="row"><th scope="row" role="rowheader">${safe(row.label || row.metric)}${origin}${basis}</th>${cell(before, beforeLabel)}${cell(after, afterLabel)}${hasDelta ? cell(deltas[index] ?? '—', 'Разница') : ''}</tr>`;
+      }).join('')}</tbody>
     </table>
-    <p class="discovery-comparison-impact">При охвате <strong>${num(riskVolume, 1)} из ${num(monthlyInquiries)} обращений</strong> ${workloadChange}.</p>
-    <p class="discovery-note">Все 100 тестовых вопросов без источника должны получить отказ или уйти специалисту.</p>
+    ${labor ? `<p class="discovery-comparison-impact">При охвате <strong>${safe(labor.scope)}</strong> ${safe(labor.workloadChange)}.</p>` : ''}
+    ${hasCalculation && !clientPilot ? '<button class="text-button discovery-comparison-link" type="button" data-tab="economics">Изменить вводные расчёта</button>' : ''}
+    ${requirement ? `<p class="discovery-note">${safe(requirement)}</p>` : ''}
   </section>`;
 }
 
@@ -51,7 +58,7 @@ export function discoveryOverview(idea, demo, discovery, result) {
     ${proposed ? `<div><dt>Предлагаемый процесс</dt><dd>${safe(proposed)}</dd></div>` : ''}
   </dl>
   ${verification ? `<p class="discovery-verification"><strong>Что проверить в результате.</strong> ${safe(verification)}</p>` : ''}
-  ${idea.id === quickEconomicsProjectId ? clientKnowledgeComparison(idea, result) : ''}
+  ${comparisonView(idea, projectComparison(idea, discovery, result))}
   <div class="discovery-check">
     <h3>Что проверить на пилоте</h3>
     <ul>${indicators.map(({kind, name}) => `<li><span>${metricKinds[kind]}</span><strong>${safe(name)}</strong></li>`).join('')}</ul>
@@ -69,15 +76,20 @@ export function publishedMetricView(metric, sourceUrl) {
 }
 
 export function discoveryQuality(discovery) {
+  const pilotRows = new Map(discovery.pilot?.rows.map(row => [row.metric, row]));
   return `<section class="content-card discovery-quality" aria-labelledby="pilot-measures-heading">
     <h2 id="pilot-measures-heading">Метрики пилота</h2>
     <p><strong>С чем сравнить.</strong> ${safe(discovery.baseline)}</p>
     <p class="discovery-note">Исходные значения, период проверки и пороги согласуйте по данным банка до старта.</p>
     <dl class="discovery-measures">
-    ${discovery.metrics.map(({kind, name, measure, source}) => `<div data-metric-kind="${kind}">
+    ${discovery.metrics.map(({kind, name, measure, source}) => {
+      const target = pilotRows.get(name);
+      return `<div data-metric-kind="${kind}">
       <dt><span>${metricKinds[kind]}</span>${safe(name)}</dt>
-      <dd><p>${safe(measure)}</p><p class="discovery-note"><strong>Источник замера.</strong> ${safe(source)}</p></dd>
-    </div>`).join('')}
+      <dd><p>${safe(measure)}</p>${target ? `<p><strong>Цель пилота.</strong> ${safe(comparisonValue(target.after, target.unit, target.threshold))}. ${safe(target.basis)}</p>` : ''}
+      <p class="discovery-note"><strong>Источник замера.</strong> ${safe(source)}</p></dd>
+    </div>`;
+    }).join('')}
     </dl>
   </section>`;
 }

@@ -13,13 +13,27 @@ function publicationBlock(html, where) {
   return cards[0]?.[0] ?? '';
 }
 
+function comparisonBlock(html) {
+  return html.match(/<section class="discovery-comparison"[^>]*>[\s\S]*?<\/section>/)?.[0];
+}
+
 test('Во всех проектах публикация и её результат сохраняются на каждой вкладке', () => {
   const catalog = JSON.parse(read('data/ideas.json'));
   const salary = JSON.parse(read('data/salaries.json'));
   for (const { id, implementation } of catalog) {
     const { project, ...contract } = JSON.parse(read(`dist/data/projects/${id}.json`));
-    const overview = publicationBlock(read(`dist/projects/${id}/index.html`), `${id} SSR`);
+    const ssr = read(`dist/projects/${id}/index.html`);
+    const overview = publicationBlock(ssr, `${id} SSR`);
+    const comparison = comparisonBlock(ssr);
     const publishedResult = discoveryPublished[id];
+
+    assert.ok(comparison, `${id} SSR: нет сравнения результатов`);
+    const metrics = [...comparison.matchAll(/<tr data-metric-origin="(plan|calculation|measurement)" role="row">/g)];
+    assert.ok(metrics.length >= 2 && metrics.length <= 3, `${id} SSR: число метрик вне диапазона`);
+    assert.equal(comparison.includes('class="discovery-comparison-evidence"'), Boolean(publishedResult), `${id} SSR: опубликованное значение`);
+    if (project.workload.kind === 'audio') {
+      assert.ok(!metrics.some(([, origin]) => origin === 'calculation'), `${id}: минуты аудио попали в расчёт трудозатрат`);
+    }
 
     assert.equal(Boolean(overview), Boolean(implementation), `${id} SSR: публикация`);
     assert.equal(overview.includes('class="discovery-published"'), Boolean(publishedResult), `${id} SSR: результат`);
@@ -37,6 +51,7 @@ test('Во всех проектах публикация и её результ
       const where = `${id} / ${tab}`;
       const html = catalogView(project, result, { compare: [], salary, tab }, contract);
       assert.equal(publicationBlock(html, where), overview, `${where}: меняется публикация после загрузки`);
+      if (tab === 'overview') assert.equal(comparisonBlock(html), comparison, `${where}: меняются метрики после загрузки`);
     }
   }
 });
