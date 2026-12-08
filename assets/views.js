@@ -130,6 +130,7 @@ function requirementsView(idea){return card('Стартовые требован
 export function catalogView(idea,e,state,demo){
  const compared=state.compare.includes(idea.id);
  const inPortfolio=state.portfolio?.includes(idea.id)??false;
+ const overviewFirst=idea.id===quickEconomicsProjectId;
  const staffing=staffingStrip(e);
  return `<div class="workspace-heading project-heading" data-project-id="${esc(idea.id)}">
    <a class="project-back" href="/scenarios/" data-page="scenarios">Все сценарии</a>
@@ -139,8 +140,8 @@ export function catalogView(idea,e,state,demo){
      <p class="idea-summary">${esc(idea.summary)}</p>
    </div>
    ${implementationView(idea.implementation,idea.sourceHealth,discoveryPublished[idea.id])}
-   <div class="project-toolbar">
-     <div class="project-actions"><button class="button primary" data-brief>Подготовить требования</button>
+   <div class="project-toolbar${overviewFirst?' project-toolbar-quiet':''}">
+     <div class="project-actions">${overviewFirst?'':'<button class="button primary" data-brief>Подготовить требования</button>'}
        <button class="button secondary" data-compare="${idea.id}" aria-pressed="${compared}">${compared?'В сравнении':'Сравнить'}</button>
        <button class="button secondary" id="project-portfolio-toggle" data-portfolio-toggle="${idea.id}" aria-pressed="${inPortfolio}">${inPortfolio?'В портфеле':'В портфель'}</button>
        ${inPortfolio?'<a class="text-button" href="/?view=portfolio" data-view="portfolio">Открыть портфель</a>':''}

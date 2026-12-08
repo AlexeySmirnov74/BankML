@@ -172,7 +172,7 @@ function monetaryFields(fields, s) {
 export function quickEconomicsTab(idea, r, staffingDetails) {
   const fields = createQuickEconomicsDraft(idea, r.settings);
   return `${teamSummary(r, staffingDetails)}
-    <section class="content-card quick-economics" id="budget-calculator" aria-labelledby="quick-calculator-heading">
+    <section class="content-card quick-economics" id="budget-calculator" aria-labelledby="quick-calculator-heading" tabindex="-1">
       <h2 id="quick-calculator-heading">Быстрая оценка затрат и эффекта</h2>
       <div class="quick-economics-layout">
         <form class="quick-economics-form" id="${formId}" novalidate>

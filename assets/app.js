@@ -231,7 +231,8 @@ function switchProjectTab(trigger){
 
   let target=tabs,desiredTop=tabTop;
   if(!fromTabs){
-   target=controls?.querySelector('summary')||panel;
+   const requested=trigger.dataset.tabTarget&&document.getElementById(trigger.dataset.tabTarget);
+   target=controls?.querySelector('summary')||(requested&&panel.contains(requested)?requested:panel);
    target.focus({preventScroll:true});
    const scrollportTop=scroller===workspace?workspace.getBoundingClientRect().top:0;
    desiredTop=Math.max(0,scrollportTop,$('.topbar').getBoundingClientRect().bottom)+12;
