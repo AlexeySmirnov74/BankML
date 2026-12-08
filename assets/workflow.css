@@ -1,0 +1,149 @@
+.workflow-view { min-width: 0; }
+
+.workflow-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px 24px;
+}
+
+.workflow-heading p { max-width: 72ch; margin-top: 5px; color: var(--muted); }
+
+.workflow-diagram {
+  --workflow-data: var(--blue-dark, #2153ac);
+  --workflow-exception: var(--amber, #9a5917);
+  --workflow-telemetry: var(--teal, #087f77);
+  --workflow-infra: var(--muted, #52647a);
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.workflow-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 18px;
+  margin-bottom: 12px;
+}
+
+.workflow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.workflow-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.workflow-legend li::before {
+  content: '';
+  width: 21px;
+  border-top: 2px solid var(--workflow-data);
+}
+
+.workflow-legend [data-edge-kind=exception]::before { border-top: 2px dashed var(--workflow-exception); }
+.workflow-legend [data-edge-kind=telemetry]::before { border-top: 2px dotted var(--workflow-telemetry); }
+.workflow-legend [data-edge-kind=infrastructure]::before { border-top: 3px double var(--workflow-infra); }
+
+.workflow-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 3px 9px 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  min-width: 0;
+}
+
+.workflow-size legend { color: var(--muted); padding: 0 3px; }
+.workflow-size label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+.workflow-size input { margin: 0; accent-color: var(--blue); }
+
+.workflow-mobile-hint {
+  display: none;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.workflow-viewport {
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  max-block-size: min(74vh, 830px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.workflow-viewport:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+.workflow-viewport .workflow-svg {
+  display: block;
+  width: min(100%, var(--workflow-width));
+  min-width: min(max(780px, calc(var(--workflow-width) * .8)), var(--workflow-width));
+  height: auto;
+  margin-inline: auto;
+}
+
+.workflow-diagram:has([name=workflow-size][value=actual]:checked) .workflow-svg {
+  width: max(115%, var(--workflow-width));
+}
+
+.workflow-diagram:has([name=workflow-size][value=fit]:checked) .workflow-svg { min-width: 0; }
+.workflow-diagram:has([name=workflow-size][value=fit]:checked) .workflow-mobile-hint { display: none; }
+
+.workflow-details { margin-top: 20px; }
+.workflow-details h3 { margin-bottom: 10px; }
+
+.workflow-node-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.workflow-node-detail {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  scroll-margin-block: calc(var(--header-height, 64px) + 22px) 28px;
+}
+
+.workflow-node-detail:is(:target, [open]) { border-color: var(--blue); }
+.workflow-node-detail summary { padding: 9px 12px; color: var(--ink); font-size: 14px; cursor: pointer; }
+.workflow-node-detail summary:focus-visible { outline-offset: -2px; }
+
+.workflow-detail-kind {
+  margin-inline-end: 6px;
+  color: var(--workflow-accent, var(--muted));
+  font-weight: 700;
+}
+
+.workflow-node-detail dl, .workflow-node-detail p, .workflow-node-outputs { margin: 0 12px 12px; font-size: 14px; }
+.workflow-node-detail dl div + div { margin-top: 7px; }
+.workflow-node-detail dt { font-weight: 650; color: var(--ink); }
+.workflow-node-detail dd { margin: 1px 0 0; color: var(--muted); }
+.workflow-node-outputs { padding-inline-start: 1.2em; color: var(--muted); }
+.workflow-node-outputs li + li { margin-top: 4px; }
+.workflow-node-outputs span { font-weight: 650; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .workflow-mobile-hint { display: block; }
+  .workflow-viewport { max-block-size: min(65vh, 680px); }
+}

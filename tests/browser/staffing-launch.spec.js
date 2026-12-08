@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const treasury = 'treasury-market-briefing';
 const projectPath = `/projects/${treasury}/`;
 const publicPaths = ['/', '/scenarios/', '/banks/', '/hardware/', '/glossary/', '/start/', '/method/', '/changes/'];
-const projectTabs = ['overview', 'data', 'resources', 'economics', 'quality', 'requirements'];
+const projectTabs = ['overview', 'data', 'workflow', 'resources', 'economics', 'quality', 'requirements'];
 
 async function open(page, path) {
   expect((await page.goto(path)).ok(), path).toBe(true);

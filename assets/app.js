@@ -2,7 +2,9 @@ import{normalizePalette,applyPalette}from'./appearance.js';
 import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit,activeCatalogModel,workloadContext}from'./hardware.js';import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
 import{bankFromSlug}from'./bank-directory.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
-import{esc,icon,catalogView,projectTab,methodView}from'./views.js';
+import{esc,icon,catalogView,projectTab,methodView,tabs}from'./views.js';
+import{projectWorkflow}from'./workflow-graph.js';
+import{workflowSvg}from'./workflow-svg.js';
 import{compareLimit,compareUrl,compareView,readCompareIds}from'./compare.js';
 import{demoBrief,csvFor,sampleCsvFor,pilotDataPackage}from'./demo.js';import{bankBrief}from'./bank-views.js';
 import{updateEconomy}from'./economic-controller.js';import{createDemoLoader,dataUrl}from'./loader.js';
@@ -47,7 +49,7 @@ if(!transferredBenchmark&&(saved.transferredBenchmark||state.hardware.model==='c
 }
 const categories=['Клиенты','Операции','Риски','Корпоративный банк','Внутренние сервисы'];
 let searchIndex=[],indexPromise,searchTimer;
-const canonicalTab=t=>({team:'economics',controls:'quality'}[t]||(['overview','data','resources','economics','quality','requirements'].includes(t)?t:'overview'));
+const canonicalTab=t=>t==='team'?'economics':t==='controls'?'quality':tabs.some(([id])=>id===t)?t:'overview';
 const publicPages=Object.keys(pageTitles);
 const filterKeys=[...directoryFilters,'directoryPage','limit'];
 function rememberLocation(){history.replaceState({...history.state,filters:Object.fromEntries(filterKeys.map(k=>[k,state[k]])),workspaceScroll:$('#workspace').scrollTop,windowY:window.scrollY},'');}
@@ -419,6 +421,19 @@ async function importScenario(value,push=true){
  const data=await loader.load(value.id),valid=validateScenario(value,data.project);state.settings[value.id]=valid.settings;save();await select(value.id,push?'push':'none');state.tab='economics';render();toast('Параметры сценария применены. Проверьте вводные расчёта.');
 }
 document.addEventListener('click',async event=>{
+ const diagramLink=event.target.closest('a[data-workflow-node]');
+ if(diagramLink){
+  event.preventDefault();
+  const detail=document.getElementById(diagramLink.getAttribute('data-workflow-node'));
+  if(detail?.matches('details')){
+   diagramLink.closest('svg')?.querySelector('[aria-current=true]')?.removeAttribute('aria-current');
+   diagramLink.setAttribute('aria-current','true');
+   detail.open=true;
+   detail.querySelector('summary')?.focus({preventScroll:true});
+   detail.scrollIntoView({block:'start'});
+  }
+  return;
+ }
  const quickFix=event.target.closest('a[data-quick-fix]');
  if(quickFix){
   event.preventDefault();
@@ -523,6 +538,12 @@ document.addEventListener('click',async event=>{
   download(buildFinancialModelXlsx(current(),result()),XLSX_MIME,financialModelFilename(state.id));return;
  }
  if(b.hasAttribute('data-demo-json')&&demo())download(JSON.stringify(demo(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-specification.json`);
+ if(b.hasAttribute('data-workflow-download')&&demo()){
+  const idea=current();
+  const graph=projectWorkflow(idea,demo(),result());
+  download(workflowSvg(graph,idea.title,{standalone:true}),'image/svg+xml;charset=utf-8',`bankml-${idea.id}-workflow.svg`);
+  return;
+ }
  if(b.hasAttribute('data-pilot-data-json')&&demo()){
   const pack=pilotDataPackage(demo());
   if(pack)download(JSON.stringify(pack,null,2),'application/json;charset=utf-8',`bankml-${state.id}-pilot-data.json`);

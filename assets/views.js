@@ -15,11 +15,12 @@ import {buildPilotPreparation} from './pilot-preparation.js';
 import {quickEconomicsProjectId} from './quick-economics-model.js';
 import {quickEconomicsTab} from './quick-economics-view.js';
 import {projectBudgetPreview} from './project-budget-view.js';
+import {workflowView} from './workflow-view.js';
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const pill=(text,cls='')=>`<span class="pill ${cls}">${esc(text)}</span>`;
 export const list=items=>`<ul class="detail-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 export const card=(title,content,cls='')=>`<section class="content-card ${cls}"><h2>${title}</h2>${content}</section>`;
-export const tabs=[['overview','Обзор проекта'],['data','Данные и этапы'],['resources','Ресурсы'],['economics','Бюджет и команда'],['quality','Качество и риски'],['requirements','План запуска']];
+export const tabs=[['overview','Обзор проекта'],['data','Данные и этапы'],['workflow','Схема работы'],['resources','Ресурсы'],['economics','Бюджет и команда'],['quality','Качество и риски'],['requirements','План запуска']];
 export function icon(name,size=18){const shapes={folder:'<path d="M2 5h7l2 3h11v13H2zM2 9h20"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',file:'<path d="M5 2h10l4 4v16H5zM14 2v5h5M8 12h8M8 16h8"/>',cpu:'<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M2 21v-3c0-6 14-6 14 0v3M16 5c6 0 6 6 1 7m2 3c3 0 3 3 3 6"/>',check:'<path d="m4 12 5 5L21 5"/>'};return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${shapes[name]||shapes.file}</svg>`}
 
 function publishedEvidenceView(idea){
@@ -182,6 +183,7 @@ export function projectTab(idea,e,state,demo){
   case 'overview': return guideOverview(idea,demo,e,state);
   case 'economics': return idea.id===quickEconomicsProjectId?quickEconomicsTab(idea,e,staffingView(e)):staffingView(e)+economicsView(idea,e)+calculationSettings(idea,e);
   case 'data': return dataView(idea,demo);
+  case 'workflow': return workflowView(idea,demo,e);
   case 'quality': return discoveryQuality(projectDiscovery(idea,demo))+demoQuality(idea,demo)+`<details class="quality-controls content-card"><summary>Контроль, риски, контракты и ИБ</summary>${complianceBankView(idea)}${demoControls(idea,demo)}</details>`;
   case 'controls': return complianceBankView(idea)+demoControls(idea,demo);
   case 'resources': return `<div class="resource-entry content-card"><h2>Проверить своё оборудование</h2><p>Укажите характеристики серверов и GPU. Подбор использует объём из настроек проекта.</p><div class="resource-entry-links"><a href="/hardware/?project=${encodeURIComponent(idea.id)}" data-page="hardware">Проверить этот проект на моих ресурсах</a>${idea.workload.llmShare>0?`<a href="/models/?project=${encodeURIComponent(idea.id)}" data-page="models">Посмотреть модели для этого проекта</a>`:''}</div></div>`+resourceReasoning(idea,demo,e)+architectureBankView(idea,e,demo)+(state.salary?card('Сравнение контуров при одинаковом потоке',environmentComparison(idea,state.salary,e.settings)):'')+calculationSettings(idea,e)+resourceView(idea,e.resources);
