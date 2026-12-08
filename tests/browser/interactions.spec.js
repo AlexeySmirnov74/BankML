@@ -75,6 +75,7 @@ test('Доклад находится по мероприятию, а прове
   const demo=await response.json();
   await route.fulfill({response,json:{...demo,project:withConference(demo.project)}});
  });
+ await page.route(/\/data\/search-index\.gz\.bin\?v=/,route=>route.abort());
  await page.route(/\/data\/search-index\.json\?v=/,async route=>{
   const response=await route.fetch();
   const index=await response.json();
@@ -82,12 +83,12 @@ test('Доклад находится по мероприятию, а прове
   entry.sections.push({label:'Материалы мероприятия',tab:'overview',weight:3,text:`${conference.name} ${conference.year}`});
   await route.fulfill({response,json:index});
  });
- await open(page,'/scenarios/?type=production');
+ await open(page,`/scenarios/?type=production&bank=${encodeURIComponent('ПСБ')}`);
  const caseRow=page.locator(`.scenario-row:has(h2 a[data-project=${id}])`);
  await expect(caseRow).toContainText('Проведённый пилот');
- await expect(page.locator('#idea-count')).toHaveText(`${caseCount} / ${scenarioCount}`);
+ await expect(page.locator('#idea-count')).toHaveText(`${casesForBank('ПСБ')} / ${scenarioCount}`);
  await page.locator('#directory-type').selectOption('conference');
- await expect(page).toHaveURL(/\?type=conference$/);
+ await expect(page).toHaveURL(url=>url.searchParams.get('type')==='conference'&&url.searchParams.get('bank')==='ПСБ');
  await page.locator('#directory-search').fill('инженерного практикума 2025');
  await expect(page.locator('.scenario-row')).toHaveCount(1);
  await page.reload();

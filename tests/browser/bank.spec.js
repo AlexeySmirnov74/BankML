@@ -4,6 +4,7 @@ import{discoveryExamples}from'../../assets/discovery-examples.js';
 async function open(page,path='/projects/employee-knowledge/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 test('Калькулятор: ползунок, денежный эффект и CPU-only меняют результаты без потери фокуса',async({page})=>{
  await open(page);await page.locator('.content-tabs [data-tab=economics]').click();await expect(page.locator('.economic-results')).toContainText('TCO за 36 месяцев');
+ await page.locator('.economic-full > summary').click();
  const field=page.locator('input[type=number][data-econ=employees]');await field.fill('2');await expect(field).toBeFocused();await page.locator('[data-econ=effectMode]').selectOption('cash');await expect(page.locator('[data-econ=realizationRate]')).toHaveValue('50');
  const before=await page.locator('.economic-results').innerText();await page.locator('input[type=range][data-econ=employees]').evaluate(el=>{el.value='30';el.dispatchEvent(new Event('input',{bubbles:true}))});await expect(page.locator('.economic-results')).not.toHaveText(before);await expect(field).toHaveValue('30');
  const purchase=page.locator('.economic-kpis article').filter({hasText:'Закупка для эксплуатации'});
@@ -19,6 +20,7 @@ test('Калькулятор: ползунок, денежный эффект и
 test('Сценарное время доступно с клавиатуры, обновляет оценку и сохраняется',async({page})=>{
  await open(page);
  await page.locator('.content-tabs [data-tab=economics]').click();
+ await page.locator('.economic-full > summary').click();
  const before=page.getByRole('spinbutton',{name:'В текущем процессе, мин'});
  const after=page.getByRole('spinbutton',{name:'С ИИ и проверкой сотрудником, мин'});
  const released=page.locator('.economic-kpis article').filter({hasText:'Высвобождаемое время'}).locator('strong');
@@ -45,6 +47,7 @@ test('Сценарное время доступно с клавиатуры, о
  await page.reload();
  await page.locator('body[data-ready=true]').waitFor();
  await page.locator('.content-tabs [data-tab=economics]').click();
+ await page.locator('.economic-full > summary').click();
  await expect(before).toHaveValue('8.125');
  await expect(after).toHaveValue('2.25');
 });

@@ -1,6 +1,10 @@
 import{fold,searchTerms,prepareText,termMatch}from'./morphology.js';export{fold};
 import{hasVideoSource}from'./source-video.js';
+import{discoveryPublished}from'./discovery-published.js';
 const cache=new WeakMap();
+export function hasPublishedMeasurement(idea){
+ return Boolean(idea.implementation && discoveryPublished[idea.id]?.measurement);
+}
 function sectionsFor(i,index){
  const {implementation}=i;
  const source=index?.sections||[
@@ -17,6 +21,8 @@ export function searchCatalog(ideas,query='',filters={},index=[]){
   if(filters.type==='production'&&!i.implementation||filters.type==='idea'&&i.implementation||filters.bank&&filters.bank!=='all'&&i.implementation?.bank!==filters.bank)return[];
   if(filters.type==='conference'&&!i.implementation?.conference)return[];
   if(filters.type==='video'&&!hasVideoSource(i.implementation))return[];
+  if((filters.status==='production'||filters.status==='pilot')&&i.implementation?.status!==filters.status)return[];
+  if(filters.measure==='published'&&!hasPublishedMeasurement(i))return[];
   for(const [key,field]of[['task','task'],['data','dataKinds'],['technology','technologies'],['topic','topics']]){const v=filters[key];if(v&&v!=='all'&&!(Array.isArray(i.guide?.[field])?i.guide[field].includes(v):i.guide?.[field]===v))return[];}
   if(!terms.length)return[{idea:i,score:0,match:null}];const sections=sectionsFor(i,byId.get(i.id));if(!terms.every(t=>sections.some(s=>termMatch(t,s.prepared))))return[];
   const scored=sections.map(s=>({...s,score:terms.reduce((n,t)=>n+termMatch(t,s.prepared),0)*s.weight})).sort((a,b)=>b.score-a.score),best=scored[0];

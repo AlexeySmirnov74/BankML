@@ -6,6 +6,7 @@ import { bankView, catalogStats, pageTitles } from '../assets/pages.js';
 import { bankFromSlug, bankPagePath, bankSlug, casesByBank, validateBankDirectory } from '../assets/bank-directory.js';
 import { bankPageMetadata, bankPageUrl, notFoundMetadata, projectPageMetadata, projectPageUrl, publicPageMetadata, publicPageUrl, socialMetadata } from '../assets/page-metadata.js';
 import { renderPageHead, sitemapXml } from '../scripts/site-seo.mjs';
+import { directoryPageCount, directoryPath } from '../assets/catalog-pagination.js';
 
 const version = '2a0d028972daac39';
 const read = file => readFile(new URL('../' + file, import.meta.url), 'utf8');
@@ -83,7 +84,9 @@ test('Текст безопасно помещается в атрибуты HTM
 
 test('Sitemap включает только канонические страницы, а 404 исключена из индекса', () => {
   const urls = [...sitemapXml(pages, ideas, banks).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(urls, [...pages.map(publicPageUrl), ...banks.map(bankPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))]);
+  const directoryPages = Array.from({ length: directoryPageCount(ideas.length) - 1 }, (_, index) =>
+    new URL(directoryPath({}, index + 2), publicPageUrl('home')).href);
+  assert.deepEqual(urls, [...pages.map(publicPageUrl), ...directoryPages, ...banks.map(bankPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))]);
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.every(url => !/[?#]|404\.html/.test(url)));
   assert.match(robotsText, /^User-agent: \*\r?\nAllow: \/\r?$/m);

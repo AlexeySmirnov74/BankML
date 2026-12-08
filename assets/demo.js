@@ -1,23 +1,14 @@
+import {artifactSchema, hasPilotData} from './pilot-data.js';
+import {pilotArchitecture} from './pilot-architecture.js';
+
+export {artifactSchema, pilotDataPackage} from './pilot-data.js';
+
 export const safe = value => String(value ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const block = (title, body, cls = '') => `<section class="content-card ${cls}"><h2>${safe(title)}</h2>${body}</section>`;
 const items = lines => `<ul class="detail-list">${lines.map(line => `<li>${safe(line)}</li>`).join('')}</ul>`;
 const pair = (label, text) => `<div><dt>${safe(label)}</dt><dd>${safe(text)}</dd></div>`;
 const downloadSpecification = '<button type="button" class="button secondary" data-demo-json>Скачать спецификацию проекта (JSON)</button>';
-
-export function artifactSchema(artifact) {
-  const properties = Object.fromEntries(artifact.columns.map(({key, type, description}) => {
-    const types = type.trim().split(/\s*\|\s*/u);
-    return [key, {type: types.length === 1 ? types[0] : types, description}];
-  }));
-  return {
-    $schema: 'https://json-schema.org/draft/2020-12/schema',
-    title: artifact.title,
-    type: 'object',
-    additionalProperties: false,
-    properties
-  };
-}
 
 const exampleLabel = project => project.examples ? '<p class="artifact-examples-label">Пример заполнения</p>' : '';
 const exportFields = artifact => artifact.kind === 'table' ? `<button type="button" class="text-button" data-csv="${safe(artifact.id)}">Скачать описание полей (CSV)</button>` : '';
@@ -59,7 +50,7 @@ export function artifactView(project, artifact, {limit, schema = false} = {}) {
   const fields = artifact.columns;
   const shown = limit === undefined ? fields : fields.slice(0, limit);
   const records = project.examples?.[artifact.id];
-  const jsonSchema = schema ? `<pre>${safe(JSON.stringify(artifactSchema(artifact), null, 2))}</pre>` : '';
+  const jsonSchema = schema ? `<pre>${safe(JSON.stringify(artifactSchema(artifact, project.id), null, 2))}</pre>` : '';
   const schemaTitle = schema ? 'Схема полей и типы (JSON Schema)' : 'Схема полей и типы';
   const fieldTable = artifactFields(artifact, shown);
   const note = shown.length < fields.length ? `<p class="artifact-note">Показано ${shown.length} из ${fields.length} полей. Полный состав — во вкладке «Данные».</p>` : '';
@@ -114,7 +105,11 @@ export function demoData(project) {
   const artifacts = new Map(project.artifacts.map(artifact => [artifact.id, artifact]));
   const stageOutputs = new Set(project.stages.map(stage => stage.output));
   const inputs = [...new Set(project.stages.flatMap(stage => stage.inputs))].filter(id => !stageOutputs.has(id));
-  return `${block('Исходные материалы', exampleLabel(project) + inputs.map(id => artifactView(project, artifacts.get(id), {schema: true})).join(''))}
+  const packageLink = hasPilotData(project.id) && project.examples ? `<div class="pilot-data-download">
+    <button type="button" class="button secondary" data-pilot-data-json>Скачать пакет данных пилота (JSON)</button>
+    <p class="artifact-note">Схемы полей, пять связанных записей на каждом этапе, правила сверки связей и запись для проверки отказа.</p>
+  </div>` : '';
+  return `${block('Исходные материалы', packageLink + exampleLabel(project) + inputs.map(id => artifactView(project, artifacts.get(id), {schema: true})).join(''))}
     <div class="stage-list">${project.stages.map((stage, index) => `<section class="content-card demo-stage" id="stage-${index + 1}">
       <div class="stage-heading"><span class="stage-number" aria-hidden="true">${index + 1}</span><div><h2>${safe(stage.title)}</h2><p>${safe(stage.actor)}</p></div></div>
       <p>${safe(stage.description)}</p>
@@ -137,13 +132,15 @@ export function demoQuality(idea, project) {
 
 export function demoControls(_idea, project) {
   const t = project.technical;
+  const architecture = pilotArchitecture(project);
+  const modelPlan = architecture ? {...t.modelPlan, monitoring: architecture.measurement} : t.modelPlan;
   const artifacts = new Map(project.artifacts.map(artifact => [artifact.id, artifact]));
   const modelLabels = {task:'Задача',inputs:'Признаки и входы',baseline:'Базовый метод',candidate:'Кандидат для проверки',outputPolicy:'Политика результата',monitoring:'Контроль после выпуска'};
   const dataLabels = {classification:'Классификация',retention:'Срок хранения',logs:'Журналы',deletion:'Удаление'};
   return `${block('Как ограничиваем модель и действия', `<p>${safe(t.automation)}</p><p class="assurance-note">${safe(t.assurance)}</p>
     <div class="control-list">${t.controls.map(control => `<article><span class="requirement-id">${safe(control.id)}</span><div><h3>${safe(control.boundary)}</h3><p>${safe(control.rule)}</p><p class="control-enforcement"><b>Механизм.</b> ${safe(control.enforcement)}</p><p><b>При нарушении.</b> ${safe(control.failure)}</p></div></article>`).join('')}</div>`)}
-    ${block('Как выбираем модель и ограничиваем результат', `<dl class="spec-description">${Object.entries(t.modelPlan).map(([key, text]) => pair(modelLabels[key] ?? key, text)).join('')}</dl>`)}
-    ${block('Контракты обмена', `<p>Согласуйте названия, форматы и обязательность полей с владельцами систем перед интеграцией.</p>${exampleLabel(project)}${[t.inputContract, t.outputContract].map(id => artifactView(project, artifacts.get(id), {schema: true})).join('')}`)}
+    ${block('Как выбираем модель и ограничиваем результат', `<dl class="spec-description">${Object.entries(modelPlan).map(([key, text]) => pair(modelLabels[key] ?? key, text)).join('')}</dl>`)}
+    ${block('Контракты обмена', `<p>Ключи схемы передаются в каждой записи. Для поля с типом null допустимо пустое значение. Согласуйте соответствие этой схемы с владельцами подключаемых систем.</p>${exampleLabel(project)}${[t.inputContract, t.outputContract].map(id => artifactView(project, artifacts.get(id), {schema: true})).join('')}`)}
     ${block('Из каких компонентов состоит решение', `<div class="component-list">${t.components.map(component => `<article><h3>${safe(component.name)}</h3><p>${safe(component.purpose)}</p></article>`).join('')}</div>`)}
     ${block('Риски и реакция', `<div class="risk-list">${t.risks.map(risk => `<article><h3>${safe(risk.id)} · ${safe(risk.risk)}</h3><p>${safe(risk.impact)}</p><dl>${pair('Обнаружение', risk.detection)}${pair('Реакция', risk.response)}${pair('Владелец', risk.owner)}</dl></article>`).join('')}</div>`)}
     ${block('Испытания до запуска', `<div class="acceptance-tests">${t.tests.map(test => `<article><h3>${safe(test.id)}</h3><dl>${pair('Подаём', test.input)}${pair('Ожидаем', test.expected)}${pair('Условие приёмки', test.gate)}</dl></article>`).join('')}</div>`)}

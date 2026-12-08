@@ -7,7 +7,7 @@ import{bankCasesLink,bankQuantityForm,catalogStats,quantityForm}from'./pages.js'
 import{launchPlanSummary}from'./launch-views.js';
 import{staffingPrint}from'./staffing-export.js';
 import{buildPilotPreparation}from'./pilot-preparation.js';
-import{projectDiscovery}from'./discovery.js';
+import{pilotTargetText,projectDiscovery}from'./discovery.js';
 import{discoveryOverview,discoveryQuality}from'./discovery-view.js';
 const section=(n,title,body,id)=>`<section class="content-card guide-section" ${id?`id="${id}"`:''}><div class="guide-section-heading"><span class="guide-number">${n}</span><h2>${title}</h2></div>${body}</section>`;
 const taskIcons={
@@ -48,17 +48,16 @@ function preparationView(idea,demo){
 export function guideOverview(i,d,e,state={}){
  const g=i.guide||{},s=e.settings,input=d.artifacts.find(a=>a.id===d.technical.inputContract)||d.artifacts[0],output=d.artifacts.find(a=>a.id===d.result),weeks=g.pilotWeeks||[4,12];
  const budgetAction='<button class="button primary" type="button" data-tab="economics" data-tab-target="budget-calculator">Проверить на своих вводных</button>';
- const scenarioCosts=e.economics.scenarios.map(scenario=>scenario.tco36);
  const scales=state.salary?[Math.max(1,Math.round(s.monthly/10)),s.monthly,Math.min(1e9,s.monthly*5)].map((monthly,n)=>{const r=estimate(i,state.salary,{...s,monthly});return `<article><span class="eyebrow">${['ПРОВЕРКА НА МАЛОМ ПОТОКЕ','ВАШ СЦЕНАРИЙ','РОСТ НАГРУЗКИ'][n]}</span><strong>${num(monthly)} / мес.</strong><p>${num(r.resources.min.cpu)} vCPU · ${num(r.resources.min.ram)} GB RAM<br>${r.resources.min.gpu} GPU · ${num(r.resources.logicalGb)} GB данных</p><small>Пик ×${s.peak}, загрузка ${num(s.utilization*100)}%</small></article>`;}).join(''):'';
  const discovery=projectDiscovery(i,d);
  return `${section('01','Что меняем в процессе',discoveryOverview(i,d,discovery,e),'project-change')}
- ${section('02','Нужен ли здесь ИИ',`<p>${safe(i.discovery_nogo.why_ai_needed)}</p>${g.aiRole?`<div class="ai-role"><h3>${safe(g.aiRole.component)}</h3><p>${safe(g.aiRole.action)}</p><dl><div><dt>Получает</dt><dd>${safe(g.aiRole.input)}</dd></div><div><dt>Выдаёт</dt><dd>${safe(g.aiRole.output)}</dd></div><div><dt>Правила и базовый метод</dt><dd>${safe(g.aiRole.deterministic)}</dd></div></dl><p>${safe(g.aiRole.human)}</p><p class="artifact-note">${safe(g.aiRole.boundary)}</p></div>`:''}<div class="baseline-box"><b>С чем сравнить в первую очередь</b><p>${safe(discovery.baseline)}</p></div><p><b>Главное препятствие:</b> ${safe(g.blocker)}</p><button class="text-button" data-tab="requirements">Критерии остановки и план проверки</button>`)}
+ ${section('02','Нужен ли здесь ИИ',`<p>${safe(i.discovery_nogo.why_ai_needed)}</p>${g.aiRole?`<div class="ai-role"><h3>${safe(g.aiRole.component)}</h3><p>${safe(g.aiRole.action)}</p><dl><div><dt>Получает</dt><dd>${safe(g.aiRole.input)}</dd></div><div><dt>Выдаёт</dt><dd>${safe(g.aiRole.output)}</dd></div><div><dt>Правила и базовый метод</dt><dd>${safe(g.aiRole.deterministic)}</dd></div></dl><p>${safe(g.aiRole.human)}</p><p class="artifact-note">${safe(g.aiRole.boundary)}</p></div>`:''}`)}
  ${section('03','Как устроен процесс',processSequence(d)+`<h3 class="process-example-heading" id="project-data-example" tabindex="-1">${d.examples?'Пример заполнения':'Структура входных и выходных данных'}</h3><div class="example-pair"><div><span class="eyebrow">Вход</span>${artifactView(d,input)}</div><div><span class="eyebrow">Результат</span>${artifactView(d,output)}</div></div><button class="button secondary" data-tab="data">Разобрать все ${d.stages.length} этапов и данные</button>`)}
  ${section('04','Что подготовить до старта',preparationView(i,d),'pilot-preparation')}
  ${section('05','На что расходуются мощности',resourceReasoning(i,d,e)+(scales?`<div class="scale-cards">${scales}</div>`:'')+`<button class="text-button" data-tab="resources">Формулы нагрузки и варианты инфраструктуры</button>`)}
- ${section('06','Сколько стоит этот сценарий',`<p>Поток в сценарии: ${num(s.monthly)} ${safe(i.workload.unit)}/мес. Пилот занимает ${num(s.buildMonths,2)} мес. по плановому расчёту. Переход к эксплуатации — через ${num(e.economics.productionStartMonths,2)} мес. от начала проекта.</p><div class="overview-costs"><div><span>Пилот</span><strong>${compactMoney(e.economics.buildCost)}</strong></div><div><span>Доведение и закупка</span><strong>${compactMoney(e.economics.transitionCost+e.economics.infraCapex)}</strong></div><div><span>Эксплуатация / мес.</span><strong>${compactMoney(e.economics.opex)}</strong></div></div><p class="discovery-note">Диапазон TCO за 36 месяцев по сценарным допущениям — ${compactMoney(Math.min(...scenarioCosts))}–${compactMoney(Math.max(...scenarioCosts))}.</p>${budgetAction}${state.salary?`<details class="environment-details"><summary>Сравнить CPU, собственный контур и облако</summary>${environmentComparison(i,state.salary,s)}</details>`:''}`)}
- ${section('07','Как начать и где остановиться',`<div class="pilot-range"><strong>${weeks.join('–')} недель</strong><p>Ориентир для ограниченного MVP. ${safe(g.rangeBasis)}</p></div>${launchPlanSummary(i,d,e.staffing)}<div class="stop-callout"><b>Повод остановиться</b><p>${safe(g.blocker)} ${safe(i.discovery_nogo.stop_factors.find(x=>x.code==='OWNER_SECURITY')?.condition||i.discovery_nogo.stop_factors.at(-1).condition)}</p></div><button class="text-button" data-tab="requirements">Открыть подробный план запуска</button>`)}
- ${section('08','Какие ошибки критичны',`<div class="guide-risk-grid">${d.technical.risks.slice(0,2).map(r=>`<article><h3>${safe(r.risk)}</h3><p>${safe(r.response)}</p><small>Ответственный · ${safe(r.owner)}</small></article>`).join('')}</div><div class="demo-navigation"><button class="button secondary" data-tab="quality">Метрики и план проверки</button><button class="button secondary" data-tab="controls">Риски и контроль</button></div>`)}
+ ${section('06','Как уточнить бюджет',`<p>Подставьте свой поток, сроки и контур. Команда пилота посчитана отдельно от закупки и сопровождения. Срок перехода к эксплуатации по текущим вводным — ${num(e.economics.productionStartMonths,2)} мес. от начала проекта.</p>${budgetAction}`)}
+ ${section('07','Как начать и где остановиться',`<div class="pilot-range"><strong>${weeks.join('–')} недель</strong><p>Ориентир для ограниченного MVP. ${safe(g.rangeBasis)}</p></div>${launchPlanSummary(i,d,e.staffing)}<div class="stop-callout"><b>Повод остановиться</b><p>${safe(discovery.assessment?.stop||i.discovery_nogo.stop_factors.find(x=>x.code==='OWNER_SECURITY')?.condition||i.discovery_nogo.stop_factors.at(-1).condition)}</p></div><button class="text-button" data-tab="requirements">Открыть подробный план запуска</button>`)}
+ ${section('08','Какие ошибки критичны',`<div class="guide-risk-grid">${d.technical.risks.slice(0,2).map(r=>`<article><h3>${safe(r.risk)}</h3><p>${safe(r.response)}</p><small>Ответственный · ${safe(r.owner)}</small></article>`).join('')}</div><div class="demo-navigation"><button class="button secondary" data-tab="quality" data-tab-target="pilot-measures-heading">Критерии приёмки</button><button class="button secondary" data-tab="controls">Риски и ручная проверка</button></div>`)}
  <div class="guide-export"><div><h2>Сохраните основу проекта</h2><p>Ваши параметры, структура данных и вопросы для команды.</p></div><div><button class="button primary" data-brief>Собрать черновик требований</button><button class="button secondary" data-print="brief">Краткая записка / PDF</button></div></div>`;
 }
 export function changesView(ideas){const {ideaCount,caseCount}=catalogStats(ideas);return `<div class="reading-page"><h1>Что изменилось</h1>
@@ -79,7 +78,8 @@ const printTools='<div class="print-tools"><button class="button secondary" data
 
 function printBrief(idea, demo, result) {
  const {economics,settings,staffing:{pilot},resources:{recommended}}=result;
- const {guide,implementation,discovery_nogo}=idea;
+ const {guide,implementation}=idea;
+ const {assessment}=projectDiscovery(idea,demo);
  const source=implementation&&new URL(implementation.sourceUrl);
  const event=implementation?.conference;
  const publicationDate=implementation?.publishedAt;
@@ -90,8 +90,11 @@ function printBrief(idea, demo, result) {
   publicationDate&&new Intl.DateTimeFormat('ru-RU',{dateStyle:'long',timeZone:'UTC'}).format(new Date(publicationDate+'T00:00:00Z'))
  ].filter(Boolean).join(' · ');
  const input=idea.inputs[0];
- const owner=idea.departments[0]?.name||'Владелец процесса';
- const stop=discovery_nogo.stop_factors.find(factor=>factor.code==='INPUT')?.condition||guide?.blocker;
+ const preparation=assessment.prerequisite||input?.detail||input?.name;
+ const stop=assessment.stop||guide?.blocker;
+ const {primary}=assessment;
+ const criterion=[`${primary.name}${primary.target?` · ${pilotTargetText(primary.target)}`:''}.`,
+  assessment.requirement || (assessment.observation ? assessment.decision : '')].filter(Boolean).join(' ');
  const projectUrl=`https://bankml.ru/projects/${idea.id}/`;
  const budgetItems=[
   ['Бюджет пилота',compactMoney(economics.buildCost)],
@@ -116,10 +119,10 @@ function printBrief(idea, demo, result) {
   <section class="brief-conditions">
    <h2>Запуск и проверка</h2>
    <dl>
-    ${input?`<div><dt>Что подготовить</dt><dd>${safe(input.detail||input.name)}</dd></div>`:''}
-    <div><dt>Кто принимает результат</dt><dd>${safe(owner)}. Согласовать доступы и ручной маршрут до старта.</dd></div>
-    <div><dt>Первый шаг</dt><dd>${safe(guide?.firstStep||'Согласовать выборку и порядок проверки с владельцем процесса.')}</dd></div>
-    <div><dt>Критерий приёмки</dt><dd>${safe(idea.acceptance[0])}</dd></div>
+    ${preparation?`<div><dt>Что подготовить</dt><dd>${safe(preparation)}</dd></div>`:''}
+    <div><dt>Кто принимает результат</dt><dd>${safe(assessment.approver)}.</dd></div>
+    <div><dt>${assessment.observation?'Окно наблюдения':'Первый шаг'}</dt><dd>${safe(assessment.observation||guide?.firstStep||'Согласовать выборку и порядок проверки с владельцем процесса.')}</dd></div>
+    <div><dt>Критерий приёмки</dt><dd>${safe(criterion)}</dd></div>
     ${stop?`<div><dt>Условие остановки</dt><dd>${safe(stop)}</dd></div>`:''}
    </dl>
   </section>
@@ -133,6 +136,7 @@ function printBrief(idea, demo, result) {
 export function printView(i,d,e,state,full=false) {
  if(!full)return printBrief(i,d,e);
  const budget=e.economics,resources=e.resources.recommended;
+ const discovery=projectDiscovery(i,d),{assessment}=discovery;
  return `<div class="print-document">
   ${printTools}
   <header><span class="eyebrow">BankML · МАТЕРИАЛ ДЛЯ ОБСУЖДЕНИЯ</span><h1>${safe(i.title)}</h1><p>${safe(i.summary)}</p></header>
@@ -143,7 +147,7 @@ export function printView(i,d,e,state,full=false) {
    <p><b>Результат</b> — ${safe(d.outcome)}</p>
    <p><b>Первый шаг</b> — ${safe(i.guide?.firstStep)}</p>
    <p><b>Ориентир пилота</b> — ${i.guide?.pilotWeeks?.join('–')||'4–12'} недель при готовых доступах.</p>
-   <p><b>Что может остановить проект</b> — ${safe(i.guide?.blocker)}</p>
+   <p><b>Что может остановить проект</b> — ${safe(assessment.stop||i.guide?.blocker)}</p>
    <dl>
     <div><dt>Поток / мес.</dt><dd>${num(e.settings.monthly)} ${safe(i.workload.unit)}</dd></div>
     <div><dt>Бюджет пилота</dt><dd>${compactMoney(budget.buildCost)}</dd></div>
@@ -152,10 +156,10 @@ export function printView(i,d,e,state,full=false) {
     <div><dt>OpEx / TCO36</dt><dd>${compactMoney(budget.opex)} / ${compactMoney(budget.tco36)}</dd></div>
     <div><dt>Ресурсы эксплуатации</dt><dd>${num(resources.cpu)} vCPU, ${num(resources.ram)} GB RAM, ${resources.gpu} GPU</dd></div>
    </dl>
-   <p><b>Проверка перед приёмкой</b> — ${safe(i.acceptance[0])}</p>
+   <p><b>Проверка перед приёмкой</b> — ${safe(assessment.primary.name)}. ${safe(assessment.requirement||assessment.decision)}</p>
   </div>
   ${staffingPrint(e.staffing,true)}
-  ${guideOverview(i,d,e,state)+demoData(d)+discoveryQuality(projectDiscovery(i,d))+demoQuality(i,d)+
+  ${guideOverview(i,d,e,state)+demoData(d)+discoveryQuality(discovery)+demoQuality(i,d)+
    `<section><h2>Полная экономика</h2>${economicResults(i,e)}</section>`+discoveryPlanView(i,d,e.staffing,true)}
   <section class="print-parameters">
    <h2>Сохранённые параметры расчёта</h2><p>Все числовые допущения текущего сценария. Коэффициент работодателя указан отдельно от начисленного ФОТ.</p>

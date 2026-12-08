@@ -1,16 +1,19 @@
 import{normalizePalette,applyPalette}from'./appearance.js';
-import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
+import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit,activeCatalogModel,workloadContext}from'./hardware.js';import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
 import{bankFromSlug}from'./bank-directory.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
-import{esc,icon,catalogView,projectTab,compareView,methodView}from'./views.js';
-import{demoBrief,csvFor,sampleCsvFor}from'./demo.js';import{bankBrief}from'./bank-views.js';
+import{esc,icon,catalogView,projectTab,methodView}from'./views.js';
+import{compareLimit,compareUrl,compareView,readCompareIds}from'./compare.js';
+import{demoBrief,csvFor,sampleCsvFor,pilotDataPackage}from'./demo.js';import{bankBrief}from'./bank-views.js';
 import{updateEconomy}from'./economic-controller.js';import{createDemoLoader,dataUrl}from'./loader.js';
 import{estimateQuickEconomics,quickEconomicsProjectId}from'./quick-economics-model.js';
 import{quickEconomicsErrors,quickEconomicsChanges}from'./quick-economics-feedback.js';
+import{pilotBudgetFeedback,pilotBudgetSettings}from'./pilot-budget-form.js';
 import{homeView,changesView,printView}from'./handbook.js';import{searchCatalog}from'./search.js';
+import{directoryFilters,directoryPageInPath,directoryPageNumber,directoryPath}from'./catalog-pagination.js';
 import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario,migrateLegacyProjectSettings}from'./scenario.js';
 import{llmView}from'./llm-view.js';
-import{llmFit,normalizeLlmOptions}from'./llm-fit.js';
+import{catalogBenchmarkProfile,llmFit,normalizeLlmOptions}from'./llm-fit.js';
 import{buildPilotPreparation}from'./pilot-preparation.js';
 import{bankPageMetadata,projectPageMetadata,publicPageMetadata,socialMetadata,structuredPageData}from'./page-metadata.js';
 import{trackMetrikaPage}from'./metrika.js';
@@ -34,20 +37,42 @@ state.portfolioNotes=Object.fromEntries(state.portfolio
  .map(id=>[id,saved.portfolioNotes[id].slice(0,PORTFOLIO_NOTE_LIMIT)]));
 state.selectedBank=null;
 state.wizard=null;
-const portfolioLoads=new Map();
+const listedProjectLoads=new Map();
 const llm={catalog:null,loading:false,error:'',options:saved.llmOptions||{},filters:{},project:null,selected:'',linked:''};
 const llmFilterValues={focus:['all','general','reasoning','code','ru','vision'],status:['all','fits','offload','insufficient','unknown','unsupported']};
-let hardwareChosen=Boolean(saved.hardware),transferredBenchmark=saved.transferredBenchmark||null;
+let hardwareChosen=Boolean(saved.hardware),transferredBenchmark=activeCatalogModel(saved.transferredBenchmark,state.hardware);
+let hardwareProject=null,hardwareResultModel=null;
+if(!transferredBenchmark&&(saved.transferredBenchmark||state.hardware.model==='catalog')){
+ state.hardware=normalizeHardware({...state.hardware,model:'',prefill:0,decode:0});
+}
 const categories=['Клиенты','Операции','Риски','Корпоративный банк','Внутренние сервисы'];
 let searchIndex=[],indexPromise,searchTimer;
 const canonicalTab=t=>({team:'economics',controls:'quality'}[t]||(['overview','data','resources','economics','quality','requirements'].includes(t)?t:'overview'));
 const publicPages=Object.keys(pageTitles);
-const filterKeys=['search','type','bank','task','data','technology','topic','limit'];
+const filterKeys=[...directoryFilters,'directoryPage','limit'];
 function rememberLocation(){history.replaceState({...history.state,filters:Object.fromEntries(filterKeys.map(k=>[k,state[k]])),workspaceScroll:$('#workspace').scrollTop,windowY:window.scrollY},'');}
-function directoryURL(){const url=new URL('scenarios/',root);for(const key of filterKeys.filter(k=>k!=='limit'))if(state[key]&&state[key]!=='all')url.searchParams.set(key==='search'?'q':key,state[key]);history.replaceState(history.state,'',url);}
+function directoryURL(){
+ const url=new URL(directoryPath(state,state.directoryPage),root);
+ history.replaceState(null,'',url);
+ const directoryPage=directoryPageInPath(url.pathname);
+ const metadata=publicPageMetadata('scenarios',version,directoryPage);
+ if($('link[rel=canonical]')?.href!==metadata.url)setMetadata(metadata,{page:'scenarios',ideas:state.ideas,directoryPage});
+}
 function modelFilter(key,value){return llmFilterValues[key].includes(value)?value:'all'}
 function modelSpeed(value){return Math.max(0,Math.min(100000,Math.floor(Number(value)||0)))}
 function modelSlug(value){return /^[a-z0-9][a-z0-9-]{0,99}$/.test(value||'')?value:''}
+function projectFromQuery(params){
+ const id=params.get('project');
+ return state.ideas.find(idea=>idea.id===id)||null;
+}
+function projectHardwareSettings(project){
+ return project?normalizeSettings(state.settings[project.id]||{},project):undefined;
+}
+function modelProjectScope(project){
+ if(!project)return null;
+ const {monthly,pages}=projectHardwareSettings(project);
+ return {...project,monthly,contextTokens:workloadContext(project.workload,pages)};
+}
 function modelsURL(){
  const url=new URL(location.href);
  for(const [name,value] of Object.entries({q:llm.filters.query,focus:llm.filters.focus,status:llm.filters.status,minSpeed:llm.filters.minSpeed,model:llm.selected})){
@@ -84,31 +109,53 @@ function setMetadata(metadata, content) {
  trackMetrikaPage();
 }
 function showPage(page,url=new URL(page==='home'?'':page+'/',root),push=true){
- if(push){rememberLocation();history.pushState(null,'',url);}
  const destination=new URL(url,root),params=destination.searchParams;
+ if(push&&page==='start'&&state.view==='catalog'&&!params.has('project'))params.set('project',state.id);
+ if(push){rememberLocation();history.pushState(null,'',destination);}
+ if(page==='start')state.startProject=state.ideas.find(idea=>idea.id===params.get('project'));
  const slug=page==='banks'?/^\/banks\/([a-z0-9-]+)\/?$/.exec(destination.pathname)?.[1]:null;
  state.selectedBank=slug?bankFromSlug(slug):null;
  ++state.selection;
  state.view=state.selectedBank?'bank':page;
  if(page==='scenarios'&&params.get('pick')==='1')state.view='wizard';
  if(page==='home'&&params.get('view')==='portfolio')state.view='portfolio';
+ if(page==='home'&&params.get('view')==='compare'){
+  state.view='compare';
+  const ids=readCompareIds(params,state.ideas);
+  if(ids)state.compare=ids;
+ }
  state.id=null;state.scenarioError='';state.reveal=false;
- if(page==='scenarios'){const bank=params.get('bank')||'all';Object.assign(state,{search:params.get('q')?.slice(0,160)||'',type:['idea','production','conference','video'].includes(params.get('type'))?params.get('type'):'all',bank:bank==='Банк Уралсиб'?'Уралсиб':bank,task:params.get('task')||'all',data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',limit:24});}
+ if(page==='scenarios'){
+  const bank=params.get('bank')||'all';
+  Object.assign(state,{
+   search:params.get('q')?.slice(0,160)||'',type:['idea','production','conference','video'].includes(params.get('type'))?params.get('type'):'all',
+   bank:bank==='Банк Уралсиб'?'Уралсиб':bank,status:['production','pilot'].includes(params.get('status'))?params.get('status'):'all',
+   measure:params.get('measure')==='published'?'published':'all',task:params.get('task')||'all',
+   data:params.get('data')||'all',technology:params.get('technology')||'all',topic:params.get('topic')||'all',
+   directoryPage:directoryPageNumber(params.get('page')||directoryPageInPath(destination.pathname)),limit:24
+  });
+ }else{
+  state.status='all';
+  state.measure='all';
+ }
  if(page==='glossary'){state.glossaryQuery=params.get('q')?.slice(0,160)||'';state.glossaryCategory=params.get('category')||'all';}
  if(page==='hardware'){
   state.hardwareQuery=params.get('q')?.slice(0,160)||'';
+  hardwareProject=projectFromQuery(params);
   llm.linked=modelSlug(params.get('model'));
   if(llm.linked)ensureModelCatalog();
  }
  if(page==='models'){
   llm.filters={query:params.get('q')?.slice(0,120)||'',focus:modelFilter('focus',params.get('focus')),status:modelFilter('status',params.get('status')),minSpeed:modelSpeed(params.get('minSpeed'))};
-  llm.project=state.ideas.find(idea=>idea.id===params.get('project'))||null;
+  llm.project=modelProjectScope(projectFromQuery(params));
   llm.selected=modelSlug(params.get('model'));
   ensureModelCatalog();
  }
- if(state.view==='portfolio')state.portfolio.forEach(loadPortfolioProject);
- const metadata=state.selectedBank?bankPageMetadata(state.selectedBank,version):publicPageMetadata(page,version);
- setMetadata(metadata,{page:state.selectedBank?'bank':page,bank:state.selectedBank,ideas:state.ideas});
+ if(state.view==='portfolio')state.portfolio.forEach(loadListedProject);
+ if(state.view==='compare')state.compare.forEach(loadListedProject);
+ const directoryPage=directoryPageInPath(destination.pathname)||1;
+ const metadata=state.selectedBank?bankPageMetadata(state.selectedBank,version):publicPageMetadata(page,version,directoryPage);
+ setMetadata(metadata,{page:state.selectedBank?'bank':page,bank:state.selectedBank,ideas:state.ideas,directoryPage});
  tree();render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#sidebar').classList.remove('mobile-open');$('#menu-toggle').setAttribute('aria-expanded','false');document.body.dataset.ready='true';if(state.view==='scenarios'&&state.search)ensureIndex();
  const anchor=destination.hash.slice(1);
  if(anchor.startsWith('term-')||anchor==='use-materials')document.getElementById(anchor)?.scrollIntoView({block:'start'});
@@ -118,11 +165,11 @@ const demo=()=>loader.cache.get(state.id);
 const result=(idea=current())=>estimate(loader.cache.get(idea.id)?.project||idea,state.salary,state.settings[idea.id]||{});
 const projectURL=id=>new URL(`projects/${id}/`,root).href;
 function save(){try{localStorage.setItem('bankml-v1',JSON.stringify({settings:state.settings,compare:state.compare,portfolio:state.portfolio,portfolioNotes:state.portfolioNotes,theme:state.theme,...(hardwareChosen?{hardware:state.hardware}:{}),palette:state.palette,llmOptions:llm.options,transferredBenchmark}))}catch{}}
-function loadPortfolioProject(id){
- if(loader.cache.has(id)||portfolioLoads.get(id)==='loading')return;
- portfolioLoads.set(id,'loading');
- void loader.load(id).then(()=>portfolioLoads.delete(id),()=>portfolioLoads.set(id,'error')).finally(()=>{
-  if(state.view==='portfolio'&&state.portfolio.includes(id))render();
+function loadListedProject(id){
+ if(loader.cache.has(id)||listedProjectLoads.get(id)==='loading')return;
+ listedProjectLoads.set(id,'loading');
+ void loader.load(id).then(()=>listedProjectLoads.delete(id),()=>listedProjectLoads.set(id,'error')).finally(()=>{
+  if(state.view==='portfolio'&&state.portfolio.includes(id)||state.view==='compare'&&state.compare.includes(id))render();
  });
 }
 function currentPortfolio(){
@@ -130,7 +177,14 @@ function currentPortfolio(){
  return portfolioRows(ideas,{
   estimateFor:idea=>loader.cache.has(idea.id)?result(idea):null,
   noteFor:id=>state.portfolioNotes[id],
-  statusFor:id=>portfolioLoads.get(id)
+  statusFor:id=>listedProjectLoads.get(id)
+ });
+}
+function currentComparison(){
+ return state.compare.map(id=>{
+  const contract=loader.cache.get(id);
+  const idea=contract?.project||state.ideas.find(entry=>entry.id===id);
+  return {idea,contract,estimate:contract?result(idea):null,status:listedProjectLoads.get(id),inPortfolio:state.portfolio.includes(id)};
  });
 }
 function removeFromPortfolio(id){
@@ -157,8 +211,8 @@ function tree(){
  $('#bank-filter').disabled=state.type==='idea';
  $('#catalog-tree').innerHTML=categories.map((category,index)=>{
   const ideas=rows.filter(x=>x.category===category);if(!ideas.length)return '';
-  const open=state.open.has(category)||query.length>0||state.type!=='all'||state.bank!=='all';
-  return `<section class="tree-group color-${index}"><button class="group-toggle" data-category="${esc(category)}" aria-expanded="${open}"><span class="chevron ${open?'open':''}">›</span>${icon('folder')}<span>${esc(category)}</span><span class="group-count">${ideas.length}</span></button><div class="tree-items" ${open?'':'hidden'}>${ideas.map(x=>`<button class="idea-link ${x.id===state.id?'selected':''}" data-idea="${x.id}" ${x.id===state.id?'aria-current="true"':''}>${icon('file',15)}<span class="idea-link-main">${esc(x.title)}<small class="idea-bank">${esc(x.implementation?.bank||'Проектная идея')}</small></span>${state.compare.includes(x.id)?'<span class="compare-mark" aria-label="В сравнении">+</span>':''}</button>`).join('')}</div></section>`;
+  const open=state.open.has(category)||query.length>0||state.type!=='all'||state.bank!=='all'||state.status&&state.status!=='all'||state.measure&&state.measure!=='all';
+  return `<section class="tree-group color-${index}"><button class="group-toggle" data-category="${esc(category)}" aria-expanded="${open}"><span class="chevron ${open?'open':''}">›</span>${icon('folder')}<span>${esc(category)}</span><span class="group-count">${ideas.length}</span></button><div class="tree-items" ${open?'':'hidden'}>${open?ideas.map(x=>`<button class="idea-link ${x.id===state.id?'selected':''}" data-idea="${x.id}" ${x.id===state.id?'aria-current="true"':''}>${icon('file',15)}<span class="idea-link-main">${esc(x.title)}<small class="idea-bank">${esc(x.implementation?.bank||'Проектная идея')}</small></span>${state.compare.includes(x.id)?'<span class="compare-mark" aria-label="В сравнении">+</span>':''}</button>`).join(''):''}</div></section>`;
  }).join('')||'<p class="empty-state">Ничего не найдено.</p>';
  $('#compare-badge').textContent=state.compare.length;
 }
@@ -183,12 +237,16 @@ function render(){
  else if(state.view==='bank')workspace.innerHTML=bankView(state.ideas,state.selectedBank,state);
  else if(state.view==='wizard')workspace.innerHTML=wizardView(state.ideas,state.wizard,state.hardware,{hardwareChosen});
  else if(state.view==='portfolio')workspace.innerHTML=portfolioView(currentPortfolio());
- else if(state.view==='start')workspace.innerHTML=startView();
+ else if(state.view==='start')workspace.innerHTML=startView(state.startProject);
  else if(state.view==='glossary')workspace.innerHTML=glossaryView({query:state.glossaryQuery,category:state.glossaryCategory});
- else if(state.view==='hardware')workspace.innerHTML=hardwareView(state.ideas,state.hardware,{result:state.hardwareResult,query:state.hardwareQuery,filter:state.hardwareFilter,limit:state.hardwareLimit,linkedModel:llm.catalog?.models.find(model=>model.key===llm.linked),transferredBenchmark});
- else if(state.view==='models')workspace.innerHTML=llmView(state.hardware,{...llm.catalog,settings:normalizeLlmOptions(llm.options,state.hardware),filters:llm.filters,project:llm.project,selected:llm.selected,loading:llm.loading,error:llm.error,example:!hardwareChosen});
+ else if(state.view==='hardware')workspace.innerHTML=hardwareView(state.ideas,state.hardware,{
+  result:state.hardwareResult,query:state.hardwareQuery,filter:state.hardwareFilter,limit:state.hardwareLimit,
+  linkedModel:llm.catalog?.models.find(model=>model.key===llm.linked),catalogModel:transferredBenchmark,resultCatalogModel:hardwareResultModel,
+  project:hardwareProject,projectSettings:projectHardwareSettings(hardwareProject)
+ });
+ else if(state.view==='models')workspace.innerHTML=llmView(state.hardware,{...llm.catalog,settings:projectModelOptions(),filters:llm.filters,project:llm.project,selected:llm.selected,loading:llm.loading,error:llm.error,example:!hardwareChosen});
  else if(state.view==='catalog')workspace.innerHTML=demo()?catalogView(current(),result(),state,demo()):`<div class="workspace-heading"><h1>${esc(current().title)}</h1></div><div class="empty-state large"><h2>${state.demoError?'Не удалось загрузить спецификацию':'Загружаем данные проекта'}</h2><p>${esc(state.demoError||'Загружается только выбранная карточка.')}</p>${state.demoError?'<button class="button primary" data-retry-demo>Повторить загрузку проекта</button>':''}</div>`;
- else if(state.view==='compare')workspace.innerHTML=compareView(state.compare.map(id=>loader.cache.get(id)?.project||state.ideas.find(x=>x.id===id)).filter(Boolean),result);
+ else if(state.view==='compare')workspace.innerHTML=compareView(currentComparison());
  else if(state.view==='changes')workspace.innerHTML=changesView(state.ideas);
  else if(state.view==='print'&&demo())workspace.innerHTML=printView(current(),demo(),result(),state,state.printFull);
  else workspace.innerHTML=methodView(state.salary);
@@ -233,6 +291,7 @@ function switchProjectTab(trigger){
   if(!fromTabs){
    const requested=trigger.dataset.tabTarget&&document.getElementById(trigger.dataset.tabTarget);
    target=controls?.querySelector('summary')||(requested&&panel.contains(requested)?requested:panel);
+   if(target===requested&&!target.hasAttribute('tabindex'))target.tabIndex=-1;
    target.focus({preventScroll:true});
    const scrollportTop=scroller===workspace?workspace.getBoundingClientRect().top:0;
    desiredTop=Math.max(0,scrollportTop,$('.topbar').getBoundingClientRect().bottom)+12;
@@ -306,8 +365,9 @@ async function select(id,historyMode='push',tab='overview'){
 }
 async function route(){
  const snapshot=history.state,params=new URL(location.href).searchParams;const page=location.pathname.replace(root.pathname,'').replace(/\/$/,'');
- if(publicPages.includes(page)||page.startsWith('banks/')||page===''&&params.get('view')==='portfolio'&&!location.hash.startsWith('#s=')){
-  showPage(page.startsWith('banks/')?'banks':page||'home',location.href,false);
+ const scenarioPage=directoryPageInPath(location.pathname);
+ if(publicPages.includes(page)||scenarioPage||page.startsWith('banks/')||page===''&&['portfolio','compare'].includes(params.get('view'))&&!location.hash.startsWith('#s=')){
+  showPage(scenarioPage?'scenarios':page.startsWith('banks/')?'banks':page||'home',location.href,false);
   if(snapshot?.filters&&state.view==='scenarios'){Object.assign(state,snapshot.filters);tree();render();}
   if(snapshot){$('#workspace').scrollTop=snapshot.workspaceScroll||0;window.scrollTo(0,snapshot.windowY||0);}
   return;
@@ -319,9 +379,37 @@ async function route(){
  const id=state.ideas.some(i=>i.id===legacy)?legacy:path;if(state.ideas.some(i=>i.id===id))await select(id,legacy===id?'replace':'none',params.get('tab')||'overview');else {home(false);if(snapshot?.filters){Object.assign(state,snapshot.filters);tree();render();}if(snapshot){$('#workspace').scrollTop=snapshot.workspaceScroll||0;window.scrollTo(0,snapshot.windowY||0);}}
 }
 async function ensureIndex(){
- if(searchIndex.length)return;if(!indexPromise)indexPromise=fetch(dataUrl('search-index.json',root,version),{signal:AbortSignal.timeout(20000)}).then(r=>{if(!r.ok)throw Error('Индекс поиска недоступен');return r.json()}).then(data=>{searchIndex=data;tree();if(['home','scenarios'].includes(state.view))render()}).catch(e=>{indexPromise=null;toast(e.message)});await indexPromise;
+ if(searchIndex.length)return;
+ if(!indexPromise)indexPromise=loadSearchIndex().then(data=>{searchIndex=data;tree();if(['home','scenarios'].includes(state.view))render()}).catch(e=>{indexPromise=null;toast(e.message)});
+ await indexPromise;
 }
-async function compare(id){if(state.compare.includes(id))state.compare=state.compare.filter(x=>x!==id);else if(state.compare.length<3)state.compare.push(id);else{toast('Можно сравнить до трёх идей');return}save();tree();render()}
+async function loadSearchIndex(){
+ const load=file=>fetch(dataUrl(file,root,version),{signal:AbortSignal.timeout(20000)});
+ if(typeof DecompressionStream==='function'){
+  try{
+   const response=await load('search-index.gz.bin');
+   if(response.ok&&response.body){
+    return await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+   }
+  }catch{
+   // Older builds and hosts can serve the same index as plain JSON.
+  }
+ }
+ const response=await load('search-index.json');
+ if(!response.ok)throw Error('Индекс поиска недоступен');
+ return response.json();
+}
+function compare(id){
+ if(state.compare.includes(id))state.compare=state.compare.filter(ideaId=>ideaId!==id);
+ else if(state.compare.length<compareLimit)state.compare.push(id);
+ else{toast('Можно сравнить до трёх проектов');return;}
+ if(state.view==='compare'){
+  history.replaceState(history.state,'',compareUrl(root,state.compare));
+  state.compare.forEach(loadListedProject);
+ }
+ save();tree();render();
+ if(state.view==='compare')$('#workspace').focus({preventScroll:true});
+}
 function openBrief(){if(!demo())return;$('#project-name').value=current().title;$('#project-context').value='';$('#project-goal').value='';$('#brief-dialog').showModal()}
 function brief(){const r=result(),idea=current(),d=demo();return createBrief(idea,r,{title:$('#project-name').value||idea.title,context:$('#project-context').value,goal:$('#project-goal').value,preparation:buildPilotPreparation(idea,d)})+demoBrief(d)+bankBrief(idea,r,d)}
 function download(data,type,filename){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
@@ -350,6 +438,7 @@ document.addEventListener('click',async event=>{
   event.preventDefault();closeTerm(false);
   const page=pageLink.dataset.bankPage?'banks':pageLink.dataset.view==='portfolio'?'home':pageLink.dataset.page||'glossary';
   showPage(page,new URL(pageLink.href));
+  if(pageLink.hasAttribute('data-directory-page'))$('#directory-heading')?.focus({preventScroll:true});
   if(state.view==='bank'||state.view==='wizard'||state.view==='portfolio')$('#workspace').focus({preventScroll:true});
   return;
  }
@@ -386,31 +475,46 @@ document.addEventListener('click',async event=>{
  if(b.dataset.llmBenchmark){
   const model=llm.catalog?.models.find(item=>item.key===b.dataset.llmBenchmark);
   if(!model)return;
-  const fit=llmFit(model,state.hardware,llm.options,llm.catalog.benchmarks),speed=fit.performance;
-  if(fit.status!=='fits'||fit.devices!==1||fit.options.parallel!==1||speed.status!=='measured'||!speed.prompt||!speed.decode)return;
-  state.hardware=normalizeHardware({...state.hardware,model:'',prefill:speed.prompt,decode:speed.decode,tp:1});
+  const profile=catalogBenchmarkProfile(llmFit(model,state.hardware,projectModelOptions(),llm.catalog.benchmarks),state.hardware.gpu);
+  if(!profile)return;
+  state.hardware=normalizeHardware({...state.hardware,model:'catalog',bits:profile.bits,context:profile.context,parallel:1,
+   prefill:profile.prompt,decode:profile.decode,tp:1});
   state.hardwareResult=null;
+  hardwareResultModel=null;
   hardwareChosen=true;
-  transferredBenchmark={modelName:model.name,key:model.key,conditions:speed.conditions,prompt:speed.prompt,decode:speed.decode};
-  save();showPage('hardware',new URL('hardware/?model='+encodeURIComponent(model.key),root));
+  transferredBenchmark=profile;
+  const url=new URL('hardware/',root);
+  url.searchParams.set('model',model.key);
+  if(llm.project)url.searchParams.set('project',llm.project.id);
+  save();showPage('hardware',url);
   toast('Замер подставлен в скорость модели. Нажмите «Рассчитать», чтобы обновить список проектов.');
   return;
  }
  if(b.dataset.paletteChoice){state.palette=applyPalette(b.dataset.paletteChoice);save();$('#palette-panel').hidePopover();return;}
  if(b.dataset.category){const c=b.dataset.category;state.open.has(c)?state.open.delete(c):state.open.add(c);tree()}
  if(b.dataset.idea)await select(b.dataset.idea);
- if(b.dataset.compare)await compare(b.dataset.compare);
- if(b.dataset.portfolioToggle&&demo()){togglePortfolio(b.dataset.portfolioToggle);return;}
+ if(b.dataset.compare){compare(b.dataset.compare);return;}
+ if(b.dataset.portfolioToggle&&(demo()||state.view==='compare'&&state.compare.includes(b.dataset.portfolioToggle))){togglePortfolio(b.dataset.portfolioToggle);return;}
  if(b.dataset.portfolioRemove){
   removeFromPortfolio(b.dataset.portfolioRemove);render();$('#workspace').focus({preventScroll:true});return;
  }
  if(b.dataset.portfolioRetry){
-  loadPortfolioProject(b.dataset.portfolioRetry);render();return;
+  loadListedProject(b.dataset.portfolioRetry);render();return;
+ }
+ if(b.dataset.compareRetry&&state.view==='compare'){
+  loadListedProject(b.dataset.compareRetry);render();return;
+ }
+ if(b.hasAttribute('data-share-compare')&&state.view==='compare'){
+  const url=compareUrl(root,state.compare).href;
+  try{await navigator.clipboard.writeText(url);toast('Ссылка на сравнение скопирована.');}
+  catch{download(url,'text/plain;charset=utf-8','bankml-comparison-link.txt');toast('Ссылка сохранена в файл.');}
+  return;
  }
  if(b.hasAttribute('data-portfolio-xlsx')){
   download(buildPortfolioXlsx(currentPortfolio()),XLSX_MIME,'bankml-portfolio.xlsx');return;
  }
- if(b.dataset.view){if(b.dataset.view==='home'||b.dataset.view==='catalog'){home();return}if(b.dataset.view==='portfolio'){showPage('home',new URL('?view=portfolio',root));$('#workspace').focus({preventScroll:true});return}state.view=b.dataset.view;if(state.view==='compare')await Promise.all(state.compare.map(id=>loader.load(id).catch(e=>toast(e.message))));render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#workspace').focus({preventScroll:true})}
+ if(b.dataset.view==='compare'){showPage('home',compareUrl(root,state.compare));$('#workspace').focus({preventScroll:true});return;}
+ if(b.dataset.view){if(b.dataset.view==='home'||b.dataset.view==='catalog'){home();return}if(b.dataset.view==='portfolio'){showPage('home',new URL('?view=portfolio',root));$('#workspace').focus({preventScroll:true});return}state.view=b.dataset.view;render();$('#workspace').scrollTop=0;window.scrollTo(0,0);$('#workspace').focus({preventScroll:true})}
  if(b.dataset.tab){switchProjectTab(b);return;}
  if(b.hasAttribute('data-retry-demo'))await select(state.id,'none');
  if(b.dataset.volume){state.settings[state.id]={...result().settings,monthly:Number(b.dataset.volume)};save();render()}
@@ -419,6 +523,10 @@ document.addEventListener('click',async event=>{
   download(buildFinancialModelXlsx(current(),result()),XLSX_MIME,financialModelFilename(state.id));return;
  }
  if(b.hasAttribute('data-demo-json')&&demo())download(JSON.stringify(demo(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-specification.json`);
+ if(b.hasAttribute('data-pilot-data-json')&&demo()){
+  const pack=pilotDataPackage(demo());
+  if(pack)download(JSON.stringify(pack,null,2),'application/json;charset=utf-8',`bankml-${state.id}-pilot-data.json`);
+ }
  if(b.hasAttribute('data-csv')&&demo()){const a=demo().artifacts.find(a=>a.id===b.dataset.csv);if(a?.kind==='table')download(csvFor(a),'text/csv;charset=utf-8',`bankml-${state.id}-${a.id}-fields.csv`)}
  if(b.hasAttribute('data-example-csv')&&demo()){
   const specification=demo(),artifact=specification.artifacts.find(item=>item.id===b.dataset.exampleCsv);
@@ -437,36 +545,55 @@ document.addEventListener('click',async event=>{
   if(target?.hasAttribute('tabindex'))target.focus({preventScroll:true});
  }
  if(b.dataset.task){state.task=state.task===b.dataset.task?'all':b.dataset.task;state.limit=24;render();document.getElementById('scenario-catalog')?.scrollIntoView({block:'start'})}
- if(b.hasAttribute('data-reset-filters')){Object.assign(state,{search:'',task:'all',data:'all',technology:'all',topic:'all',type:'all',bank:'all',limit:24});$('#search').value='';$('#implementation-filter').value='all';$('#bank-filter').value='all';if(state.view==='scenarios')directoryURL();tree();render()}
+ if(b.hasAttribute('data-reset-filters')){Object.assign(state,{search:'',task:'all',data:'all',technology:'all',topic:'all',type:'all',bank:'all',status:'all',measure:'all',directoryPage:1,limit:24});$('#search').value='';$('#implementation-filter').value='all';$('#bank-filter').value='all';if(state.view==='scenarios')directoryURL();tree();render()}
  if(b.hasAttribute('data-more')){state.limit+=24;render()}
  if(b.dataset.hardwareFilter){state.hardwareFilter=b.dataset.hardwareFilter;state.hardwareLimit=24;render()}
  if(b.hasAttribute('data-hardware-more')){state.hardwareLimit+=24;render()}
  if(b.hasAttribute('data-hardware-export')&&state.hardwareResult){
   const inventory=state.hardwareResult;
-  const results=state.ideas.map(i=>hardwareFit(i,inventory));
-  download(JSON.stringify({type:'BankML-hardware',version:2,inventory,scope:'Предварительная оценка каждого проекта по отдельности',results:results.map(r=>({id:r.id,monthly:r.monthly,status:r.status,reason:r.reason,prototype:r.prototype,pilot:r.pilot,production:r.production,minGpu:r.minGpu,minCpu:r.minCpu,minRam:r.minRam,recommendedHosts:r.recommendedHosts,blockers:r.blockers}))},null,2),'application/json;charset=utf-8','bankml-hardware.json');
+  const projectSettings=projectHardwareSettings(hardwareProject);
+  const catalogModel=hardwareResultModel;
+  const results=(hardwareProject?[hardwareProject]:state.ideas).map(idea=>hardwareFit(idea,inventory,{projectSettings,catalogModel}));
+  download(JSON.stringify({type:'BankML-hardware',version:2,inventory,catalogModel,scope:'Предварительная оценка каждого проекта по отдельности',results:results.map(r=>({id:r.id,monthly:r.monthly,status:r.status,reason:r.reason,prototype:r.prototype,pilot:r.pilot,production:r.production,minGpu:r.minGpu,minCpu:r.minCpu,minRam:r.minRam,recommendedHosts:r.recommendedHosts,blockers:r.blockers}))},null,2),'application/json;charset=utf-8','bankml-hardware.json');
  }
 });
 function hardwareDraft(form){
  return normalizeHardware(Object.fromEntries(new FormData(form)));
 }
+function projectModelOptions(){
+ const plannedContext=llm.project?.contextTokens||0;
+ const context=llm.options.context??state.hardware.context??Math.max(8192,Math.ceil(plannedContext/512)*512);
+ return normalizeLlmOptions({...llm.options,context},state.hardware);
+}
 function storeHardware(form){
  const next=hardwareDraft(form);
- if(transferredBenchmark){
-  const inventoryChanged=['gpu','perHost','hosts','tp','model','context','parallel','mode'].some(key=>next[key]!==state.hardware[key]);
+ if(transferredBenchmark&&!activeCatalogModel(transferredBenchmark,next)){
   const speedEdited=next.prefill!==transferredBenchmark.prompt||next.decode!==transferredBenchmark.decode;
-  if(inventoryChanged&&!speedEdited){
+  if(!speedEdited){
    next.prefill=0;next.decode=0;
    form.elements.namedItem('prefill').value='0';
    form.elements.namedItem('decode').value='0';
   }
-  if(inventoryChanged||speedEdited)transferredBenchmark=null;
+  if(next.model==='catalog')next.model='';
+  form.elements.namedItem('model').querySelector('[value="catalog"]')?.remove();
+  form.elements.namedItem('model').value=next.model;
+  transferredBenchmark=null;
  }
  state.hardware=next;
  hardwareChosen=true;
  save();
 }
 document.addEventListener('submit',event=>{
+ if(event.target.id==='pilot-budget-form'){
+  event.preventDefault();
+  const idea=current(),before=result();
+  const values=pilotBudgetSettings(idea,new FormData(event.target));
+  state.settings[idea.id]=normalizeSettings({...before.settings,...values},idea);
+  const after=result();
+  save();render();
+  $('#pilot-budget-status').textContent=pilotBudgetFeedback(idea,before,after);
+  return;
+ }
  if(event.target.id==='quick-economics-form'){
   event.preventDefault();
   submitQuickEconomics(event.target,event.submitter);
@@ -485,13 +612,19 @@ document.addEventListener('submit',event=>{
  event.preventDefault();
  storeHardware(event.target);
  state.hardwareResult=state.hardware;
- Object.assign(state,{hardwareQuery:'',hardwareFilter:'all',hardwareLimit:24});
+ hardwareResultModel=transferredBenchmark;
+ Object.assign(state,{hardwareFilter:'all',hardwareLimit:24});
  save();render();
  const results=$('#hardware-results');
  results?.focus({preventScroll:true});
  results?.scrollIntoView({block:'start'});
 });
 document.addEventListener('input',event=>{
+ if(event.target.form?.id==='pilot-budget-form'){
+  event.target.form.dataset.dirty='true';
+  $('#pilot-budget-status').textContent='Вводные изменены. Нажмите «Рассчитать», чтобы обновить итог.';
+  return;
+ }
  if(event.target.form?.id==='quick-economics-form'){
   const field=event.target;
   if(field.name==='effectMode')$('#quick-cash-fields').disabled=!field.checked;
@@ -510,9 +643,12 @@ document.addEventListener('input',event=>{
   const hint=$('#hardware-dirty');
   if(hint)hint.hidden=JSON.stringify(hardwareDraft(event.target.form))===JSON.stringify(state.hardwareResult);
  }
- if(['glossary-search','hardware-search','directory-search'].includes(event.target.id)){const id=event.target.id;if(id==='glossary-search')state.glossaryQuery=event.target.value.slice(0,160);else if(id==='hardware-search'){state.hardwareQuery=event.target.value.slice(0,160);state.hardwareLimit=24;}else{state.search=event.target.value.slice(0,160);directoryURL();}clearTimeout(searchTimer);searchTimer=setTimeout(()=>{render();if(id==='directory-search')ensureIndex()},160);return;}
+ if(['glossary-search','hardware-search','directory-search'].includes(event.target.id)){const id=event.target.id;if(id==='glossary-search')state.glossaryQuery=event.target.value.slice(0,160);else if(id==='hardware-search'){state.hardwareQuery=event.target.value.slice(0,160);state.hardwareLimit=24;}else{state.search=event.target.value.slice(0,160);state.directoryPage=1;directoryURL();}clearTimeout(searchTimer);searchTimer=setTimeout(()=>{if(id==='directory-search'){tree();if(state.search.trim())ensureIndex();}render();},160);return;}
  if(event.target.id==='home-search'){state.search=event.target.value.slice(0,160);state.limit=24;$('#search').value=state.search;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{tree();render();ensureIndex()},160);return}
  if(state.id&&updateEconomy(event,current(),result(),settings=>{state.settings[state.id]=settings;save();return result()})){
+  const shortForm=$('#pilot-budget-form'),key=event.target.dataset.econ;
+  const sharedField=shortForm?.elements.namedItem(key);
+  if(sharedField&&!shortForm.dataset.dirty)sharedField.value=state.settings[state.id][key];
   annotateTerms($('.economic-results'));
   const staffing=$('[data-staffing]');
   if(staffing)annotateTerms(staffing);
@@ -533,18 +669,18 @@ document.addEventListener('change',event=>{
   if(id)document.getElementById(id)?.focus({preventScroll:true});
   return;
  }
- if(field.dataset.filter){state[field.dataset.filter]=field.value;state.limit=24;if(state.view==='scenarios')directoryURL();tree();render()}
+ if(field.dataset.filter){state[field.dataset.filter]=field.value;state.limit=24;state.directoryPage=1;if(state.view==='scenarios')directoryURL();tree();render()}
  if(field.dataset.hardware){
-  const shown=Boolean(transferredBenchmark);
   storeHardware(field.form);
-  if(shown&&!transferredBenchmark)$('[data-model-benchmark-note]')?.remove();
+  const note=$('[data-model-benchmark-note]');
+  if(note)note.hidden=!transferredBenchmark||state.hardware.prefill!==transferredBenchmark.prompt||state.hardware.decode!==transferredBenchmark.decode;
  }
  if(field.id==='glossary-category'){state.glossaryCategory=field.value;render()}
 });
 $('#scenario-file').onchange=async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{if(file.size>24000)throw Error('Файл сценария слишком большой. Нужен экспорт настроек, а не данные проекта.');await importScenario(parseScenario(await file.text()))}catch(e){state.scenarioError=e.message;render();toast(e.message)}};
-$('#implementation-filter').onchange=event=>{state.type=event.target.value;state.limit=24;if(state.type==='idea')state.bank='all';if(state.view==='scenarios')directoryURL();tree();if(['home','scenarios'].includes(state.view))render()};
-$('#bank-filter').onchange=event=>{state.bank=event.target.value;state.limit=24;if(state.view==='scenarios')directoryURL();tree();if(['home','scenarios'].includes(state.view))render()};
-$('#search').oninput=event=>{state.search=event.target.value.slice(0,160);state.limit=24;if(state.view==='scenarios')directoryURL();if(!['home','scenarios','catalog'].includes(state.view)){showPage('scenarios',new URL('scenarios/?q='+encodeURIComponent(state.search),root));return;}tree();if(['home','scenarios'].includes(state.view))render();ensureIndex()};
+$('#implementation-filter').onchange=event=>{state.type=event.target.value;state.limit=24;state.directoryPage=1;if(state.type==='idea')state.bank='all';if(state.view==='scenarios')directoryURL();tree();if(['home','scenarios'].includes(state.view))render()};
+$('#bank-filter').onchange=event=>{state.bank=event.target.value;state.limit=24;state.directoryPage=1;if(state.view==='scenarios')directoryURL();tree();if(['home','scenarios'].includes(state.view))render()};
+$('#search').oninput=event=>{state.search=event.target.value.slice(0,160);state.limit=24;state.directoryPage=1;if(state.view==='scenarios')directoryURL();if(!['home','scenarios','catalog'].includes(state.view)){showPage('scenarios',new URL('scenarios/?q='+encodeURIComponent(state.search),root));return;}tree();if(['home','scenarios'].includes(state.view))render();if(state.search.trim())ensureIndex()};
 $('#theme-toggle').onclick=()=>{state.theme=state.theme==='light'?'dark':'light';save();theme()};
 $('#menu-toggle').onclick=()=>{const open=$('#sidebar').classList.toggle('mobile-open');$('#menu-toggle').setAttribute('aria-expanded',String(open))};
 $('#close-brief').onclick=()=>$('#brief-dialog').close();

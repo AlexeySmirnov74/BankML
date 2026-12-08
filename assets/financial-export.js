@@ -1,7 +1,6 @@
 import { parameterNames } from './handbook.js';
 import { buildXlsx } from './xlsx.js';
-import { quickEconomicsCashLabels } from './economics.js';
-import { quickEconomicsHasCash, quickEconomicsProjectId } from './quick-economics-model.js';
+import { monetaryEffectStatus, quickEconomicsCashLabels } from './economics.js';
 
 const contours = { cpu: 'Только CPU', onprem: 'Собственный контур', cloud: 'Корпоративное облако' };
 const effectModes = { capacity: 'Пропускная способность', cash: 'Денежный эффект' };
@@ -64,8 +63,11 @@ function summaryRows(idea, { staffing: { pilot }, settings, economics }) {
       ['ROI за 36 месяцев, %', percent(economics.roi36)],
       ['Окупаемость от старта, мес.', payback(economics.paybackMonths, economics.valid)]
     );
-    if (idea.id === quickEconomicsProjectId && economics.valid && !quickEconomicsHasCash({ economics, settings })) {
-      rows.push(['Статус денежной оценки', 'Денежный эффект ещё не оценён. В финансовых расчётах этой выгрузки он равен 0 ₽.']);
+    const effect = monetaryEffectStatus({ economics, settings });
+    if (effect === 'unassessed') {
+      rows.push(['Статус денежной оценки', 'Денежный эффект ещё не оценён. В сценарии расходов учтено 0 ₽ денежного эффекта.']);
+    } else if (effect === 'invalid') {
+      rows.push(['Статус денежной оценки', 'Проверьте вводные расчёта денежного эффекта.']);
     }
   } else {
     rows.push(['Экономика', 'Для этого проекта доступна оценка команды и ресурсов.']);

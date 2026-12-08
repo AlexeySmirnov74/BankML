@@ -41,3 +41,25 @@ test('Сохранённые настройки, включая ноль GPU и 
   await page.locator('body[data-ready=true]').waitFor();
   await expectHardware(page, { ...saved, cpu: 48 });
 });
+
+test('Подбор из карточки сохраняет конкретный проект и введённый месячный поток', async ({ page }) => {
+  const id = 'credit-document-extraction';
+  await page.addInitScript(project => localStorage.setItem('bankml-v1', JSON.stringify({
+    settings: { [project]: { monthly: 35500, pages: 6 } },
+    hardware: { mode: 'pilot', cpu: 64, ram: 128, scale: .1 }
+  })), id);
+  await page.goto(`/projects/${id}/?tab=resources`);
+  await page.locator('body[data-ready=true]').waitFor();
+  await page.locator('.resource-entry [data-page=hardware]').click();
+  await expect(page).toHaveURL(new RegExp(`/hardware/\\?project=${id}`));
+  await expect(page.locator('[data-hardware-scope]')).toBeVisible();
+  await page.getByRole('button', { name: 'Рассчитать', exact: true }).click();
+  const result = page.locator('#hardware-results');
+  await expect(result.locator('[data-hardware-project]')).toHaveCount(1);
+  await expect(result.locator(`[data-hardware-project="${id}"] .hardware-project-meta`)).toContainText(/35\s*500/);
+  await result.locator(`[data-hardware-project="${id}"] a[data-open-tab=resources]`).evaluate(link => {
+    link.closest('details').open = true;
+  });
+  await result.locator(`[data-hardware-project="${id}"] a[data-open-tab=resources]`).click();
+  await expect(page).toHaveURL(new RegExp(`/projects/${id}/\\?tab=resources`));
+});

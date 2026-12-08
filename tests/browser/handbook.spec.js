@@ -1,5 +1,6 @@
 import{test,expect}from'@playwright/test';
 import{scenarioCount,caseCount,bankCount}from'./catalog-fixture.js';
+import{directoryPageSize}from'../../assets/catalog-pagination.js';
 async function open(page,path='/'){await page.goto(path);await page.locator('body[data-ready=true]').waitFor()}
 async function textDownload(d){let body='';for await(const chunk of await d.createReadStream())body+=chunk.toString();return body}
 test('Пиктограмма сценария загружается на телефоне и принимает цвета темы',async({page})=>{
@@ -7,7 +8,7 @@ test('Пиктограмма сценария загружается на тел
  const sprite=page.waitForResponse(response=>/^\/assets\/pictograms\/[0-9a-f]{12}\.svg$/.test(new URL(response.url()).pathname));
  await open(page,'/scenarios/');
  expect((await sprite).ok()).toBe(true);
- await expect(page.locator('.scenario-row svg.project-thumbnail')).toHaveCount(scenarioCount);
+ await expect(page.locator('.scenario-row svg.project-thumbnail')).toHaveCount(Math.min(directoryPageSize,scenarioCount));
  const row=page.locator('.scenario-row').filter({has:page.locator('h2 [data-project=employee-knowledge]')});
  const preview=row.locator('svg.project-thumbnail');
  await expect(preview).toHaveAttribute('aria-hidden','true');
@@ -39,7 +40,7 @@ test('После публикации вся страница используе
  page.on('request',req=>resources.push(new URL(req.url())));
  await open(page);
  await expect(page.locator('.hero-facts a strong')).toHaveText([scenarioCount,caseCount,bankCount].map(String));
- const index=page.waitForResponse(response=>new URL(response.url()).pathname==='/data/search-index.json');
+ const index=page.waitForResponse(response=>new URL(response.url()).pathname==='/data/search-index.gz.bin');
  await page.locator('#home-search').fill('document_key');
  expect((await index).ok()).toBe(true);
  await page.locator('.case-card h3 a[data-project=employee-knowledge]').click();
@@ -53,7 +54,7 @@ test('После публикации вся страница используе
  for(const {pathname} of assets)expect(pathname).toContain(`/assets/releases/${contentVersion}/`);
  const data=resources.filter(({pathname})=>pathname.startsWith('/data/'));
  expect(data.map(({pathname})=>pathname).sort()).toEqual([
-  '/data/catalog.json','/data/projects/employee-knowledge.json','/data/salaries.json','/data/search-index.json'
+  '/data/catalog.json','/data/projects/employee-knowledge.json','/data/salaries.json','/data/search-index.gz.bin'
  ]);
  for(const {searchParams} of data)expect(searchParams.get('v')).toBe(contentVersion);
  expect(resources.some(({pathname})=>pathname.endsWith('.webp'))).toBe(false);
@@ -83,7 +84,7 @@ test('Главная загружает спецификацию по выбор
  expect(specifications).toHaveLength(1);
 });
 test('Старый сценарий с чек-листом передаёт настройки в новый браузер',async({page,browser})=>{
- await open(page,'/projects/employee-knowledge/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('[data-econ=environment]').selectOption('cpu');const pending=page.waitForEvent('download');await page.locator('.export-menu>summary').click();await page.locator('[data-scenario-export]').click();const data=JSON.parse(await textDownload(await pending));expect(data.version).toBe(1);expect(data.settings.monthly).toBe(12345);expect(data).not.toHaveProperty('readiness');
+ await open(page,'/projects/employee-knowledge/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('.economic-full > summary').click();await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('[data-econ=environment]').selectOption('cpu');const pending=page.waitForEvent('download');await page.locator('.export-menu>summary').click();await page.locator('[data-scenario-export]').click();const data=JSON.parse(await textDownload(await pending));expect(data.version).toBe(1);expect(data.settings.monthly).toBe(12345);expect(data).not.toHaveProperty('readiness');
  const encoded=Buffer.from(JSON.stringify({...data,readiness:['yes','no','unknown']})).toString('base64url'),context=await browser.newContext(),p=await context.newPage();await open(p,`/projects/employee-knowledge/#s=${encoded}`);await expect(p.locator('[data-econ=environment]')).toHaveValue('cpu');await expect(p.locator('input[type=number][data-econ=monthly]')).toHaveValue('12345');await p.locator('.content-tabs [data-tab=overview]').click();await expect(p.locator('#pilot-preparation')).toBeVisible();await expect(p.locator('[data-readiness]')).toHaveCount(0);await context.close();
 });
 test('Импорт настроек проверяет формат и не исполняет произвольные поля',async({page})=>{
@@ -100,7 +101,7 @@ test('Импорт настроек проверяет формат и не ис
  await expect(page.locator('.demo-intro')).toBeVisible();
 });
 test('Цена ошибки, диапазон и NPV пересчитываются без потери фокуса',async({page})=>{
- await open(page,'/projects/transaction-fraud-scoring/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('.economic-assumptions').last().locator('summary').click();await page.locator('[data-econ=errorEnabled]').check();const field=page.locator('[data-econ=modelFN]');await field.fill('10');await page.locator('[data-econ=costFN]').fill('1000');await expect(page.locator('.risk-costs')).toContainText('Потери с моделью');await expect(page.locator('.scenario-card')).toHaveCount(3);await expect(page.locator('.scenario-base')).toContainText('NPV');await field.fill('999');await page.locator('[data-econ=modelFP]').fill('10');await expect(page.locator('.economic-results [role=alert]')).toContainText('не может превышать');
+ await open(page,'/projects/transaction-fraud-scoring/');await page.locator('.content-tabs [data-tab=economics]').click();await page.locator('.economic-full > summary').click();await page.locator('.economic-assumptions').last().locator('summary').click();await page.locator('[data-econ=errorEnabled]').check();const field=page.locator('[data-econ=modelFN]');await field.fill('10');await page.locator('[data-econ=costFN]').fill('1000');await expect(page.locator('.risk-costs')).toContainText('Потери с моделью');await expect(page.locator('.scenario-card')).toHaveCount(3);await expect(page.locator('.scenario-base')).toContainText('NPV');await field.fill('999');await page.locator('[data-econ=modelFP]').fill('10');await expect(page.locator('.economic-results [role=alert]')).toContainText('не может превышать');
 });
 test('Краткая записка помещается на A4, полная версия сохраняет детали',async({page})=>{
  await open(page,'/projects/ru-psb-payment-scan/');

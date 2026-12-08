@@ -5,6 +5,9 @@ import{staffingMarkdown}from'./staffing-export.js';
 import{discoveryMarkdown,projectDiscovery}from'./discovery.js';
 import{discoveryPlanning}from'./discovery-view.js';
 import{projectComparison}from'./discovery-comparison.js';
+import{pilotBudgetForm}from'./pilot-budget-form.js';
+import{monetaryEffectStatus}from'./economics.js';
+import{pilotArchitecture}from'./pilot-architecture.js';
 const block=(title,body,id)=>`<section class="content-card"${id?` id="${id}" tabindex="-1"`:''}><h2>${safe(title)}</h2>${body}</section>`;
 const items=a=>`<ul class="detail-list">${a.map(s=>`<li>${safe(s)}</li>`).join('')}</ul>`;
 const pct=n=>num(n*100,1)+'%';const envName={onprem:'On-Premise GPU',cpu:'CPU-only',cloud:'Корпоративное облако РФ'};
@@ -26,6 +29,7 @@ function cashFlow(e) {
 export function economicResults(i,r) {
  const e=r.economics,s=r.settings,production=r.resources.recommended;
  const additionalTime=e.releasedHours<0;
+ const effect=monetaryEffectStatus(r);
  return `<h3>Затраты на запуск и эксплуатацию</h3>
  <div class="economic-kpis">
   <article><span>Бюджет пилота</span><strong>${compactMoney(e.buildCost)}</strong><small>Промышленный переход ещё ${compactMoney(e.transitionCost)}</small></article>
@@ -36,8 +40,8 @@ export function economicResults(i,r) {
  <h3>Время команды и денежный эффект</h3>
  <div class="economic-kpis">
   <article data-time-estimate><span>${additionalTime?'Дополнительное время':'Высвобождаемое время'}</span><strong>${num(Math.abs(e.releasedHours),1)} ч/мес.</strong><small>Эквивалент ${num(Math.abs(e.releasedFte),2)} FTE при ${num(i.economics.people_fot.productive_hours_month)} продуктивных ч/мес. на ставку</small></article>
-  <article><span>Денежный эффект за год работы</span><strong>${compactMoney(e.annualBenefit)}</strong><small>Год работы после выхода на плановый эффект · до вычета OpEx</small></article>
-  <article><span>Окупаемость от старта пилота</span><strong>${!e.valid?'Нет расчёта':e.paybackMonths===null?'Не достигается':num(e.paybackMonths)+' мес.'}</strong><small>${e.paybackMonths===null&&e.valid?'Горизонт расчёта 120 месяцев · ':''}ROI за 36 месяцев ${e.roi36===null?'не определён':pct(e.roi36)}</small></article>
+  <article><span>Денежный эффект за год работы</span><strong>${effect==='assessed'?compactMoney(e.annualBenefit):effect==='invalid'?'Проверьте вводные':'Не оценён'}</strong><small>${effect==='assessed'?'Год работы после выхода на плановый эффект · до вычета OpEx':'Укажите основание в подробных вводных.'}</small></article>
+  <article><span>Окупаемость от старта пилота</span><strong>${effect!=='assessed'?'Нет расчёта':e.paybackMonths===null?'Не достигается':num(e.paybackMonths)+' мес.'}</strong><small>${e.paybackMonths===null&&effect==='assessed'?'Горизонт расчёта 120 месяцев · ':''}ROI за 36 месяцев ${effect!=='assessed'||e.roi36===null?'не определён':pct(e.roi36)}</small></article>
  </div>
  <div class="economics-result-note">
   <p>Имеющаяся команда покрывает ${num(e.covered)} из ${num(e.eligible)} единиц потока с ручным этапом. Разница трудозатрат применяется к охваченному объёму с учётом доли внедрения.</p>
@@ -52,6 +56,7 @@ export function economicResults(i,r) {
   <p class="formula-box">Стоимость принятого результата = (TCO + затраты процесса сверх сметы) / число принятых результатов за тот же период</p>
   <p>Для расчёта нужен ненулевой счётчик принятых результатов. До первых замеров проверьте, где фиксируются приёмка и идентификатор объекта.</p>
  </details>
+ ${effect==='unassessed'?'<p class="artifact-note">Пока денежный эффект не оценён, график и финансовые сценарии показывают поток расходов.</p>':''}
  ${cashFlow(e)}${economicDetails(r)}
  <details class="cash-table">
   <summary>Денежный поток по месяцам и формулы</summary>
@@ -72,6 +77,10 @@ export function economicsView(i,r) {
  const field=(key,label,min,max,step=1,percent=false,description='')=>`<label class="economic-field">${safe(label)}<input type="number" data-econ="${key}" ${percent?'data-percent':''} ${description?`aria-describedby="${description}"`:''} min="${min}" max="${max}" step="${step}" value="${percent?numRaw(s[key]*100):s[key]}"></label>`;
  const range=(key,label,min,max,step=1)=>`<label class="economic-field economic-range">${safe(label)}<span><input type="range" data-econ="${key}" min="${min}" max="${max}" step="${step}" value="${s[key]}"><input type="number" aria-label="${safe(label)} — точное значение" data-econ="${key}" min="${min}" max="${key==='monthly'?1000000000:max}" step="${step}" value="${s[key]}"></span></label>`;
  return block('Калькулятор затрат и эффекта',`
+ <p>Оцените затраты для своего потока и контура. Допущения о времени, окладах, ошибках и денежном эффекте доступны в подробных вводных.</p>
+ ${pilotBudgetForm(i,s)}
+ <details class="economic-full">
+ <summary>Подробные вводные и денежный эффект</summary>
  <p>${safe(i.economics.basis)}</p>
  <div class="economic-inputs">
   ${range('monthly',volumeLabel,0,Math.max(100000,s.monthly*5),Math.max(1,Math.floor(s.monthly/1000)))}
@@ -114,17 +123,20 @@ export function economicsView(i,r) {
   <p class="artifact-note">Уточните цены по коммерческим предложениям и замерьте скорость на выбранном оборудовании при плановом потоке.</p>
  </details>
  ${scenarioControls(s)}
+ </details>
  <div class="economic-results" aria-live="polite">${economicResults(i,r)}</div>`,'budget-calculator');
 }
 const numRaw=v=>Number(v.toFixed(5));
 export function discoveryPlanView(i,demo,staffing,expanded=false) {
  const discovery=projectDiscovery(i,demo);
+ const {assessment}=discovery;
  const conditionNames={VOLUME:'Объём',EVIDENCE:'Контрольная выборка',INPUT:'Критичные данные',OWNER_SECURITY:'Ответственные и доступы'};
  return discoveryPlanning(discovery)+launchPlanSection(i,demo,staffing,expanded)+
   `<details class="discovery-conditions content-card"${expanded?' open':''}>
    <summary>Условия для старта и остановки</summary>
+   ${assessment.prerequisite?`<p><b>До пилота.</b> ${safe(assessment.prerequisite)}${assessment.stop?` <b>Условие остановки.</b> ${safe(assessment.stop)}` : ''}</p>` : ''}
    <div class="stop-factors">${i.discovery_nogo.stop_factors.map(f=>`<article><h3>${safe(conditionNames[f.code]||f.code)}</h3><p>${safe(f.condition)}</p><small>${safe(f.reason)}</small></article>`).join('')}</div>
-   <p>${safe(discovery.decision||i.discovery_nogo.decision_rule)}</p>
+   ${discovery.steps?.length?'':`<p>${safe(assessment.decision)}</p>`}
   </details>`+
   block('Архитектурное решение на рассмотрении',`
    <p><b>Контекст</b> — ${safe(i.adr.context)}</p>
@@ -134,11 +146,26 @@ export function discoveryPlanView(i,demo,staffing,expanded=false) {
    <p><b>Откат</b> — ${safe(i.adr.rollback)}</p>
    <h3>Открытые вопросы</h3>${items(i.adr.open_questions)}`);
 }
-export function architectureBankView(i,r){const a=i.architecture_ru;return block('Банковский ландшафт РФ',`<p>${safe(a.boundary)}</p><div class="bank-integrations">${a.integrations.map(x=>`<article><h3>${safe(x.layer)}</h3><p><b>${safe(x.examples.join(' · '))}</b></p><p>${safe(x.direction)}</p><p>${safe(x.controls)}</p></article>`).join('')}</div>`)+block('Три конфигурации для обсуждения',`<p>${safe(a.sizing_note)}</p><div class="hardware-presets">${a.hardware_presets.map(p=>`<article><h3>${safe(p.name)}</h3><strong>${p.cpu} vCPU · ${p.ram_gb} GB RAM · ${p.gpu_min===p.gpu_max?p.gpu_min:p.gpu_min+'–'+p.gpu_max} GPU</strong><p>${safe(p.gpu_description)}</p><p><b>Модели:</b> ${safe(p.models)}</p><p><b>Запуск:</b> ${safe(p.engine)}</p><p>${safe(p.suitable_for)}</p><p class="artifact-note">${safe(p.limitations)}</p></article>`).join('')}</div><p class="stage-check">Выбран ${envName[r.settings.environment]}. По текущим допущениям: ${num(r.resources.min.cpu)} vCPU, ${num(r.resources.min.ram)} GB RAM, ${r.resources.min.gpu} собственных GPU.${r.settings.environment==='cloud'?' Ускорители и SLA облачного сервиса — по договору.':''}</p>`)}
+function pilotArchitectureDetails(profile) {
+ return [
+  ['Минимальные подключения',profile.integration],
+  ['Что замерить',profile.measurement],
+  ['Действия при отказе',profile.fallback]
+ ];
+}
+export function architectureBankView(i,r,project) {
+ const a=i.architecture_ru, profile=pilotArchitecture(project);
+ const integrationView=profile
+  ? block('Как собрать пилот', `<p class="assurance-note">${safe(profile.path)}</p><dl class="spec-description">${pilotArchitectureDetails(profile).map(([label, text])=>`<div><dt>${safe(label)}</dt><dd>${safe(text)}</dd></div>`).join('')}</dl>`)
+  : `<details class="content-card"><summary>Варианты интеграций банка</summary><p>${safe(a.boundary)}</p><div class="bank-integrations">${a.integrations.map(x=>`<article><h3>${safe(x.layer)}</h3><p><b>${safe(x.examples.join(' · '))}</b></p><p>${safe(x.direction)}</p><p>${safe(x.controls)}</p></article>`).join('')}</div></details>`;
+ return integrationView+block('Три конфигурации для обсуждения',`<p>${safe(a.sizing_note)}</p><div class="hardware-presets">${a.hardware_presets.map(p=>`<article><h3>${safe(p.name)}</h3><strong>${p.cpu} vCPU · ${p.ram_gb} GB RAM · ${p.gpu_min===p.gpu_max?p.gpu_min:p.gpu_min+'–'+p.gpu_max} GPU</strong><p>${safe(p.gpu_description)}</p><p><b>Модели:</b> ${safe(p.models)}</p><p><b>Запуск:</b> ${safe(p.engine)}</p><p>${safe(p.suitable_for)}</p><p class="artifact-note">${safe(p.limitations)}</p></article>`).join('')}</div><p class="stage-check">Выбран ${envName[r.settings.environment]}. По текущим допущениям: ${num(r.resources.min.cpu)} vCPU, ${num(r.resources.min.ram)} GB RAM, ${r.resources.min.gpu} собственных GPU.${r.settings.environment==='cloud'?' Ускорители и SLA облачного сервиса — по договору.':''}</p>`);
+}
 export function complianceBankView(i){const c=i.compliance_bank_ru;return block('Комплаенс и ИБ банка РФ',`<p>${safe(c.legal_review)}</p>${[['Периметр',c.perimeter],['Персональные данные',c.personal_data],['Банковская тайна',c.bank_secrecy],['Применимость 115-ФЗ',c.aml_applicability],['Ролевой доступ',c.rbac],['Границы автономности',c.autonomy],['Основания выводов',c.evidence],[i.workload.llmShare>0?'Недоверенные документы':'Валидация входных данных',c.prompt_injection]].map(([k,v])=>`<div class="compliance-item"><h3>${k}</h3><p>${safe(v)}</p></div>`).join('')}<h3>Маскирование и псевдонимы</h3>${items(c.pii_controls)}<div class="table-scroll"><table><thead><tr><th>Метрика</th><th>Плановый порог</th><th>Как проверяем</th></tr></thead><tbody>${c.evals.map(m=>`<tr><td>${safe(m.metric)}</td><td>${safe(m.target)}</td><td>${safe(m.method)}</td></tr>`).join('')}</tbody></table></div><ul class="source-list">${c.references.map(s=>`<li><a href="${safe(s.url)}" target="_blank" rel="noopener noreferrer">${safe(s.title)}</a><span>Проверено ${s.checked_at}; применимость подтверждает банк.</span></li>`).join('')}</ul>`)}
 export function bankBrief(i,r,demo) {
  const e=r.economics,s=r.settings;
+ const effect=monetaryEffectStatus(r);
  const discovery=projectDiscovery(i,demo);
+ const profile=pilotArchitecture(demo);
  return [
   '', '## Банковский Business Case и ADR', i.attribution.disclaimer,
   `План зрелости · ${i.attribution.maturity.as_is} → ${i.attribution.maturity.to_be}. ${i.attribution.maturity.basis}`,
@@ -147,7 +174,8 @@ export function bankBrief(i,r,demo) {
   `Пилот ${money(e.buildCost)}. Доведение ${money(e.transitionCost)}. CapEx ${money(e.infraCapex)}. OpEx ${money(e.opex)}/мес. TCO36 ${money(e.tco36)}.`,
   `Потенциал ${num(e.releasedFte,2)} FTE. Учтённая денежная экономия ФОТ ${money(e.realizedPeople)}/мес. Прямой эффект ${money(e.direct)}/мес.`,
   `Пилот ${num(s.buildMonths,2)} мес. Эксплуатация начинается через ${num(e.productionStartMonths,2)} мес. NPV36 при ставке ${pct(s.discountRate)} — ${e.npv36===null?'не определён':money(e.npv36)}.`,
-  `ROI36 ${e.roi36===null?'не определён':pct(e.roi36)}. Окупаемость ${e.paybackMonths===null?'не достигается за 120 мес.':e.paybackMonths+' мес.'}.`,
+  effect==='assessed'?`ROI36 ${e.roi36===null?'не определён':pct(e.roi36)}. Окупаемость ${e.paybackMonths===null?'не достигается за 120 мес.':e.paybackMonths+' мес.'}.`
+    :effect==='invalid'?'Денежный эффект. Проверьте вводные.':'Денежный эффект ещё не оценён. NPV отражает поток расходов.',
   e.note,
   '', '## Команда и ФОТ', ...staffingMarkdown(r.staffing),
   '', ...discoveryMarkdown(discovery,projectComparison(i,discovery,r)),
@@ -155,7 +183,8 @@ export function bankBrief(i,r,demo) {
   ...i.discovery_nogo.stop_factors.map(f=>`- ${f.code} · ${f.condition}. ${f.reason}`),
   '', '## Этапы запуска и условия перехода', ...launchPlanMarkdown(i,demo,r.staffing),
   '', '## Архитектура РФ', i.architecture_ru.boundary,
-  ...i.architecture_ru.integrations.map(x=>`- ${x.layer} · ${x.examples.join(', ')}. ${x.controls}`),
+  ...(profile ? [profile.path, ...pilotArchitectureDetails(profile).map(([label,text])=>`- ${label}. ${text}`)]
+    : i.architecture_ru.integrations.map(x=>`- ${x.layer} · ${x.examples.join(', ')}. ${x.controls}`)),
   ...i.architecture_ru.hardware_presets.map(p=>`- ${p.name} · ${p.cpu} CPU / ${p.ram_gb} GB / ${p.gpu_min}–${p.gpu_max} GPU. ${p.models}. ${p.limitations}`),
   '', '## ИБ и комплаенс', i.compliance_bank_ru.legal_review, i.compliance_bank_ru.perimeter, i.compliance_bank_ru.personal_data, i.compliance_bank_ru.autonomy,
   ...i.compliance_bank_ru.references.map(x=>`- ${x.title} · ${x.url}`),

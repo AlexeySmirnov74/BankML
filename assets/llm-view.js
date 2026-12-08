@@ -1,6 +1,6 @@
 import { safe } from './demo.js';
 import { gpuCards } from './hardware.js';
-import { llmFit, normalizeLlmOptions } from './llm-fit.js';
+import { catalogBenchmarkProfile, llmFit, normalizeLlmOptions } from './llm-fit.js';
 import { num } from './model.js';
 
 const engineLabels = {auto:'Автоматически', llamacpp:'llama.cpp', vllm:'vLLM'};
@@ -29,7 +29,13 @@ const resultPageSize = 18;
 const fold = value => String(value ?? '').toLocaleLowerCase('ru').replace(/ё/g, 'е');
 const gib = value => Number.isFinite(value) ? `${num(value, 1)} GiB` : '—';
 const tokensPerSecond = value => Number.isFinite(value) ? `${num(value, 1)} ток./с` : 'Нет замера';
-const hardwareLink = (label, primary = false) => `<a class="button ${primary ? 'primary' : 'secondary'}" href="/hardware/" data-page="hardware">${label}</a>`;
+function hardwareHref(project, model) {
+  const params = new URLSearchParams();
+  if (model) params.set('model', model);
+  if (project?.id) params.set('project', project.id);
+  return '/hardware/' + (params.size ? '?' + params : '');
+}
+const hardwareLink = (label, project, primary = false) => `<a class="button ${primary ? 'primary' : 'secondary'}" href="${safe(hardwareHref(project))}" data-page="hardware">${label}</a>`;
 
 function sourceLink(url, label) {
   if (!url) return '';
@@ -65,10 +71,10 @@ function metric(label, value) {
   return `<div><dt>${label}</dt><dd>${safe(value)}</dd></div>`;
 }
 
-function inventoryView(inventory, card, example) {
+function inventoryView(inventory, card, example, project) {
   if (!inventory) return `<section class="llm-inventory" aria-label="Оборудование">
     <div><h2>Выберите оборудование</h2><p>Для оценки моделей нужны видеокарта и количество карт на сервер.</p></div>
-    ${hardwareLink('Выбрать оборудование', true)}
+    ${hardwareLink('Выбрать оборудование', project, true)}
   </section>`;
   const hasGpu = inventory.perHost > 0 && card;
   const memory = [
@@ -82,7 +88,7 @@ function inventoryView(inventory, card, example) {
       <strong class="llm-machine">${hasGpu ? `${num(inventory.perHost)} × ${safe(cardName)} на сервер` : inventory.perHost > 0 ? 'Видеокарта пока не определена' : 'Сервер без видеокарт'}</strong>
       ${memory ? `<p>${safe(memory)}</p>` : ''}
     </div>
-    ${hardwareLink('Изменить оборудование')}
+    ${hardwareLink('Изменить оборудование', project)}
   </section>`;
 }
 
@@ -91,6 +97,7 @@ function projectView(project) {
   const id = encodeURIComponent(project.id);
   return `<p class="llm-project-context"><strong>Подбор для этого проекта.</strong>
     <a href="/projects/${id}/?tab=resources" data-project="${id}" data-open-tab="resources">${safe(project.title)}</a>
+    ${Number.isFinite(project.monthly) ? ` · ${num(project.monthly)} ${safe(project.workload.unit)}/мес.` : ''}
     ${Number.isFinite(project.contextTokens) && project.contextTokens > 0 ? ` · Ориентир по контексту ${num(project.contextTokens)} токенов` : ''}
   </p>`;
 }
@@ -176,7 +183,7 @@ function memoryView(memory, notes, model) {
   </details>`;
 }
 
-function resultCard(result) {
+function resultCard(result, project) {
   const { model, variant, engine, layout, devices, status, reason, memory, performance } = result;
   const focus = (model.focus || []).map(key => focusLabels[key] || key);
   const activeSize = Number.isFinite(model.activeParamsB) ? `, ${num(model.activeParamsB,2)} млрд активных` : '';
@@ -195,7 +202,7 @@ function resultCard(result) {
   const available = cpu ? memory.ramAvailableGiB : memory.availableGiB;
   const memoryLabel = Number.isFinite(needed) && Number.isFinite(available) ? `${gib(needed)} из ${gib(available)}` : gib(needed);
   const missingSpeed = performance.status === 'unavailable';
-  const canTransfer = status === 'fits' && devices === 1 && result.options.parallel === 1 && measured && Number.isFinite(performance.prompt) && Number.isFinite(performance.decode);
+  const canTransfer = Boolean(catalogBenchmarkProfile(result, memory.card?.id));
   const decodeSpeed = estimated && Number.isFinite(performance.decodeMin) && Number.isFinite(performance.decodeMax)
     ? `${num(performance.decodeMin,1)}–${num(performance.decodeMax,1)} ток./с`
     : tokensPerSecond(performance.decode);
@@ -215,7 +222,7 @@ function resultCard(result) {
     <div class="llm-source-notes">
       <p>${safe(performance.label || 'Нет сопоставимого замера')}${(measured || estimated) && performance.conditions ? `. ${safe(performance.conditions)}` : ''}</p>
       <div class="llm-links">${modelSource}${quantSource}${speedSource}
-        <a href="/hardware/?model=${encodeURIComponent(model.key)}" data-page="hardware">К подбору проектов</a>
+        <a href="${safe(hardwareHref(project, model.key))}" data-page="hardware">К подбору проектов</a>
       </div>
       ${canTransfer ? `<button class="button secondary llm-transfer" type="button" data-llm-benchmark="${safe(model.key)}">Перенести замер в подбор проектов</button>` : ''}
     </div>
@@ -240,7 +247,7 @@ export function llmView(inventory, {
   const card = inventory && gpuCards.find(candidate => candidate.id === inventory.gpu);
   const page = `<div class="llm-view"><h1>Модели под ваши ресурсы</h1>
     <p class="llm-intro">Сравните требования моделей к памяти и доступные замеры скорости на конфигурации из «Мои ресурсы».</p>
-    ${projectView(project)}${inventoryView(inventory, card, example)}`;
+    ${projectView(project)}${inventoryView(inventory, card, example, project)}`;
   if (!inventory) return page + '</div>';
   if (inventory.perHost > 0 && !card) {
     return page + empty('Нужна модель видеокарты', 'Выберите видеокарту в настройках оборудования.') + '</div>';
@@ -268,7 +275,7 @@ export function llmView(inventory, {
     ${filterView(models, filters)}
     ${results.length
       ? `<p class="llm-results-note">Совместимость оценена по памяти при заданном контексте. Для мультимодальных моделей расчёт относится к текстовому вводу.</p>
-      <div class="llm-model-list">${visible.map(resultCard).join('')}</div>
+      <div class="llm-model-list">${visible.map(row => resultCard(row, project)).join('')}</div>
       ${more ? `<button id="llm-more" class="button secondary llm-more" type="button" data-llm-more>Показать ещё ${num(more)}</button>` : ''}`
       : empty('Совпадений нет', 'Измените поиск, совместимость или порог скорости.', clear)}
   </section>

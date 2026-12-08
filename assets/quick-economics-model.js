@@ -1,10 +1,10 @@
 import { estimate, normalizeSettings } from './model.js';
-import { quickEconomicsCashBases, quickEconomicsMessageRatio, quickEconomicsProjectId } from './economics.js';
+import { monetaryEffectStatus, quickEconomicsCashBases, quickEconomicsMessageRatio, quickEconomicsProjectId } from './economics.js';
 
 export { quickEconomicsProjectId };
 
-export function quickEconomicsHasCash({ economics: e, settings: s }) {
-  return e.valid && ((s.effectMode === 'cash' && s.quickCashBasis && s.realizationRate > 0) || e.direct !== 0 || e.riskBenefit !== 0);
+export function quickEconomicsHasCash(result) {
+  return monetaryEffectStatus(result) === 'assessed';
 }
 
 const maxMonthlyMessages = 1_000_000_000;

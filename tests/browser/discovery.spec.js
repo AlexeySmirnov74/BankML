@@ -79,7 +79,8 @@ test('Опубликованный результат GeoAutoML указан р�
 
   await change.getByRole('button', { name: 'Как измерить' }).click();
   const quality = page.getByRole('region', { name: 'Метрики пилота' });
-  await expect(quality).toContainText('Исходные значения, период проверки и пороги');
+  await expect(quality).toContainText('Экспертная оценка и медиана сопоставимых объектов');
+  await expect(quality.locator('[data-assessment-metric][data-metric-kind=outcome]')).toContainText('Ошибка числовой оценки');
   await expect(quality).not.toContainText('с месяца до 10 дней');
   await expect(result.getByRole('link')).toHaveAttribute('href', 'https://www.kommersant.ru/doc/6535819');
 });

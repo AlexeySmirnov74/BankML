@@ -1,3 +1,6 @@
+import Ajv2020 from 'ajv/dist/2020.js';
+import {pilotDataPackage, validatePilotLinks} from '../assets/pilot-data.js';
+
 export const exampleRowCount = 5;
 
 const idKey = /(?:^|_)id$/u;
@@ -8,7 +11,7 @@ const calendarDateKey = /(?:^|_)date$/u;
 const timestampKey = /(?:_at|(?:^|_)timestamp)$/u;
 const calendarDate = /^\d{4}-\d{2}-\d{2}$/u;
 const clockTime = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?$/u;
-const timestamp = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/u;
+const timestamp = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(:[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/u;
 const lineageKeys = ['trace_id', 'case_id', 'request_id'];
 const referenceKeys = [...lineageKeys, 'draft_id', 'control_id', 'approval_id', 'input_ref', 'snapshot_ref', 'evidence_ref'];
 const upstreamAliases = {
@@ -116,6 +119,30 @@ function checkLinks(contract, examples, columnsByArtifact) {
   }
 }
 
+const schemaValidator = new Ajv2020();
+schemaValidator.addFormat('date', isDate);
+schemaValidator.addFormat('date-time', value => {
+  const [, datePart, seconds] = value.match(timestamp) ?? [];
+  return Boolean(seconds && isDate(datePart));
+});
+
+function checkPilotPackage(contract, examples) {
+  const pack = pilotDataPackage(contract, examples);
+  if (!pack) return;
+  for (const [id, {schema, rows}] of Object.entries(pack.artifacts)) {
+    const validate = schemaValidator.compile(schema);
+    for (const [index, row] of rows.entries()) {
+      if (!validate(row)) fail(`${contract.id}.${id}[${index + 1}]`, schemaValidator.errorsText(validate.errors));
+    }
+    const {artifact, row, missingField} = pack.rejectedExample;
+    if (artifact === id && (validate(row) || !validate.errors.some(error =>
+      error.keyword === 'required' && error.params.missingProperty === missingField))) {
+      fail(`${contract.id}.${id}`, 'the negative example must fail the required field check');
+    }
+  }
+  validatePilotLinks(pack);
+}
+
 export function validateProjectExamples(contract, examples) {
   const artifacts = new Set(contract.artifacts.map(artifact => artifact.id));
   checkKeys(examples, artifacts, contract.id);
@@ -145,4 +172,5 @@ export function validateProjectExamples(contract, examples) {
     }
   }
   checkLinks(contract, examples, columnsByArtifact);
+  checkPilotPackage(contract, examples);
 }

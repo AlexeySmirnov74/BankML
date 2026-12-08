@@ -40,6 +40,20 @@
   color: var(--blue);
   cursor: pointer;
 }
+.pilot-data-download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-block: 14px;
+}
+.pilot-data-download .artifact-note {
+  margin: 0;
+  flex: 1 1 240px;
+}
+@media print {
+  .pilot-data-download { display: none; }
+}
 .process-step-check dl, .acceptance-tests dl, .spec-description {
   margin: 8px 0 0;
 }

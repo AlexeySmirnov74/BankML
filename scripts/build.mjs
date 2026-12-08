@@ -1,4 +1,5 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
+import{gzipSync}from'node:zlib';
 import{projectEditorial}from'./project-editorial.mjs';
 import{validateRelease}from'./release-projects.mjs';
 import{projectExamples}from'./project-examples.mjs';
@@ -7,6 +8,7 @@ import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';
 import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
 import{bankPagePath,validateBankDirectory}from'../assets/bank-directory.js';
+import{directoryPageCount,directoryPath}from'../assets/catalog-pagination.js';
 import{projectPictograms}from'./project-pictograms.mjs';
 import{llmView}from'../assets/llm-view.js';
 import{bankPageMetadata,notFoundMetadata,projectPageMetadata,publicPageMetadata}from'../assets/page-metadata.js';
@@ -69,13 +71,15 @@ for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await 
 for(const idea of ideas)await writeFile(`dist/data/projects/${idea.id}.json`,JSON.stringify({...specifications[idea.id],project:idea})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
 await writeFile('dist/data/catalog.json',JSON.stringify(catalog)+'\n');
-await writeFile('dist/data/search-index.json',JSON.stringify(searchIndex)+'\n');
+const searchIndexBody=JSON.stringify(searchIndex)+'\n';
+await writeFile('dist/data/search-index.json',searchIndexBody);
+await writeFile('dist/data/search-index.gz.bin',gzipSync(searchIndexBody,{level:9}));
 await writeFile('dist/data/source-health.json',JSON.stringify(health)+'\n');
 await ensureSocialPreviews(ideas,'dist',{version:contentVersion,pageTitles});
 const publicNames=Object.keys(pageTitles);
 const publicBody={
  home:()=>homeView(catalog,{limit:24},[],contentVersion),
- scenarios:()=>directoryView(catalog),
+ scenarios:directoryPage=>directoryView(catalog,{directoryPage}),
  banks:()=>banksView(catalog),
  ideas:()=>ideasView(catalog),
  glossary:()=>glossaryView(),
@@ -86,20 +90,20 @@ const publicBody={
  changes:()=>changesView(catalog),
  notFound:()=>'<section class="reading-page"><div class="workspace-heading"><h1>Страница не найдена</h1><p class="idea-summary">Откройте каталог и найдите актуальную карточку по названию процесса.</p><a class="button primary" href="/scenarios/">Открыть все сценарии</a></div></section>'
 };
-function htmlFor(i,page=i?'project':'home',bank){
+function htmlFor(i,page=i?'project':'home',bank,directoryPage=1){
  const unavailable=page==='notFound';
  let metadata;
  if(i)metadata=projectPageMetadata(i,contentVersion);
  else if(unavailable)metadata=notFoundMetadata;
  else if(bank)metadata=bankPageMetadata(bank,contentVersion);
- else metadata=publicPageMetadata(page,contentVersion);
+ else metadata=publicPageMetadata(page,contentVersion,directoryPage);
  const navSection=i?'home':bank?'banks':page;
- let html=renderPageHead(template,metadata,{page,project:i,bank,ideas})
+ let html=renderPageHead(template,metadata,{page,project:i,bank,ideas,directoryPage})
   .replaceAll(/<!-- app-only -->([\s\S]*?)<!-- \/app-only -->/g,(_,controls)=>unavailable?'':controls)
   .replaceAll(/<a class="nav-button" ([^>]*data-page="([^"]+)")>/g,(_,attrs,navPage)=>
    navPage===navSection?`<a class="nav-button active" aria-current="page" ${attrs}>`:`<a class="nav-button" ${attrs}>`);
  if(!i)html=html.replace('<body>','<body class="home-mode">');
- const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary,ideas:catalog},specifications[i.id]):bank?bankView(catalog,bank):publicBody[page]();
+ const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary,ideas:catalog},specifications[i.id]):bank?bankView(catalog,bank):publicBody[page](directoryPage);
  html=html.replace(/<main id="workspace"[^>]*>[\s\S]*?<\/main>/,()=>`<main id="workspace" class="workspace" tabindex="-1">${body}${siteFooter({interactive:!unavailable})}</main>`);
  html=html.replace(/(<span id="idea-count" class="micro">)\d*(<\/span>)/,(_,start,end)=>start+catalog.length+end);
  return html;
@@ -107,6 +111,11 @@ function htmlFor(i,page=i?'project':'home',bank){
 for(const i of ideas){await mkdir(`dist/projects/${i.id}`,{recursive:true});await writeFile(`dist/projects/${i.id}/index.html`,htmlFor(i))}
 await writeFile('dist/index.html',htmlFor());
 for(const page of publicNames.filter(page=>page!=='home')){await mkdir(`dist/${page}`,{recursive:true});await writeFile(`dist/${page}/index.html`,htmlFor(null,page));}
+for(let directoryPage=2;directoryPage<=directoryPageCount(catalog.length);directoryPage++){
+ const path='dist'+directoryPath({},directoryPage);
+ await mkdir(path,{recursive:true});
+ await writeFile(path+'index.html',htmlFor(null,'scenarios',undefined,directoryPage));
+}
 for(const bank of banks){
  const path='dist'+bankPagePath(bank);
  await mkdir(path,{recursive:true});

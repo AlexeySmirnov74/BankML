@@ -140,6 +140,7 @@ test('Обычный калькулятор обновляет шапку без
   await expect(page).toHaveURL(`${projectUrl}?tab=economics`);
   const calculator = page.locator('#budget-calculator');
   await expect(calculator).toBeFocused();
+  await calculator.locator('.economic-full > summary').click();
   await calculator.locator('[data-econ=environment]').selectOption('cloud');
   await expect(context).toContainText('Корпоративное облако');
   await expect(preview.getByText('Переход в эксплуатацию', { exact: true })).toBeVisible();
@@ -442,6 +443,7 @@ test('Остальные проекты сохраняют подробный к
   await expect(results).toContainText('TCO за 36 месяцев');
   const time = results.locator('[data-time-estimate] strong').first();
   const initial = await time.innerText();
+  await page.locator('.economic-full > summary').click();
   await page.locator('[data-econ=beforeMinutes]').fill('10');
   await expect(time).not.toHaveText(initial);
 });

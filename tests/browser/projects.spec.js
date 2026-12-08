@@ -53,7 +53,7 @@ for(let offset=0;offset<ideas.length;offset+=groupSize){
    await expect(page.locator('#quick-environment')).toBeVisible();
   }else{
    await expect(page.locator('.economic-results')).toContainText('ROI за 36 месяцев');
-   await expect(page.locator('[data-econ=environment]')).toBeVisible();
+   await expect(page.locator('#pilot-budget-form [name=environment]')).toBeVisible();
   }
   await page.locator('[data-tab=quality]').click();
   await expect(page.locator('.acceptance-plan')).toBeVisible();

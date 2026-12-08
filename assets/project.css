@@ -3,6 +3,12 @@
   padding-top: 0;
 }
 
+.project-path-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
 .project-back {
   display: inline-block;
   margin-bottom: 12px;
@@ -19,6 +25,22 @@
   flex-wrap: wrap;
   gap: 8px 18px;
 }
+
+.pilot-budget-form { margin: 14px 0; }
+.pilot-budget-form .economic-inputs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.pilot-budget-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.pilot-budget-action p { color: var(--muted); font-size: 14px; }
+.economic-full { margin: 14px 0; }
+.economic-full > summary { cursor: pointer; font-weight: 700; }
+.economic-full > p { margin-top: 10px; }
 
 .project-heading .idea-summary {
   max-width: 76ch;

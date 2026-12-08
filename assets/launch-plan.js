@@ -1,4 +1,4 @@
-import { projectDiscovery } from './discovery.js';
+import { pilotTargetText, projectDiscovery } from './discovery.js';
 
 // Build the launch plan from the project's contracts and responsibilities.
 const familyProfiles = {
@@ -22,7 +22,6 @@ const profiles = {
     evidence: ['documents', 'allowed', 'chunks'],
     build: ['retrieval', 'draft'],
     test: 'Проверить закрытый источник, архивную версию и отсутствие подтверждающего фрагмента. Записать, какой документ найден и почему ответ допустим.',
-    measure: 'Сопоставить долю существенных утверждений с доступным действующим фрагментом и полноту найденных оснований.',
     manual: 'Возврат к согласованному поиску по разрешённым источникам и ответу профильного сотрудника.'
   },
   language: {
@@ -30,7 +29,6 @@ const profiles = {
     evidence: ['source-data', 'example-content', 'documents'],
     build: ['draft', 'proposal'],
     test: 'Проверить, что исполнитель видит основание каждого критичного вывода. Добавить неподтверждённое утверждение и противоречивый источник.',
-    measure: 'Сравнить время проверки черновика, существенные исправления и отказы перед передачей результата.',
     manual: 'Приостановить подготовку черновиков и вернуть утверждённый шаблон с проверкой сотрудником.'
   },
   ocr: {
@@ -38,7 +36,6 @@ const profiles = {
     evidence: ['files', 'original', 'ocr'],
     build: ['fields', 'draft'],
     test: 'Сверить каждый критичный реквизит с изображением или встроенным текстом и проверить обработку блика, пропуска и ошибочного формата.',
-    measure: 'Сравнить точное совпадение критичных полей и долю документов, отправленных на дополнительную проверку.',
     manual: 'Остановить автоматическую передачу полей. Вернуть пакет в очередь ручного ввода с исходным документом.'
   },
   vision: {
@@ -46,7 +43,6 @@ const profiles = {
     evidence: ['source-data', 'example-content', 'prepared'],
     build: ['draft', 'result'],
     test: 'Сопоставить разметку с исходным кадром и проверить новый масштаб, плохую видимость и границы объекта.',
-    measure: 'Сравнить ошибки по объектам и по условиям съёмки на независимой разметке.',
     manual: 'Поставить автоматическую обработку на паузу и передать изображение профильному специалисту вместе с зоной сомнения.'
   },
   speech: {
@@ -54,7 +50,6 @@ const profiles = {
     evidence: ['audio', 'script', 'example-content'],
     build: ['transcript', 'facts', 'draft'],
     test: 'Сверить сущности, отрицания и принадлежность реплик по таймкодам. Добавить разговор с шумом, перебиванием и недостающими сведениями.',
-    measure: 'Измерить ошибки разметки по каналам и долю разговоров, корректно переданных на ручной разбор.',
     manual: 'Вернуть обращение оператору или очередь расшифровки. В журнале оставить таймкод и причину остановки.'
   },
   'speech-language': {
@@ -62,7 +57,6 @@ const profiles = {
     evidence: ['audio', 'transcript', 'example-content'],
     build: ['facts', 'draft'],
     test: 'Отдельно оценить расшифровку и подтверждённость итогов. Проверить неполный разговор, отрицание и обещание, которого в записи не было.',
-    measure: 'Сопоставить ошибки ключевых сущностей, время проверки протокола и число существенных исправлений.',
     manual: 'Вернуть разговор оператору с таймкодом сомнительного фрагмента и отменить автоматическую передачу итогов.'
   },
   classification: {
@@ -70,7 +64,6 @@ const profiles = {
     evidence: ['events', 'holdout', 'features'],
     build: ['model', 'scored', 'draft'],
     test: 'Сверить прогноз с независимыми классами и разобрать ложные и пропущенные сигналы отдельно. Проверить неизвестный класс и признаки из будущего.',
-    measure: 'Сравнить ошибки по классам, стоимость ложных решений и доступный объём ручной проверки.',
     manual: 'Вернуть согласованные правила или ручной разбор. Сохранить признаки, версию и причину возврата.'
   },
   ranking: {
@@ -78,7 +71,6 @@ const profiles = {
     evidence: ['holdout', 'features', 'events'],
     build: ['scored', 'draft', 'model'],
     test: 'Сверить порядок и релевантность первых результатов через NDCG@k или полноту на верхних позициях. Проверить отсутствие подходящего кандидата.',
-    measure: 'Сравнить верхнюю часть выдачи с текущей сортировкой и время проверки списка профильным сотрудником.',
     manual: 'Переключить выдачу на утверждённую сортировку с обязательными фильтрами и сохранить причину переключения.'
   },
   regression: {
@@ -86,7 +78,6 @@ const profiles = {
     evidence: ['objects', 'features', 'holdout'],
     build: ['errors', 'review', 'draft'],
     test: 'Посчитать абсолютную ошибку в единицах цели, проверить крупные отклонения и случаи вне области применимости.',
-    measure: 'Сопоставить MAE, крупные ошибки и трудозатраты проверки с экспертной оценкой или медианой аналогов.',
     manual: 'Отключить автоматическую оценку и передать объект эксперту с исходными признаками и пометкой причины.'
   },
   forecast: {
@@ -94,7 +85,6 @@ const profiles = {
     evidence: ['history', 'prepared', 'split'],
     build: ['backtest', 'future', 'draft'],
     test: 'Провести последовательный backtest на доступных к моменту прогноза данных. Проверить пропуск, сезонный сдвиг и покрытие интервала, если он предусмотрен.',
-    measure: 'Сравнить ошибку и устойчивость по окнам, горизонтам и сегментам с наивным прогнозом.',
     manual: 'Вернуть базовый расчёт по тому же срезу. Поздний факт использовать только при последующей сверке.'
   },
   mlops: {
@@ -102,7 +92,6 @@ const profiles = {
     evidence: ['source-data', 'controls', 'approval'],
     build: ['draft', 'approval'],
     test: 'Проверить отсутствующий отчёт, несогласованную версию, сбой при выпуске и восстановление конкретной последней проверенной версии.',
-    measure: 'Сопоставить время выпуска, долю остановленных нарушений и время восстановления после отката.',
     manual: 'Остановить выпуск новой версии и вернуть согласованную предыдущую версию артефакта и конфигурации.'
   },
   comparison: {
@@ -110,7 +99,6 @@ const profiles = {
     evidence: ['company', 'peers', 'limits'],
     build: ['comparison', 'limits'],
     test: 'Пересчитать результат по исходным агрегатам. Проверить разный период, слишком малую группу и несопоставимый сегмент.',
-    measure: 'Сравнить воспроизводимость чисел и время получения полезного отчёта с текущей методикой.',
     manual: 'Вернуть проверяемый SQL-агрегат и ручную проверку сопоставимости. Скрыть вывод по неподходящей группе.'
   },
   workflow: {
@@ -118,7 +106,6 @@ const profiles = {
     evidence: ['input', 'analysis', 'source-data'],
     build: ['proposal', 'draft', 'checks'],
     test: 'Проверить повтор события, отказ целевой системы и изменение разрешённого состояния между проверкой и подтверждением.',
-    measure: 'Сопоставить время обработки, долю ручных исправлений и соблюдение разрешённых переходов.',
     manual: 'Остановить новые действия и вернуть утверждённую операцию сотруднику с сохранением состояния задачи.'
   },
   'other-ml': {
@@ -126,7 +113,6 @@ const profiles = {
     evidence: ['source-data', 'prepared', 'features'],
     build: ['draft', 'scored'],
     test: 'Проверить выброс, новый сегмент и пропуск критичного признака. Сопоставить результат со строгим базовым методом.',
-    measure: 'Сверить профильную метрику по сегментам и объём ручного разбора относительно базового метода.',
     manual: 'Перейти на утверждённое правило и проверку специалистом. Сохранить версию и причину возврата.'
   }
 };
@@ -194,8 +180,9 @@ function followOn(roles) {
   return later;
 }
 
-function treasuryPlan(roles) {
-  const owner = 'Казначейство';
+function treasuryPlan(roles, assessment) {
+  const {approver: owner, primary, criteria, observation, decision, stop} = assessment;
+  const safeguards = criteria.filter(metric => metric.kind === 'guardrail');
   return [
     {
       actions: [
@@ -240,7 +227,7 @@ function treasuryPlan(roles) {
       actions: [
         action(roles.quality, 'Проверить позднюю публикацию после среза, повтор события, архивную версию и расхождение с числом в источнике. Проверить отказ при отсутствии подтверждения и измерить время ответа.'),
         action(roles.security, 'Проверить запрет на выдачу и пересказ закрытого приложения для роли без доступа.'),
-        action(roles.reviewer, 'С казначеем сверить полноту существенных событий и основания числовых утверждений на отложенных обзорах.')
+        action(roles.reviewer, `С казначеем проверить ограничения на отложенных обзорах. ${safeguards.map(({measure}) => sentence(measure)).join(' ')}`)
       ],
       inputs: [
         source(owner, 'Независимые обзоры с экспертной отметкой существенных событий, повторами и опровержениями.'),
@@ -252,7 +239,7 @@ function treasuryPlan(roles) {
     {
       actions: [
         action(owner, 'Запускать ручной и тестовый обзоры по одному снимку. Казначей подтверждает, исправляет или отклоняет черновик до распространения.'),
-        action(roles.reviewer, 'В журнале пилота фиксировать срез, источник и версию, решение казначея, существенное исправление и время проверки. При спорной трактовке запросить консультацию у команды рыночных рисков.'),
+        action(roles.reviewer, `В журнале пилота фиксировать срез, источник и версию, решение казначея, существенное исправление и время проверки. ${observation}`),
         action(roles.rollback, 'Имитировать отказ индекса или недоступность источника. Остановить автоматическую рассылку, передать срез казначею и проверить возврат к ручному обзору.' + roles.platformSupport)
       ],
       inputs: [
@@ -260,11 +247,11 @@ function treasuryPlan(roles) {
         source(owner, 'Ручные обзоры на одинаковом срезе, список участников и форма согласования результата.')
       ],
       result: 'Журнал параллельного пилота и согласований с замерами времени. В протоколе испытаний зафиксирован ручной возврат.',
-      gate: 'Распространение черновика требует согласования казначея. Команда проверяет ручной маршрут при сбое до расширения пилота.'
+      gate: `Распространение черновика требует согласования казначея. Ручной маршрут испытан. ${stop}`
     },
     {
       actions: [
-        action(owner, 'Сравнить время утреннего обзора, полноту существенных событий и долю корректных оснований по сопоставимым срезам.'),
+        action(owner, `Сопоставить «${primary.name}» и активное время на обзор. ${primary.measure}`),
         action(roles.finance, 'Пересчитать TCO за 36 месяцев с подтверждёнными расходами на рыночные источники, поддержку и проверку. Отдельно учесть высвобождённое время.'),
         action(roles.technology, 'Зафиксировать в ADR решение о расширении или остановке, ответственность за источники и порядок возврата к ручному обзору.')
       ],
@@ -274,7 +261,7 @@ function treasuryPlan(roles) {
         ...followOn(roles)
       ],
       result: 'Проверенный расчёт эффекта и TCO на 36 месяцев, подписанное решение о следующем этапе и согласованный порядок отката.',
-      gate: 'Расширение возможно после выполнения критериев качества, подтверждения полезности и испытания ручного маршрута. Казначейство, ИТ и финансовая команда согласовали решение.'
+      gate: `${decision} Казначейство, ИТ и финансовая команда согласовали решение.`
     }
   ];
 }
@@ -302,11 +289,19 @@ export function buildLaunchPlan(idea, demo, staffing) {
   const inputDescription = artifactDescription(input) || inputs.map(item => item.name).join(', ') || 'Утверждённый вход процесса';
   const outputDescription = artifactDescription(output) || idea.guide?.resultTitle || 'Утверждённый выход процесса';
   const checkDescription = artifactDescription(qaArtifact) || sentence(idea.acceptance?.[0]) || 'Согласованный набор критериев приёмки';
-  const {baseline, primary} = projectDiscovery(idea,demo);
+  const {assessment} = projectDiscovery(idea,demo);
+  const {baseline, primary, criteria, requirement, approver, decision, observation, stop, fallback} = assessment;
   const indicator = primary.name;
-  const threshold = idea.acceptance?.[0] || idea.guide?.blocker || 'Согласованные пороги качества на независимом эталоне';
+  const safeguards = criteria.filter(metric => metric.kind === 'guardrail');
+  const outcomes = criteria.filter(metric => metric.kind !== 'guardrail');
+  const outcomeNames = outcomes.map(({name}) => `«${name}»`).join(', ');
+  const plannedOutcomes = outcomes.filter(({target}) => target).map(({name,target}) => `«${name}» — ${pilotTargetText(target)}`).join(', ');
+  const checks = safeguards.map(({name, measure, target}) => {
+    const planned = target ? ` Плановый ориентир — ${pilotTargetText(target)}. ${sentence(target.basis)}` : '';
+    return `«${name}». ${sentence(measure)}${planned}`;
+  }).join(' ');
   const qaCase = technical?.tests?.find(test => test.id === 'AT-06');
-  const proposals = idea.id === 'treasury-market-briefing' ? treasuryPlan(r) : [
+  const proposals = idea.id === 'treasury-market-briefing' ? treasuryPlan(r, assessment) : [
     {
       actions: [
         action(r.owner, `Описать текущий процесс и согласовать, когда нужен выход ${outputDescription}.`),
@@ -348,43 +343,44 @@ export function buildLaunchPlan(idea, demo, staffing) {
     },
     {
       actions: [
-        action(r.quality, `${p.test} ${qaCase ? `Контрольный случай: ${sentence(qaCase.input)} Ожидаемая реакция: ${sentence(qaCase.expected)}` : sentence(sampleException)}`),
-        action(r.reviewer, `С профильным инженером сверить результат с эталоном. ${p.measure} Зафиксировать согласованный критерий: ${sentence(threshold)}`),
+        action(r.quality, `${assessment.test || p.test} ${qaCase ? `Контрольный случай: ${sentence(qaCase.input)} Ожидаемая реакция: ${sentence(qaCase.expected)}` : sentence(sampleException)}`),
+        action(r.reviewer, `Проверить ограничения на отложенных данных. ${checks}`),
         action(r.security, 'Проверить права на вход и результат. Включить контроли чужого объекта, таймаута и повтора запроса.')
       ],
       inputs: [
         source(r.owner, checkDescription),
-        source(r.quality, sentence(sampleException || idea.risks?.[0] || 'Независимый набор исключений и отказов'))
+        source(r.quality, safeguards.map(({source}) => sentence(source)).join(' '))
       ],
       result: `Протокол испытаний для ${outputDescription}. В нём есть расхождения с эталоном и результаты негативных проверок.`,
-      gate: sentence(threshold) + ' ' + sentence(slots[3]?.gate)
+      gate: [sentence(requirement), sentence(slots[3]?.gate)].filter(Boolean).join(' ')
     },
     {
       actions: [
-        action(r.owner, `Организовать параллельный разбор результата ${outputDescription} и назначить сотрудника для подтверждения, исправления или отклонения карточки.`),
-        action(r.reviewer, `Сохранить срез, версию, решение, существенные исправления и причину возврата. Данные для метрики «${indicator}» взять из согласованного источника. ${sentence(primary.source)} ${sentence(technical?.dataPolicy?.logs)}`),
-        action(r.rollback, `Проверить маршрут возврата при отказе. ${p.manual}${r.platformSupport}`)
+        action(r.owner, assessment.pilotAction || `Организовать параллельную проверку результата ${outputDescription} и назначить сотрудника для его подтверждения, исправления или отклонения.`),
+        action(r.reviewer, `Собрать замеры по показателям ${outcomeNames}. ${sentence(observation)} ${sentence(technical?.dataPolicy?.logs)}`.trim()),
+        action(r.rollback, `Проверить маршрут возврата при отказе. ${fallback || p.manual}${r.platformSupport}`)
       ],
       inputs: [
         source(r.quality, checkDescription),
+        source(r.reviewer, outcomes.map(({source}) => sentence(source)).join(' ')),
         source(r.owner, artifactDescription(pilotArtifact) || 'Форма подтверждения результата и ручной регламент')
       ],
       result: `Журнал пилота по выходу ${outputDescription}. Есть согласования сотрудников, замер основной метрики и протокол ручного возврата.`,
-      gate: sentence(slots[4]?.gate) + ' Ручной маршрут испытан.'
+      gate: [sentence(slots[4]?.gate), 'Ручной маршрут испытан.', sentence(assessment.pilotAction && stop)].filter(Boolean).join(' ')
     },
     {
       actions: [
-        action(r.owner, `Сопоставить «${indicator}» на пилоте и в контрольном процессе. ${p.measure}`),
+        action(approver, `Сопоставить ${outcomeNames} в пилоте и контрольном процессе. ${plannedOutcomes ? `Плановые ориентиры — ${plannedOutcomes}. ` : ''}Утвердить решение по итогам сравнения и проверки ограничений.`),
         action(r.finance, 'Обновить расчёт TCO на 36 месяцев по фактическим трудозатратам и подтверждённым расходам. Оценивать денежный эффект отдельно от высвобождённого времени.'),
-        action(r.technology, `Принять решение о следующем этапе в ADR и согласовать условия остановки. ${sentence(idea.adr?.rollback || p.manual)}`)
+        action(r.technology, `Зафиксировать решение о следующем этапе в ADR и согласовать порядок возврата. ${sentence(fallback || idea.adr?.rollback || p.manual)}`)
       ],
       inputs: [
-        source(r.owner, `Параллельные прогоны, протокол ручного возврата и замеры по метрике «${indicator}».`),
+        source(r.reviewer, `Параллельные прогоны, протокол ручного возврата и замеры по показателям ${outcomeNames}.`),
         source(r.finance, 'Согласованные расходы на подготовку, контур и сопровождение, объём ручных проверок и стоимость ошибок.'),
         ...followOn(r)
       ],
       result: `Сравнение с базовым методом для ${outputDescription}, модель TCO и подписанное решение о продолжении, ограничении или остановке.`,
-      gate: 'Следующий этап согласуют после подтверждённого качества, проверенного отказа и сопоставления эффекта со стоимостью.'
+      gate: `${sentence(decision)} Обновлены оценка эффекта и стоимость эксплуатации.`
     }
   ];
   return slots.map((slot, index) => {

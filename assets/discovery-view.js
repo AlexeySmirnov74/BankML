@@ -105,21 +105,25 @@ export function publishedMetricView(metric, sourceUrl) {
 }
 
 export function discoveryQuality(discovery) {
-  const pilotRows = new Map(discovery.pilot?.rows.map(row => [row.metric, row]));
+  const {baseline, criteria, requirement, approver, decision, observation, stop} = discovery.assessment;
+  const assessmentMetrics = new Map(criteria.map(metric => [metric.name, metric]));
   return `<section class="content-card discovery-quality" aria-labelledby="pilot-measures-heading">
     <h2 id="pilot-measures-heading">Метрики пилота</h2>
-    <p><strong>С чем сравнить.</strong> ${safe(discovery.baseline)}</p>
-    <p class="discovery-note">Исходные значения, период проверки и пороги согласуйте по данным банка до старта.</p>
+    <p><strong>С чем сравнить.</strong> ${safe(baseline)}</p>
+    <p class="discovery-note"><strong>Принимает результаты.</strong> ${safe(approver)}.${observation ? ` <strong>Окно наблюдения.</strong> ${safe(observation)}` : ' Период наблюдения и пороги согласуйте по данным банка до старта.'}</p>
     <dl class="discovery-measures">
     ${discovery.metrics.map(({kind, name, measure, source}) => {
-      const target = pilotRows.get(name);
-      return `<div data-metric-kind="${kind}">
+      const metric = assessmentMetrics.get(name);
+      const target = metric?.target;
+      return `<div data-metric-kind="${kind}"${metric ? ' data-assessment-metric' : ''}>
       <dt><span>${metricKinds[kind]}</span>${safe(name)}</dt>
       <dd><p>${safe(measure)}</p>${target ? `<p><strong>Цель пилота.</strong> ${safe(comparisonValue(target.after, target.unit, target.threshold))}. ${safe(target.basis)}</p>` : ''}
       <p class="discovery-note"><strong>Источник замера.</strong> ${safe(source)}</p></dd>
     </div>`;
     }).join('')}
     </dl>
+    ${requirement ? `<p class="discovery-note"><strong>Условие пилота.</strong> ${safe(requirement)}</p>` : ''}
+    ${observation ? `<p class="discovery-decision"><strong>Решение по пилоту.</strong> ${safe(decision)}${stop ? ` <strong>Условие остановки.</strong> ${safe(stop)}` : ''}</p>` : ''}
   </section>`;
 }
 
@@ -130,6 +134,6 @@ export function discoveryPlanning(discovery) {
     <ol class="discovery-steps">${discovery.steps.map(({owner, action, output}) => `<li>
       <div><h3>${safe(owner)}</h3><p>${safe(action)}</p><p class="discovery-note"><strong>Результат.</strong> ${safe(output)}</p></div>
     </li>`).join('')}</ol>
-    <p class="discovery-decision"><strong>Решение по пилоту.</strong> ${safe(discovery.decision)}</p>
+    <p class="discovery-decision"><strong>Решение по пилоту.</strong> ${safe(discovery.assessment.decision)}</p>
   </section>`;
 }

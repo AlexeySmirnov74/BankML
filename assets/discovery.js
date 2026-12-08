@@ -11,14 +11,44 @@ export const metricKinds = {
   economic: 'Экономика'
 };
 
+function pilotAssessment(idea, profile, primary, pilot) {
+  const targets = new Map((pilot?.rows || []).map(target => [target.metric, target]));
+  const named = new Set(profile.overviewMetrics);
+  const criteria = profile.metrics
+    .filter(({kind, name}) => kind === 'outcome' || kind === 'guardrail' || targets.has(name) || named.has(name))
+    .map(metric => ({ ...metric, target: targets.get(metric.name) }));
+  const defaults = profile.assessment;
+  return {
+    baseline: profile.baseline,
+    primary: criteria.find(metric => metric.name === primary.name),
+    criteria,
+    requirement: pilot?.requirement,
+    approver: defaults?.approver || idea.departments?.[0]?.name || 'Владелец процесса',
+    decision: profile.decision || `Продолжать, если результат по показателю «${primary.name}» соответствует согласованной цели в сравнении с базовым способом, обязательные ограничения соблюдены, а польза оправдывает стоимость.`,
+    stop: defaults?.stop || idea.discovery_nogo?.stop_factors?.find(({code}) => code === 'INPUT')?.condition,
+    prerequisite: defaults?.prerequisite,
+    observation: defaults?.observation,
+    test: defaults?.test,
+    pilotAction: defaults?.pilotAction,
+    fallback: defaults?.fallback
+  };
+}
+
 export function projectDiscovery(idea, demo) {
   const profile = discoveryExamples[idea.id] || discoveryProfile(idea, demo);
+  const primary = profile.metrics.find(metric => metric.kind === 'outcome');
+  const pilot = pilotTargets[idea.id];
   return {
     ...profile,
-    primary: profile.metrics.find(metric => metric.kind === 'outcome'),
-    pilot: pilotTargets[idea.id],
+    primary,
+    pilot,
+    assessment: pilotAssessment(idea, profile, primary, pilot),
     published: discoveryPublished[idea.id]
   };
+}
+
+export function pilotTargetText(target) {
+  return comparisonValue(target.after, target.unit, target.threshold);
 }
 
 const comparisonOrigins = {
@@ -58,7 +88,7 @@ function plannedTargetsMarkdown(targets) {
     '### Плановые цели пилота',
     '',
     ...targets.map(row => {
-      const target = comparisonValue(row.after, row.unit, row.threshold);
+      const target = pilotTargetText(row);
       return `- ${row.label || row.metric} — ${target}${row.basis ? `. ${row.basis}` : ''}`;
     }),
     ''
@@ -84,11 +114,16 @@ export function discoveryMarkdown(discovery, comparison) {
   const { pairs, targets, checks, baseline, pilotTitle, pilotExample, labor, requirement } = comparison;
   const checkNames = new Set(checks.map(check => check.name));
   const metrics = [...checks, ...discovery.metrics.filter(metric => !checkNames.has(metric.name))];
+  const {approver, observation, decision, stop, prerequisite} = discovery.assessment;
   return [
     `## ${pilotTitle || 'Как проверить проект на пилоте'}`,
     '',
     ...(pilotExample ? [pilotExample, ''] : []),
     ...(baseline ? [`С чем сравнить — ${baseline}`, ''] : []),
+    ...(prerequisite ? [`Первое условие запуска — ${prerequisite}`] : []),
+    `Принимает результаты — ${approver}.`,
+    ...(observation ? [`Окно наблюдения — ${observation}`] : []),
+    '',
     ...pairedComparisonMarkdown(pairs),
     ...plannedTargetsMarkdown(targets),
     ...(labor ? [`При охвате ${labor.scope} ${labor.workloadChange}.`, ''] : []),
@@ -98,7 +133,8 @@ export function discoveryMarkdown(discovery, comparison) {
     ...metrics.map(({kind, name, measure, source}) =>
       `- ${metricKinds[kind]} — ${name}\n  ${measure}\n  Источник замера — ${source}`),
     ...(discovery.steps || []).map(({owner, action, output}) => `- ${owner}. ${action} Результат — ${output}`),
-    discovery.decision || '',
+    `Решение по пилоту — ${decision}`,
+    ...(stop ? [`Стоп-сигнал — ${stop}`] : []),
     ...(discovery.published ? [
       '', '### Результат из публикации', discovery.published.text, discovery.published.context,
       ...publishedMeasurementMarkdown(comparison.published?.measurement),

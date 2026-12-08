@@ -28,15 +28,41 @@ test('Справочник использует оборудование и пе
  await expect(page.locator('[data-model-benchmark-note]')).toBeVisible();
  await expect(page.locator('[data-hardware=prefill]')).toHaveValue(speeds[0]);
  await expect(page.locator('[data-hardware=decode]')).toHaveValue(speeds[1]);
+ await expect(page.locator('[data-hardware=model]')).toHaveValue('catalog');
+ await page.getByRole('button',{name:'Рассчитать',exact:true}).click();
+ await expect(page.locator('#hardware-results')).toBeVisible();
  await page.reload();
  await expect(page.locator('[data-model-benchmark-note]')).toBeVisible();
  await page.locator('[data-hardware=gpu]').selectOption('rtx4090');
- await expect(page.locator('[data-model-benchmark-note]')).toHaveCount(0);
+ await expect(page.locator('[data-model-benchmark-note]')).toBeHidden();
  await expect(page.locator('[data-hardware=prefill]')).toHaveValue('0');
  await expect(page.locator('[data-hardware=decode]')).toHaveValue('0');
  await page.locator('.hardware-models-entry a[data-page=models]').click();
  await expect(page.locator('.llm-inventory')).toContainText('RTX 4090');
  await expect(row).toContainText('61,6');
+});
+
+test('Дробный замер участвует в подборе для исходной карточки и сохраняет модель',async({page})=>{
+ const id='employee-knowledge';
+ await page.addInitScript(projectId=>localStorage.setItem('bankml-v1',JSON.stringify({
+  settings:{[projectId]:{monthly:240000}},
+  hardware:{mode:'pilot',perHost:2,hosts:4,cpu:128,ram:512}
+ })),id);
+ await page.goto(`/projects/${id}/?tab=resources`);
+ await page.locator('body[data-ready=true]').waitFor();
+ await page.locator('.resource-entry [data-page=models]').click();
+ await expect(page.locator('.llm-project-context')).toContainText(/240\s*000/);
+ await page.locator('#llm-search').fill('Mistral Small 3.2');
+ await page.locator(`[data-llm-benchmark="${mistral}"]`).click();
+ await expect(page).toHaveURL(new RegExp(`/hardware/\\?model=${mistral}&project=${id}`));
+ await expect(page.locator('[data-hardware=model] option:checked')).toHaveText('Mistral Small 3.2 24B · Q4_K_M · GGUF');
+ await page.getByRole('button',{name:'Рассчитать',exact:true}).click();
+ const row=page.locator(`#hardware-results [data-hardware-project="${id}"]`);
+ await expect(row.locator('.hardware-project-meta')).toContainText(/240\s*000/);
+ await row.locator('summary').click();
+ await expect(row).toContainText('Оценка по опубликованному замеру');
+ await expect(row).toContainText('13,3 GiB на веса');
+ await expect(page.locator('.hardware-models-entry a')).toHaveAttribute('href',new RegExp(`/models/\\?model=${mistral}&project=${id}`));
 });
 
 test('Из проекта можно открыть модели и вернуться к ресурсам проекта на телефоне',async({page})=>{

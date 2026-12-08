@@ -1,16 +1,19 @@
 import{test,expect}from'@playwright/test';
 import{scenarioCount,caseCount,bankCount,casesForBank}from'./catalog-fixture.js';
+import{directoryPageSize}from'../../assets/catalog-pagination.js';
 const open=async(p,path='/')=>{await p.goto(path);await p.locator('body[data-ready=true]').waitFor()};
 test('Счётчики показывают текущий каталог и открывают соответствующие списки',async({page})=>{
  await open(page);
  const links=page.locator('.hero-facts a');
  await expect(links.locator('strong')).toHaveText([String(scenarioCount),String(caseCount),String(bankCount)]);
  await links.nth(0).click();
- await expect(page.locator('.scenario-row')).toHaveCount(scenarioCount);
+ await expect(page.locator('.scenario-row')).toHaveCount(Math.min(directoryPageSize,scenarioCount));
+ await expect(page.locator('#directory-count')).toContainText(`Найдено ${scenarioCount} из ${scenarioCount}`);
  await page.goBack();await expect(page.locator('.home-hero')).toBeVisible();
  await links.nth(1).click();
- await expect(page.locator('.scenario-row')).toHaveCount(caseCount);
- await expect(page.locator('.publication-link')).toHaveCount(caseCount);
+ await expect(page.locator('.scenario-row')).toHaveCount(Math.min(directoryPageSize,caseCount));
+ await expect(page.locator('.publication-link')).toHaveCount(Math.min(directoryPageSize,caseCount));
+ await expect(page.locator('#directory-count')).toContainText(`Найдено ${caseCount} из ${scenarioCount}`);
  await page.goBack();
  await links.nth(2).click();
  await expect(page.locator('.bank-directory-card')).toHaveCount(bankCount);
@@ -28,16 +31,18 @@ test('Термин открывается по нажатию и клавиат�
  await open(page,'/projects/employee-knowledge/?tab=economics');const fte=page.locator('[data-time-estimate] [data-term=fte]');await fte.click();const box=page.locator('#term-popover');await expect(box).toBeVisible();await expect(box).toContainText('полной занятости');await expect(box).toContainText('Потенциал времени');await page.keyboard.press('Escape');await expect(box).not.toBeVisible();await expect(fte).toBeFocused();await page.keyboard.press('Enter');await expect(box).toBeVisible();await box.locator('[data-term-page]').click();await expect(page.locator('#term-fte')).toBeVisible();await expect(page).toHaveURL(/glossary\//);
 });
 test('Пояснения сохраняются после изменения экономики; словарь находит CapEx по apex',async({page})=>{
- await open(page,'/projects/employee-knowledge/?tab=economics');await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('.economic-results [data-term=tco]').first().click();await expect(page.locator('#term-popover')).toContainText('36 месяцев');await page.keyboard.press('Escape');await page.locator('.topnav [data-page=glossary]').click();await page.locator('#glossary-search').fill('apex');await expect(page.locator('#term-capex')).toBeVisible();await expect(page.locator('#term-capex')).toContainText('Капитальные');
+ await open(page,'/projects/employee-knowledge/?tab=economics');await page.locator('.economic-full > summary').click();await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('.economic-results [data-term=tco]').first().click();await expect(page.locator('#term-popover')).toContainText('36 месяцев');await page.keyboard.press('Escape');await page.locator('.topnav [data-page=glossary]').click();await page.locator('#glossary-search').fill('apex');await expect(page.locator('#term-capex')).toBeVisible();await expect(page.locator('#term-capex')).toContainText('Капитальные');
 });
 test('Словоформы находят проекты, найденное поле открывает данные, возврат сохраняет фильтры',async({page})=>{
  await open(page,'/scenarios/');
  const search=page.locator('#directory-search');
- await search.fill('транскрибация');
- await expect(page.locator('.scenario-row')).not.toHaveCount(0);
- const first=await page.locator('.scenario-row h2').allTextContents();
- await search.fill('транскрибации');
- await expect.poll(()=>page.locator('.scenario-row h2').allTextContents()).toEqual(first);
+ const callSummary=page.locator('.scenario-row h2 a[data-project=call-summary-quality]');
+ for(const form of ['транскрибация','транскрибации','транскрибацию']){
+  const previous=await page.locator('#directory-count').elementHandle();
+  await search.fill(form);
+  await expect.poll(()=>previous.evaluate(element=>element.isConnected)).toBe(false);
+  await expect(callSummary).toBeVisible();
+ }
  await search.fill('document_key');
  await page.locator('.scenario-row:has(h2 a[data-project=employee-knowledge]) a.search-match').click();
  await expect(page.locator('.content-tabs [data-tab=data]')).toHaveClass('active');
@@ -97,7 +102,7 @@ test('Сквозной футер ведёт к текстовому списк�
  expect(await compare.evaluate(style)).toEqual(await link.evaluate(style));
  for(const item of await footer.getByRole('link').all())await expect(item).toHaveCSS('text-decoration-line','none');
  await compare.press('Enter');
- await expect(page.getByRole('heading',{name:'Сравните варианты'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Сравните проекты'})).toBeVisible();
  await expect(footer.locator('a[data-page=hardware]')).toHaveAttribute('href','/hardware/');
  await footer.locator('a[href="/method/#use-materials"]').click();
  await expect(page).toHaveURL(/\/method\/#use-materials$/);
@@ -139,7 +144,7 @@ test('Заголовок проекта в каталоге и на главно
  await expect(catalogLink).toHaveCSS('text-decoration-line','none');
  await catalogLink.click();
  await expect(page.locator('h1')).toHaveText('Обзор событий для казначейства');
- await expect(page.locator('.project-back')).toHaveCSS('text-decoration-line','none');
+ for(const link of await page.locator('.project-path-links a').all())await expect(link).toHaveCSS('text-decoration-line','none');
 
  await open(page);
  await page.locator('#home-search').fill('казначейства');

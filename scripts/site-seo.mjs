@@ -1,5 +1,6 @@
 import { safe } from '../assets/demo.js';
-import { bankPageUrl, projectPageUrl, publicPageUrl, socialMetadata, structuredPageData } from '../assets/page-metadata.js';
+import { bankPageUrl, projectPageUrl, publicPageUrl, siteOrigin, socialMetadata, structuredPageData } from '../assets/page-metadata.js';
+import { directoryPageCount, directoryPath } from '../assets/catalog-pagination.js';
 
 export function renderPageHead(template, metadata, content = {}) {
   return template.replace('</head>', () => {
@@ -21,7 +22,10 @@ export function renderPageHead(template, metadata, content = {}) {
 }
 
 export function sitemapXml(pages, ideas, banks = []) {
-  const urls = [...pages.map(publicPageUrl), ...banks.map(bankPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))];
+  const directoryPages = pages.includes('scenarios')
+    ? Array.from({ length: directoryPageCount(ideas.length) - 1 }, (_, index) => siteOrigin + directoryPath({}, index + 2))
+    : [];
+  const urls = [...pages.map(publicPageUrl), ...directoryPages, ...banks.map(bankPageUrl), ...ideas.map(idea => projectPageUrl(idea.id))];
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...urls.map(url => `  <url><loc>${safe(url)}</loc></url>`), '</urlset>', ''].join('\n');
 }

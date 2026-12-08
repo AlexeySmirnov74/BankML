@@ -61,22 +61,22 @@ function modeledLabor(idea, result) {
 }
 
 export function projectComparison(idea, discovery, result) {
-  const plan = discovery.pilot;
-  const planned = plan?.rows.map(row => ({ ...row, origin: 'plan' })) ?? [];
+  const {baseline, criteria, primary, requirement} = discovery.assessment;
+  const planned = discovery.pilot?.rows.map(row => ({ ...row, origin: 'plan' })) ?? [];
   const labor = modeledLabor(idea, result);
   const curated = [...planned, ...(labor ? [labor.row] : [])];
   const measured = new Set(curated.map(row => row.metric));
-  const metrics = new Map(discovery.metrics.map(metric => [metric.name, metric]));
-  const guardrail = plan?.requirement ? undefined : discovery.metrics.find(metric => metric.kind === 'guardrail');
-  const names = discovery.overviewMetrics ?? [discovery.primary?.name, guardrail?.name];
+  const metrics = new Map(criteria.map(metric => [metric.name, metric]));
+  const guardrail = requirement ? undefined : criteria.find(metric => metric.kind === 'guardrail');
+  const names = discovery.overviewMetrics ?? [primary.name, guardrail?.name];
   return {
     pairs: curated.filter(row => Number.isFinite(row.before) && Number.isFinite(row.after)),
     targets: planned.filter(row => row.before === undefined),
     checks: names.filter(name => metrics.has(name) && !measured.has(name)).map(name => metrics.get(name)),
     pilotTitle: discovery.pilotQuestion ?? 'Что проверим на пилоте',
     pilotExample: discovery.pilotExample,
-    baseline: discovery.baseline,
-    requirement: plan?.requirement,
+    baseline,
+    requirement,
     labor,
     published: discovery.published?.measurement ? discovery.published : null
   };

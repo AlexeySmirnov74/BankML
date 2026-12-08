@@ -33,6 +33,18 @@ export function normalizeLlmOptions(raw = {}, inventory = {}) {
   };
 }
 
+export function catalogBenchmarkProfile(fit, gpu) {
+  const { model, options, variant, devices, engine, status, performance, memory } = fit;
+  if (status !== 'fits' || devices !== 1 || options.parallel !== 1 || performance.status !== 'measured' ||
+      ![performance.prompt, performance.decode, memory.weightsGiB, memory.kvGiB, memory.runtimeGiB].every(rate) ||
+      ![4, 8, 16].includes(variant?.bits)) return null;
+  return {
+    key: model.key, modelName: model.name, gpu, engine, quant: variant.label, bits: variant.bits, context: options.context,
+    weights: memory.weightsGiB, kv: memory.kvGiB, runtime: memory.runtimeGiB,
+    prompt: performance.prompt, decode: performance.decode, conditions: performance.conditions, sourceUrl: performance.sourceUrl
+  };
+}
+
 function modelVariant(model, options, engine) {
   const variants = (Array.isArray(model.variants) ? model.variants : []).filter(variant => rate(variant.bytes)
     && isSource(variant.sourceUrl) && Array.isArray(variant.engines));

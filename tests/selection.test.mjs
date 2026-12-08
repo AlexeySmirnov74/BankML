@@ -48,6 +48,31 @@ test('Без замеров поток остаётся неподтверждё
 test('ASR и LLM делят карту последовательно только в прототипе; в минимальном контуре считаются отдельно',()=>{
  const i=ideas.find(i=>i.id==='call-summary-quality'),r=hardwareFit(i,{perHost:1,hosts:1});assert.equal(r.llm,true);assert.equal(r.asr,true);assert.equal(r.prototype.gpu,1);assert.equal(r.minGpu,2);assert.equal(r.pilot.ok,false);
 });
+test('Для отдельного ASR доступен CPU-сценарий с проверкой скорости на своих записях',()=>{
+ const idea=ideas.find(i=>i.id==='ru-alfa-ivr-voice-routing');
+ const fit=hardwareFit(idea,{mode:'pilot',perHost:0,cpu:128,ram:256},{projectSettings:{monthly:100}});
+ assert.equal(fit.status,'conditional');
+ assert.equal(fit.minGpu,0);
+ assert.ok(fit.minCpu>=32);
+ assert.match(fit.reason,/Распознавание речи на CPU/);
+});
+test('Перенесённый замер меняет расчёт потока и сохраняет запас памяти конкретной модели',()=>{
+ const idea=ideas.find(i=>i.id==='employee-knowledge');
+ const catalogModel={key:'mistral-small-3-2-24b-instruct-2506',modelName:'Mistral Small 3.2 24B',gpu:'rtx3090',bits:4,context:8192,
+  weights:13.35,kv:1.75,runtime:2,prompt:1897.06,decode:53.15,conditions:'Замер на одной карте'};
+ const inventory={mode:'pilot',model:'catalog',context:catalogModel.context,perHost:4,hosts:12,cpu:128,ram:1024,
+  prefill:catalogModel.prompt,decode:catalogModel.decode};
+ const projectSettings={monthly:240000};
+ const reference=hardwareFit(idea,inventory,{projectSettings});
+ const fit=hardwareFit(idea,inventory,{projectSettings,catalogModel});
+ assert.equal(fit.monthly,240000);
+ assert.equal(fit.mem.weights,13.35);
+ assert.equal(fit.publishedRate,true);
+ assert.equal(fit.measured,false);
+ assert.ok(fit.minGpu>reference.minGpu);
+ assert.match(fit.reason,/Mistral Small 3.2 24B.+Проверьте скорость/);
+ assert.notEqual(hardwareFit(idea,{...inventory,gpu:'rtx4090'},{projectSettings,catalogModel}).publishedRate,true);
+});
 test('Оценки на каждой GPU конечны, а роль ИИ указана для каждого проекта',()=>{
  for(const i of ideas){assert.ok(i.guide.aiRole.component&&i.guide.aiRole.input&&i.guide.aiRole.output);for(const g of gpuCards){const r=hardwareFit(i,{gpu:g.id});for(const n of[r.minGpu,r.minCpu,r.minRam,r.mem.perGpu])assert.ok(Number.isFinite(n)&&n>=0);assert.ok(!r.production.ok||r.recommendedHosts>=2);}}
  const h=normalizeHardware({perHost:-2,hosts:1e9,ram:'bad',model:'unknown'});

@@ -32,6 +32,16 @@ export function normalizeEconomics(raw={},idea={}){
  baselineFP:bound(raw.baselineFP,0,0,1000),baselineFN:bound(raw.baselineFN,0,0,1000),modelFP:bound(raw.modelFP,0,0,1000),modelFN:bound(raw.modelFN,0,0,1000),
  costFP:bound(raw.costFP,0,0,1e9),costFN:bound(raw.costFN,0,0,1e9),caughtFP:bound(raw.caughtFP,0,0,1),caughtFN:bound(raw.caughtFN,0,0,1)
 }}
+
+export function monetaryEffectStatus({ settings, economics }) {
+ if (!economics) return 'unassessed';
+ if (!economics.valid) return 'invalid';
+ const estimatesPayroll = settings.effectMode === 'cash' && settings.realizationRate > 0;
+ const estimatesDirectImpact = settings.impactEnabled && !economics.overlapBlocked;
+ if (estimatesPayroll || estimatesDirectImpact || settings.errorEnabled) return 'assessed';
+ return 'unassessed';
+}
+
 const rampUpMonths=3;
 function accruedBenefitMonths(activeMonths){
  const rampMonths=Math.min(activeMonths,rampUpMonths);

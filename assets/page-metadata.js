@@ -1,5 +1,6 @@
 import { pageTitles } from './pages.js';
 import { bankPagePath, casesByBank } from './bank-directory.js';
+import { directoryPageBounds, directoryPath } from './catalog-pagination.js';
 
 export const siteOrigin = 'https://bankml.ru';
 export const siteName = 'BankML';
@@ -44,11 +45,14 @@ function socialImage(file, version) {
   return `${siteOrigin}/assets/social/${version ? `${version}/` : ''}${file}.png`;
 }
 
-export function publicPageMetadata(page, version) {
+export function publicPageMetadata(page, version, directoryPage = 1) {
   if (!Object.hasOwn(descriptions, page) || !Object.hasOwn(pageTitles, page)) throw Error('Missing metadata for ' + page);
-  const name = pageTitles[page];
+  const paginated = page === 'scenarios' && directoryPage > 1;
+  const name = paginated ? `${pageTitles[page]} · Страница ${directoryPage}` : pageTitles[page];
   return {
-    name, title: page === 'home' ? 'BankML — практический справочник по ИИ для банков' : `${name} · ${siteName}`, description: descriptions[page], url: publicPageUrl(page),
+    name, title: page === 'home' ? 'BankML — практический справочник по ИИ для банков' : `${name} · ${siteName}`,
+    description: paginated ? `${descriptions[page]} Страница ${directoryPage}.` : descriptions[page],
+    url: paginated ? siteOrigin + directoryPath({}, directoryPage) : publicPageUrl(page),
     image: socialImage(page === 'home' ? 'bankml' : `page-${page}`, version), imageAlt: name, type: 'website'
   };
 }
@@ -90,7 +94,7 @@ export function socialMetadata({ title, description, url, image, imageAlt, type 
   };
 }
 
-export function structuredPageData(metadata, { page, project, bank, ideas = [] } = {}) {
+export function structuredPageData(metadata, { page, project, bank, ideas = [], directoryPage = 1 } = {}) {
   const { url, name, description, image, imageAlt } = metadata;
   const pageNode = {
     '@type': collectionPages.has(page) ? 'CollectionPage' : 'WebPage', '@id': `${url}#webpage`, url,
@@ -103,10 +107,11 @@ export function structuredPageData(metadata, { page, project, bank, ideas = [] }
   });
   if (page === 'scenarios' || page === 'ideas' || page === 'bank') {
     const entries = page === 'bank' ? casesByBank(ideas, bank) : page === 'ideas' ? ideas.filter(idea => !idea.implementation) : ideas;
+    const { start, end } = page === 'scenarios' ? directoryPageBounds(entries.length, directoryPage) : { start: 0, end: entries.length };
     pageNode.mainEntity = {
       '@type': 'ItemList', numberOfItems: entries.length,
-      itemListElement: entries.map((idea, index) => ({
-        '@type': 'ListItem', position: index + 1, name: idea.title, item: projectPageUrl(idea.id)
+      itemListElement: entries.slice(start, end).map((idea, index) => ({
+        '@type': 'ListItem', position: start + index + 1, name: idea.title, item: projectPageUrl(idea.id)
       }))
     };
   }
