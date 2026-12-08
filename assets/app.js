@@ -157,7 +157,11 @@ function tree(){
  $('#compare-badge').textContent=state.compare.length;
 }
 function render(){
- if(!state.ideas.length)return;const workspace=$('#workspace'),scroll=workspace.scrollTop,focus=document.activeElement?.id,selection=document.activeElement?.selectionStart,open=[...workspace.querySelectorAll('details[open]')].map(x=>[...x.classList].map(CSS.escape).join('.')).filter(Boolean);
+ if(!state.ideas.length)return;
+ const workspace=$('#workspace');
+ // Keep the pre-rendered project visible until its specification is ready.
+ if(state.view==='catalog'&&!demo()&&!state.demoError&&workspace.querySelector('.project-heading')?.dataset.projectId===state.id)return;
+ const scroll=workspace.scrollTop,focus=document.activeElement?.id,selection=document.activeElement?.selectionStart,open=[...workspace.querySelectorAll('details[open]')].map(x=>[...x.classList].map(CSS.escape).join('.')).filter(Boolean);
  closeTerm(false);document.body.classList.toggle('home-mode',[...publicPages,'bank','portfolio','wizard','print'].includes(state.view));
  document.querySelectorAll('.topnav [data-page],.topnav [data-view]').forEach(x=>{const active=x.dataset.page===state.view||x.dataset.page==='home'&&state.view==='catalog'||x.dataset.view===state.view;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
  if(state.view==='home')workspace.innerHTML=homeView(state.ideas,state,searchIndex,version);

@@ -1,0 +1,51 @@
+import { readdir, readFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validateProjectContracts } from './project-contracts.mjs';
+
+function summarize(files) {
+  const limit = 10;
+  return files.slice(0, limit).join(', ') + (files.length > limit ? ` (+${files.length - limit} more)` : '');
+}
+
+export async function validateReleaseProjects(distDirectory, ideas) {
+  const expected = new Set(ideas.map(({ id }) => `${id}.json`));
+  if (!expected.size || expected.size !== ideas.length) throw Error('Expected a non-empty catalogue with unique project IDs');
+
+  const projectDirectory = join(distDirectory, 'data', 'projects');
+  const entries = await readdir(projectDirectory, { withFileTypes: true });
+  const actual = new Set(entries.filter(entry => entry.isFile()).map(entry => entry.name));
+  const missing = [...expected].filter(name => !actual.has(name));
+  const unexpected = entries.filter(({ name }) => /\.json$/i.test(name) && !expected.has(name)).map(({ name }) => name).sort();
+  if (missing.length || unexpected.length) {
+    const differences = [];
+    if (missing.length) differences.push(`missing: ${summarize(missing)}`);
+    if (unexpected.length) differences.push(`unexpected: ${summarize(unexpected)}`);
+    throw Error(`Release project files differ from the catalogue (${differences.join('; ')})`);
+  }
+
+  const contracts = [];
+  for (const { id } of ideas) {
+    let payload;
+    try {
+      payload = JSON.parse(await readFile(join(projectDirectory, `${id}.json`), 'utf8'));
+    } catch (cause) {
+      throw new Error(`Cannot read release project JSON: ${id}.json`, { cause });
+    }
+    if (!payload || payload.id !== id || payload.project?.id !== id
+      || !payload.project.economics || typeof payload.project.economics !== 'object' || Array.isArray(payload.project.economics)) {
+      throw Error(`Release project ID or metadata mismatch: ${id}.json`);
+    }
+    const { project, ...contract } = payload;
+    contracts.push([id, contract]);
+  }
+  validateProjectContracts(ideas, Object.fromEntries(contracts));
+  return expected.size;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+  const ideas = JSON.parse(await readFile(new URL('../data/ideas.json', import.meta.url), 'utf8'));
+  const count = await validateReleaseProjects(dist, ideas);
+  console.log(`Проверены файлы ${count} проектов в dist/data/projects.`);
+}

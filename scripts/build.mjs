@@ -1,5 +1,6 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
 import{projectEditorial}from'./project-editorial.mjs';
+import{validateReleaseProjects}from'./release-projects.mjs';
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';
 import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
@@ -106,4 +107,5 @@ for(const bank of banks){
 await writeFile('dist/404.html',htmlFor(null,'notFound'));
 await writeFile('dist/sitemap.xml',sitemapXml(publicNames,ideas,banks));
 await writeFile('dist/data/build-info.json',JSON.stringify({brand:'BankML',release:'2.0.0',contentVersion,projects:report.projects,bankCases,conferenceCases,videoCases,source:'REG.RU / Apache / dist',schemaVersion:1})+'\n');
+await validateReleaseProjects(dist, sourceIdeas);
 console.log(`Built dist only: ${report.projects} static guides and project chunks, ${bankCases} bank cases (${conferenceCases} from conferences, ${videoCases} with recordings), lazy full-text index and PNG previews.`);

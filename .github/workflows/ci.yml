@@ -25,6 +25,8 @@ jobs:
       - run: npm run build
       - run: npm run test:unit
       - run: npm run test:browser
+      - name: Validate release project files
+        run: npm run validate:release
       - name: Confirm build did not mutate source
         run: git diff --exit-code
       - uses: actions/upload-artifact@v5

@@ -1,4 +1,54 @@
 import { expect, test } from '@playwright/test';
+import { discoveryPublished } from '../../assets/discovery-published.js';
+
+async function whileLoadingSpecification(page, project, verify) {
+  const isSpecification = url => url.pathname === `/data/projects/${project}.json`;
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route(isSpecification, async route => {
+    await hold;
+    await route.continue();
+  });
+
+  try {
+    await Promise.all([
+      page.waitForRequest(request => isSpecification(new URL(request.url()))),
+      page.goto(`/projects/${project}/?tab=data`, { waitUntil: 'commit' }),
+    ]);
+    await verify();
+  } finally {
+    release();
+  }
+  await page.locator('body[data-ready=true]').waitFor();
+}
+
+for (const [project, metric] of Object.entries(discoveryPublished)) {
+  test(`Результат из публикации остаётся при загрузке и смене вкладки ${project}`, async ({ page }) => {
+    const summary = page.locator('.implementation-card .discovery-published');
+    const verifySummary = async () => {
+      await expect(summary).toBeVisible();
+      await expect(summary.locator('p')).toHaveText([metric.text, metric.context]);
+    };
+
+    await whileLoadingSpecification(page, project, verifySummary);
+    await expect(page.locator('.content-tabs [data-tab=data]')).toHaveAttribute('aria-current', 'page');
+    await verifySummary();
+
+    for (const tab of ['quality', 'overview', 'data']) {
+      await page.locator(`.content-tabs [data-tab=${tab}]`).click();
+      await verifySummary();
+    }
+  });
+}
+
+test('Обычная карточка сохраняет описание проекта до загрузки спецификации', async ({ page }) => {
+  await whileLoadingSpecification(page, 'employee-knowledge', async () => {
+    await expect(page.locator('.project-heading h1')).toHaveText('База знаний для сотрудников');
+    await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');
+  });
+  await expect(page.locator('.content-tabs [data-tab=data]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.demo-stage').first()).toBeVisible();
+});
 
 test('Карточка АТБ показывает поля входа и первоисточник внедрения', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
