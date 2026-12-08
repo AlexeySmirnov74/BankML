@@ -10,8 +10,7 @@ export const metricKinds = {
 };
 
 export function projectDiscovery(idea, demo) {
-  const example = discoveryExamples[idea.id];
-  const profile = example || discoveryProfile(idea, demo);
+  const profile = discoveryExamples[idea.id] || discoveryProfile(idea, demo);
   return {
     ...profile,
     primary: profile.metrics.find(metric => metric.kind === 'outcome'),

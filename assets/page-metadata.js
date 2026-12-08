@@ -5,16 +5,17 @@ export const siteOrigin = 'https://bankml.ru';
 export const siteName = 'BankML';
 const language = 'ru-RU';
 const siteId = `${siteOrigin}/#website`;
-const collectionPages = new Set(['scenarios', 'banks', 'bank', 'models', 'changes']);
+const collectionPages = new Set(['scenarios', 'ideas', 'banks', 'bank', 'models', 'changes']);
 
 const descriptions = {
-  home: 'Практический справочник ИИ для банков. Разборы процессов с примерами данных, планом запуска, подбором оборудования и оценкой затрат.',
+  home: 'Практический справочник ИИ для банков. Разборы процессов со структурой данных, планом запуска, подбором оборудования и оценкой затрат.',
   scenarios: 'Каталог ИИ-проектов для банков. Найдите процесс по задаче, типу данных или технологии и посмотрите, какие данные и ресурсы нужны для запуска.',
+  ideas: 'Идеи ИИ-проектов BankML. Структура данных, подходы к автоматизации и план пилота для банковских процессов.',
   banks: 'Кейсы применения ИИ в российских банках. Найдите банк, откройте первичную публикацию и посмотрите разбор похожего проекта.',
   glossary: 'Словарь терминов банковских ИИ-проектов. Простые определения FTE, TCO, GPU, RAG, метрик качества и других понятий справочника.',
   hardware: 'Подберите банковские ИИ-проекты под имеющиеся видеокарты, процессоры, память и серверы. Сравните требования для прототипа, пилота и эксплуатации.',
   models: 'Справочник языковых моделей с доступными весами. Оцените, какие LLM помещаются на ваши GPU при выбранном формате весов, контексте и параллельности.',
-  start: 'Пять шагов от выбора банковского процесса до требований к ИИ-проекту. Примеры данных, подбор ресурсов, расчёт бюджета и критерии приёмки.',
+  start: 'Пять шагов от выбора банковского процесса до требований к ИИ-проекту. Структура данных, подбор ресурсов, расчёт бюджета и критерии приёмки.',
   method: 'Методика BankML. Как рассчитываются оборудование, ФОТ и TCO, откуда взяты исходные сведения и какие допущения уточнить перед пилотом.',
   changes: 'История обновлений справочника BankML. Изменения в каталоге банковских кейсов, поиске, подборе ресурсов и расчётах.'
 };
@@ -100,8 +101,8 @@ export function structuredPageData(metadata, { page, project, bank, ideas = [] }
     '@type': 'WebSite', '@id': siteId, url, name: siteName, alternateName: 'Практический справочник для банков',
     description, inLanguage: language
   });
-  if (page === 'scenarios' || page === 'bank') {
-    const entries = page === 'bank' ? casesByBank(ideas, bank) : ideas;
+  if (page === 'scenarios' || page === 'ideas' || page === 'bank') {
+    const entries = page === 'bank' ? casesByBank(ideas, bank) : page === 'ideas' ? ideas.filter(idea => !idea.implementation) : ideas;
     pageNode.mainEntity = {
       '@type': 'ItemList', numberOfItems: entries.length,
       itemListElement: entries.map((idea, index) => ({

@@ -1,29 +1,28 @@
 import{mkdir,cp,writeFile,readFile,rm,readdir}from'node:fs/promises';import{resolve,dirname,basename}from'node:path';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
+import{projectEditorial}from'./project-editorial.mjs';
 import{validateContent}from'./validate-content.mjs';import{ensureSocialPreviews}from'./social-previews.mjs';import{guideFor,searchEntry}from'./guide-content.mjs';
 import{catalogView,methodView}from'../assets/views.js';import{homeView,changesView}from'../assets/handbook.js';import{estimate}from'../assets/model.js';
-import{directoryView,banksView,bankView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
+import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats}from'../assets/pages.js';import{glossaryView}from'../assets/glossary.js';import{hardwareView,initialHardware}from'../assets/hardware.js';
 import{bankPagePath,validateBankDirectory}from'../assets/bank-directory.js';
 import{projectPictograms}from'./project-pictograms.mjs';
 import{llmView}from'../assets/llm-view.js';
 import{bankPageMetadata,notFoundMetadata,projectPageMetadata,publicPageMetadata}from'../assets/page-metadata.js';
 import{renderPageHead,sitemapXml}from'./site-seo.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
-const sourceIdeas=await read('data/ideas.json'),sourceDemos=await read('data/demos.json'),salary=await read('data/salaries.json');
+const sourceIdeas=await read('data/ideas.json'),contracts=await read('data/project-contracts.json'),salary=await read('data/salaries.json');
 const llmCatalog=await read('data/llm-catalog.json');
 const {caseCount:bankCases,conferenceCount:conferenceCases,videoCount:videoCases,banks}=catalogStats(sourceIdeas);
 validateBankDirectory(banks);
-const report=await validateContent();
+const report=await validateContent(sourceIdeas,contracts);
 const {sprite,version:spriteVersion,thumbnails,files:thumbnailFiles}=projectPictograms(sourceIdeas,await read('data/project-thumbnails.json'));
-const demos=[];
-for(const demo of sourceDemos){
- const {desktop,mobile}=demo.diagram;
- const files=await Promise.all([readFile(desktop),readFile(mobile)]);
- const version=createHash('sha256').update(files[0]).update(files[1]).digest('hex').slice(0,12);
- demos.push({...demo,diagram:{...demo.diagram,version}});
-}
 let health={};try{health=await read('.local/source-health.json')}catch{}
-const ideas=sourceIdeas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id)),thumbnail:thumbnails.get(i.id),...(health.results?.find(s=>s.url===i.implementation?.sourceUrl)?{sourceHealth:health.results.find(s=>s.url===i.implementation.sourceUrl)}:{})}));
-const searchIndex=ideas.map(i=>searchEntry(i,demos.find(d=>d.id===i.id),i.guide));
+const sourceHealth=new Map((health.results||[]).map(result=>[result.url,result]));
+const ideas=sourceIdeas.map(source=>{
+ const contract=contracts[source.id],idea=projectEditorial(source,contract);
+ const health=sourceHealth.get(idea.implementation?.sourceUrl);
+ return {...idea,guide:guideFor(idea,contract),thumbnail:thumbnails.get(idea.id),...(health?{sourceHealth:health}:{})};
+});
+const searchIndex=ideas.map(idea=>searchEntry(idea,contracts[idea.id],idea.guide));
 const sourceTemplate=(await readFile('templates/index.html','utf8')).replace(/\r\n?/g,'\n');
 const metrikaScript=sourceTemplate.match(/<!-- Yandex\.Metrika counter -->\s*<script type="text\/javascript">([\s\S]*?)<\/script>/)?.[1];
 if(!metrikaScript)throw new Error('Missing inline Yandex.Metrika counter');
@@ -31,7 +30,7 @@ const metrikaHash=`'sha256-${createHash('sha256').update(metrikaScript).digest('
 const publicIcons=['favicon.svg','favicon.ico','apple-touch-icon.png'];
 const frontendFiles=(await readdir('assets')).filter(f=>/\.(js|css|svg)$/.test(f)&&!publicIcons.includes(f)).sort();
 const fontFiles=(await readdir('assets/fonts')).sort().map(f=>'fonts/'+f);
-const hash=createHash('sha256');hash.update(JSON.stringify([ideas,demos,salary,searchIndex,sourceTemplate,llmCatalog]));
+const hash=createHash('sha256');hash.update(JSON.stringify([ideas,contracts,salary,searchIndex,sourceTemplate,llmCatalog]));
 for(const file of new Set([...frontendFiles,...fontFiles,...publicIcons])){
  hash.update(file);
  hash.update(await readFile('assets/'+file));
@@ -44,13 +43,12 @@ const template=sourceTemplate
  .replace('<head>',`<head>\n<meta name="bankml-version" content="${contentVersion}">`);
 const root=resolve(fileURLToPath(new URL('../',import.meta.url))),dist=resolve(root,'dist');if(dirname(dist)!==root||basename(dist)!=='dist')throw Error('Unsafe output');
 // dist is the only publishable output. Source files are never mutated by a build.
-await rm(dist,{recursive:true,force:true});await mkdir('dist/data/demos',{recursive:true});
+await rm(dist,{recursive:true,force:true});await mkdir('dist/data/projects',{recursive:true});
 // One versioned directory keeps the complete ES module graph and styles in sync.
 await mkdir('dist/'+releasePath,{recursive:true});
 for(const file of frontendFiles)await cp('assets/'+file,'dist/'+releasePath+'/'+file);
 for(const file of publicIcons)await cp('assets/'+file,'dist/'+file);
 await cp('assets/fonts','dist/'+releasePath+'/fonts',{recursive:true});
-await cp('assets/processes','dist/assets/processes',{recursive:true});
 await mkdir('dist/assets/projects-thumbnails',{recursive:true});
 await mkdir('dist/assets/pictograms',{recursive:true});
 await writeFile(`dist/assets/pictograms/${spriteVersion}.svg`,sprite);
@@ -59,7 +57,7 @@ const apacheConfig=await readFile('hosting/.htaccess','utf8');
 await writeFile('dist/.htaccess',apacheConfig.replace('__METRIKA_SCRIPT_HASH__',metrikaHash));
 for (const name of ['robots.txt', 'yandex_f6809faba84c401e.html']) await cp(`hosting/${name}`, `dist/${name}`);
 for(const name of['salaries.json','ideas.schema.json','llm-catalog.json'])await cp('data/'+name,'dist/data/'+name);
-for(const d of demos)await writeFile(`dist/data/demos/${d.id}.json`,JSON.stringify({...d,project:ideas.find(i=>i.id===d.id)})+'\n');
+for(const idea of ideas)await writeFile(`dist/data/projects/${idea.id}.json`,JSON.stringify({...contracts[idea.id],project:idea})+'\n');
 const catalog=ideas.map(i=>({id:i.id,title:i.title,summary:i.summary,category:i.category,teamProfile:i.teamProfile,guide:i.guide,workload:i.workload,thumbnail:i.thumbnail,departments:i.departments.map(d=>({name:d.name})),...(i.implementation?{implementation:i.implementation}:{})}));
 await writeFile('dist/data/catalog.json',JSON.stringify(catalog)+'\n');
 await writeFile('dist/data/search-index.json',JSON.stringify(searchIndex)+'\n');
@@ -70,6 +68,7 @@ const publicBody={
  home:()=>homeView(catalog,{limit:24},[],contentVersion),
  scenarios:()=>directoryView(catalog),
  banks:()=>banksView(catalog),
+ ideas:()=>ideasView(catalog),
  glossary:()=>glossaryView(),
  hardware:()=>hardwareView(catalog),
  models:()=>llmView(initialHardware(),{...llmCatalog,example:true}),
@@ -91,8 +90,7 @@ function htmlFor(i,page=i?'project':'home',bank){
   .replaceAll(/<a class="nav-button" ([^>]*data-page="([^"]+)")>/g,(_,attrs,navPage)=>
    navPage===navSection?`<a class="nav-button active" aria-current="page" ${attrs}>`:`<a class="nav-button" ${attrs}>`);
  if(!i)html=html.replace('<body>','<body class="home-mode">');
- const demo=i&&demos.find(d=>d.id===i.id);
- const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary,ideas:catalog},demo):bank?bankView(catalog,bank):publicBody[page]();
+ const body=i?catalogView(i,estimate(i,salary),{compare:[],tab:'overview',salary,ideas:catalog},contracts[i.id]):bank?bankView(catalog,bank):publicBody[page]();
  html=html.replace(/<main id="workspace"[^>]*>[\s\S]*?<\/main>/,()=>`<main id="workspace" class="workspace" tabindex="-1">${body}${siteFooter({interactive:!unavailable})}</main>`);
  html=html.replace(/(<span id="idea-count" class="micro">)\d*(<\/span>)/,(_,start,end)=>start+catalog.length+end);
  return html;

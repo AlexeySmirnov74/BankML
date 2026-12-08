@@ -15,48 +15,54 @@ const profiles={
  'Управление моделями':{task:'Провести операцию',data:['Модели','Отчёты проверок'],tech:['MLOps'],weeks:[8,14],blocker:'Нет реестра версий, воспроизводимого эталона и испытанного отката.'}
 };
 export const taskNames=[...new Set(Object.values(profiles).map(p=>p.task))];
-function aiRoleFor(i,d,input){
- const analog=analogApproaches[d.analogApproach];
- if(analog)return{component:analog.component,status:'model',action:analog.candidate,input:input.title,
-  output:d.artifacts.find(a=>a.id===d.result).title,deterministic:analog.baseline,human:d.technical.automation,
-  boundary:analog.sizingNote||'Подход описывает проверяемый проектный аналог. Факт использования опубликованного решения не подтверждает качество модели этого примера.',
+function aiRoleFor(i,contract,input,output){
+ const analog=analogApproaches[contract.analogApproach],{automation,modelPlan}=contract.technical;
+ if(analog)return{component:analog.component,status:'model',action:modelPlan.candidate||analog.candidate,input:input.title,
+  output,deterministic:modelPlan.baseline||analog.baseline,human:automation,
+  boundary:analog.sizingNote||'Подход к проектированию. Работу модели оценить на независимой выборке владельца процесса.',
   ...(analog.sizingNote?{sizingNote:analog.sizingNote}:{})};
  const llm=i.workload.llmShare>0,asr=i.workload.kind==='audio',ocr=i.workload.ocrShare>0;
- const component=asr?(llm?'ASR и языковая модель':'ASR и профильный классификатор'):llm?(d.family==='Поиск и ответы'?'Поиск и языковая модель':'Языковая модель'+(ocr?' и OCR':'')):d.family.startsWith('ML')?'Модель машинного обучения':d.family==='Прогноз и аналитика'?'Модель прогноза':ocr?'Распознавание документа':'Аналитический baseline';
+ const family=contract.family;
+ const component=asr?(llm?'ASR и языковая модель':'ASR и профильный классификатор'):llm?(family==='Поиск и ответы'?'Поиск и языковая модель':'Языковая модель'+(ocr?' и OCR':'')):family.startsWith('ML')?'Модель машинного обучения':family==='Прогноз и аналитика'?'Модель прогноза':ocr?'Распознавание документа':'Аналитический baseline';
  const context=component==='Аналитический baseline';
- return{component,status:context?'context':'model',action:context?'В учебном примере показано воспроизводимое сравнение таблиц. Публикация связывает продукт с ИИ и большими данными; отдельная ИИ-модель этого примера не специфицирована.':d.technical.modelPlan.task,
- input:input.title,output:d.artifacts.find(a=>a.id===d.result)?.title||d.outcome,
+ return{component,status:context?'context':'model',action:context?'Сравнить показатели по одинаковым периодам, единицам и правилам отбора.':modelPlan.task,
+ input:input.title,output,
  deterministic:i.discovery_nogo.baseline_alternative,
- human:d.technical.automation,
- boundary:context?'Используйте этот материал как базу сравнения. Расчёт GPU и качества отдельной ИИ-модели потребует её спецификации.':'Выбор модели — предложение для проверки на данных процесса. Качество и экономический эффект не подтверждаются самим наличием модели.'};
+ human:automation,
+ boundary:context?'Базовый способ сравнения. Для оценки отдельной модели нужны её спецификация и замеры.':'Модель и критерии приёмки согласовать с владельцем процесса до пилота.'};
 }
-export function guideFor(i,d){
- const p=profiles[d.family];if(!p)throw Error('Unknown guide family: '+d.family);
- const analog=analogApproaches[d.analogApproach];
+export function guideFor(i,contract){
+ const {family,analogApproach,artifacts,technical}=contract;
+ const p=profiles[family];if(!p)throw Error('Unknown guide family: '+family);
+ const analog=analogApproaches[analogApproach];
  const tech=[...(analog?.technologies||p.tech)];if(i.workload.llmShare>0&&!tech.includes('RAG')&&!tech.includes('LLM'))tech.push('LLM');if(i.workload.ocrShare>0&&!tech.includes('OCR'))tech.push('OCR');if(/graph|network|mule/.test(i.id))tech.push('Графы');
- const topics=[];if(/kyc|aml|mule|tax-account/.test(i.id))topics.push('Финмониторинг');if(i.workload.kind==='audio')topics.push('Голосовые данные');if(/credit|loan|underwriting|scoring/.test(i.id))topics.push('Кредитные решения');if(d.family==='Поиск и ответы')topics.push('Доступ к документам');if(/client|customer|payment|transaction|fraud|card/.test(i.id))topics.push('Данные клиентов');
- const input=d.artifacts.find(a=>a.id===d.technical.inputContract)||d.artifacts[0];
- return{family:d.family,task:p.task,dataKinds:d.analogApproach==='vision'?['Изображения','Разметка']:d.analogApproach==='forecast'?['Временные ряды','Справочники']:p.data,technologies:tech,topics,aiRole:aiRoleFor(i,d,input),pilotWeeks:/graph|network|mule/.test(i.id)?[10,16]:p.weeks,blocker:p.blocker,
-  firstStep:`Назначить владельца процесса «${d.title}» и разобрать пример «${input.title}» на разрешённых исторических данных.`,
-  inputTitle:input.title,resultTitle:d.artifacts.find(a=>a.id===d.result)?.title||d.outcome,
+ const topics=[];if(/kyc|aml|mule|tax-account/.test(i.id))topics.push('Финмониторинг');if(i.workload.kind==='audio')topics.push('Голосовые данные');if(/credit|loan|underwriting|scoring/.test(i.id))topics.push('Кредитные решения');if(family==='Поиск и ответы')topics.push('Доступ к документам');if(/client|customer|payment|transaction|fraud|card/.test(i.id))topics.push('Данные клиентов');
+ const input=artifacts.find(a=>a.id===technical.inputContract)||artifacts[0];
+ const resultTitle=artifacts.find(a=>a.id===contract.result)?.title||contract.outcome;
+ return{family,task:p.task,dataKinds:analogApproach==='vision'?['Изображения','Разметка']:analogApproach==='forecast'?['Временные ряды','Справочники']:p.data,technologies:tech,topics,aiRole:aiRoleFor(i,contract,input,resultTitle),pilotWeeks:/graph|network|mule/.test(i.id)?[10,16]:p.weeks,blocker:p.blocker,
+  firstStep:`Назначить владельца процесса «${contract.title}». Уточнить доступ к данным «${input.title}» и сверить состав полей.`,
+  inputTitle:input.title,resultTitle,
   rangeBasis:'Плановый диапазон для ограниченного MVP при готовых доступах. Закупки, согласования и промышленный выпуск оцениваются отдельно.',
-  readiness:[`Разрешённый источник: ${input.title}`,'Независимый эталон и правила разметки','Владелец процесса и исполнитель проверки','Baseline: время, качество, стоимость ошибки','Доступы, интеграции и разрешение ИБ','Ручной маршрут и критерии остановки']};
+  readiness:[`Разрешённый источник — ${input.title}`,'Независимый эталон и правила разметки','Владелец процесса и исполнитель проверки','Базовый способ сравнения и критерии оценки','Доступы, интеграции и разрешение ИБ','Ручной маршрут и критерии остановки']};
 }
 const plain=v=>typeof v==='string'?v:Array.isArray(v)?v.map(plain).join(' '):v&&typeof v==='object'?Object.values(v).map(plain).join(' '):String(v??'');
-function searchableExamples(idea,demo){
- const values=new Set([plain(idea.inputs)]);
- for(const artifact of demo.artifacts){
+function searchableFields(idea,contract){
+ const values=new Set(idea.inputs.flatMap(({name,detail})=>[name,detail]));
+ for(const artifact of contract.artifacts){
   values.add(artifact.title);
-  if(artifact.kind==='text')values.add(artifact.content);
-  else for(const row of artifact.rows)for(const value of Object.values(row))values.add(plain(value));
+  for(const {key,label,description} of artifact.columns){
+   values.add(key);
+   values.add(label);
+   values.add(description);
+  }
  }
  return [...values].join(' ');
 }
-export function searchEntry(i,d,g){return{id:i.id,sections:[
+export function searchEntry(i,contract,g){return{id:i.id,sections:[
  {label:'Название и задача',tab:'overview',weight:8,text:[i.title,i.summary,i.problem,g.task,g.family,...g.technologies,...g.topics].join(' ')},
- {label:'Исходные данные',tab:'data',weight:4,text:searchableExamples(i,d)},
- {label:'Этапы и результат',tab:'data',weight:3,text:[d.context,d.outcome,...d.stages.map(s=>[s.title,s.description,s.check,s.exception].join(' '))].join(' ')},
- {label:'Качество и риски',tab:'quality',weight:2,text:plain(i.acceptance)+' '+plain(d.metrics)+' '+plain(d.technical.risks)+' '+g.blocker},
+ {label:'Поля и источники данных',tab:'data',weight:4,text:searchableFields(i,contract)},
+ {label:'Этапы и результат',tab:'data',weight:3,text:[contract.context,contract.outcome,...contract.stages.map(s=>[s.title,s.actor,s.description,s.check,s.exception].join(' '))].join(' ')},
+ {label:'Качество и риски',tab:'quality',weight:2,text:[plain(i.acceptance),plain(contract.technical.controls),plain(contract.technical.risks),g.blocker].join(' ')},
  {label:i.implementation?.conference?'Материалы мероприятия':'Первичная публикация',tab:'overview',weight:3,text:plain(i.implementation||{})},
  {label:'Команда и технологии',tab:'economics',weight:2,text:plain(i.departments)+' '+g.technologies.join(' ')+(i.workload.kind==='audio'?' ASR транскрибация транскрипция распознавание речи расшифровка аудио':'')}
  ]};}

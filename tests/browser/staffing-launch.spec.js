@@ -229,10 +229,10 @@ test('План казначейства показывает конкретны�
   await expect(steps).toHaveCount(6);
   await expect(steps.nth(0).locator('.launch-actions')).toBeVisible();
   await steps.nth(1).locator('summary').click();
-  await expect(steps.nth(1).locator('.launch-inputs')).toContainText('2 000 разрешённых публикаций');
+  await expect(steps.nth(1).locator('.launch-inputs')).toContainText('Разрешённые рыночные публикации');
   await expect(steps.nth(1).locator('.launch-actions')).toContainText('published_at, received_at');
   await steps.nth(2).locator('summary').click();
-  await expect(steps.nth(2).locator('.launch-result')).toContainText(/0,5\s+п\.п\./);
+  await expect(steps.nth(2).locator('.launch-result')).toContainText('изменением доходности в процентных пунктах');
 
   const headings = await steps.locator('.launch-step-heading > strong').allTextContents();
   expect(headings).toHaveLength(6);
@@ -248,8 +248,9 @@ test('План казначейства показывает конкретны�
   expect(markdown).toContain('### Ручной маршрут и допуск');
   for (const title of headings) expect(markdown).toContain(title);
   expect(markdown).toContain('published_at, received_at');
-  expect(markdown).toContain('DOC-26-17');
-  expect(markdown).toMatch(/0,5\s+п\.п\./);
+  expect(markdown).toContain('ссылкой на раздел источника');
+  expect(markdown).toContain('изменением доходности в процентных пунктах');
+  expect(markdown).not.toContain('DOC-26-17');
   expect(markdown).toContain('Минимум для пилота');
   expect(markdown).toContain('Промышленная эксплуатация');
 });

@@ -2,63 +2,51 @@ import { expect, test } from '@playwright/test';
 
 const project = 'ru-absolut-risk-model-factory';
 
-async function checkTables(page, applications) {
-  const tables = await page.locator('#workspace .sample-table:visible').evaluateAll(elements =>
-    elements.map(table => ({
-      rows: table.tBodies[0].rows.length,
-      applications: [...table.querySelectorAll('td[data-field=application_id]')].map(cell => cell.textContent)
+async function checkSchemas(page, artifacts, { preview = false } = {}) {
+  const schemas = await page.locator('#workspace .artifact-table:visible').evaluateAll(tables =>
+    tables.map(table => ({
+      id: table.closest('[data-artifact]').dataset.artifact,
+      fields: [...table.querySelectorAll('tr[data-field]')].map(row => row.dataset.field)
     }))
   );
-  expect(tables.length).toBeGreaterThan(0);
-  for (const table of tables) {
-    expect(table.rows).toBe(5);
-    expect(table.applications.sort()).toEqual(applications);
+  expect(schemas.length).toBeGreaterThan(0);
+  for (const { id, fields } of schemas) {
+    const expected = artifacts.find(artifact => artifact.id === id).columns.map(column => column.key);
+    expect(fields.length, id).toBeGreaterThan(0);
+    expect(fields, id).toEqual(preview ? expected.slice(0, fields.length) : expected);
   }
-  await expect(page.locator('#workspace')).not.toContainText('DEMO');
 }
 
-test('В карточке Абсолют Банка все представления и выгрузки содержат пять учебных заявок', async ({ page, request }) => {
-  const response = await request.get(`/data/demos/${project}.json`);
+test('Карточка Абсолют Банка сохраняет поля и этапы в интерфейсе и выгрузке', async ({ page, request }) => {
+  const response = await request.get(`/data/projects/${project}.json`);
   expect(response.ok()).toBe(true);
-  const demo = await response.json();
-  const applications = demo.artifacts.find(artifact => artifact.id === 'source-data').rows.map(row => row.application_id).sort();
-  expect(new Set(applications).size).toBe(5);
+  const { artifacts } = await response.json();
+  expect(artifacts.find(artifact => artifact.id === 'source-data').columns.map(column => column.key)).toContain('application_id');
+
   await page.goto(`/projects/${project}/`);
   await page.locator('body[data-ready=true]').waitFor();
-  await expect(page.locator('.process-example-heading')).toHaveText('Учебный пример входа и результата');
-  await checkTables(page, applications);
+  await checkSchemas(page, artifacts, { preview: true });
   const preparation = page.locator('#pilot-preparation');
   await expect(preparation).toContainText('Заморозить более поздний период');
   await expect(preparation).toContainText('feature_available_at');
   await expect(preparation).toContainText('bad_90d_6m');
 
-  const base = new URL('/', page.url());
-  for (const path of [demo.diagram.desktop, demo.diagram.mobile]) {
-    const diagram = await request.get(new URL(path, base).href);
-    expect(diagram.ok()).toBe(true);
-    const svg = await diagram.text();
-    expect(svg).toContain('<svg');
-    expect(svg).not.toContain('DEMO');
-  }
-
   await page.locator('.content-tabs [data-tab=data]').click();
-  await expect(page.locator('.demo-notice')).toContainText('Сценарий и числа вымышлены');
   for (const summary of await page.locator('.stage-input > summary').all()) await summary.click();
-  await checkTables(page, applications);
-  for (const artifact of demo.artifacts) {
+  await checkSchemas(page, artifacts);
+  for (const artifact of artifacts) {
     const control = page.locator(`[data-csv=${artifact.id}]:visible`).first();
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), control.click()]);
-    expect(download.suggestedFilename()).toBe(`bankml-${project}-${artifact.id}.csv`);
+    expect(download.suggestedFilename()).toBe(`bankml-${project}-${artifact.id}-fields.csv`);
     const chunks = [];
     for await (const chunk of await download.createReadStream()) chunks.push(chunk);
-    const csv = Buffer.concat(chunks).toString('utf8');
-    expect(csv.split('\r\n'), artifact.id).toHaveLength(6);
-    expect(csv, artifact.id).not.toContain('DEMO');
-    for (const row of artifact.rows) expect(csv, artifact.id).toContain(`"${row.application_id}"`);
+    const [header, ...rows] = Buffer.concat(chunks).toString('utf8').trim().split(/\r?\n/);
+    expect(header).toBe('"Поле";"Название";"Формат";"Назначение"');
+    expect(rows.map(row => row.split(';')[0]), artifact.id).toEqual(artifact.columns.map(column => `"${column.key}"`));
   }
 
   await page.locator('.content-tabs [data-tab=quality]').click();
   await page.locator('.quality-controls > summary').click();
-  await checkTables(page, applications);
-  await expect(page.locator('.quality-metric')).toHaveCount(demo.metrics.length);
+  await checkSchemas(page, artifacts);
+  await expect(page.locator('.acceptance-plan')).toBeVisible();
 });

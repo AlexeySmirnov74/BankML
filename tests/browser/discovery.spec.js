@@ -1,20 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { discoveryExamples } from '../../assets/discovery-examples.js';
 
-for (const [id, example] of Object.entries(discoveryExamples)) {
+for (const [id, profile] of Object.entries(discoveryExamples)) {
   test(`Обзор и план проекта ${id} используют один критерий пилота`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const url = `/projects/${id}/`;
-    const main = example.metrics.find(metric => metric.kind === 'outcome');
+    const main = profile.metrics.find(metric => metric.kind === 'outcome');
     const html = await (await page.request.get(url)).text();
-    expect(html).toContain(example.heading);
+    expect(html).toContain(profile.heading);
     expect(html).not.toContain('class="before-after"');
 
     await page.goto(url);
     await page.locator('body[data-ready=true]').waitFor();
     const change = page.locator('#project-change');
-    await expect(change.getByRole('heading', { name: example.heading })).toBeVisible();
-    await expect(change.locator('.discovery-example')).toContainText(example.example);
+    await expect(change.getByRole('heading', { name: profile.heading })).toBeVisible();
+    await expect(change.locator('.discovery-verification')).toContainText(profile.verification);
+    await expect(change.getByText('Учебный пример.', { exact: true })).toHaveCount(0);
     await expect(change.locator('.discovery-check')).toContainText(main.name);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
@@ -24,14 +25,11 @@ for (const [id, example] of Object.entries(discoveryExamples)) {
     await expect(measurement).toHaveCount(1);
     await expect(measurement).toContainText(main.measure);
     await expect(measurement).toContainText(main.source);
-    const learning = page.locator('details.quality-example');
-    await expect(learning.locator('.quality-metric').first()).toBeHidden();
-    await learning.locator('summary').click();
-    await expect(learning.locator('.quality-metric').first()).toBeVisible();
+    await expect(page.locator('details.quality-example')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'План запуска', exact: true }).click();
-    await expect(page.locator('.discovery-steps h3')).toHaveText(example.steps.map(step => step.owner));
-    await expect(page.locator('.discovery-decision')).toContainText(example.decision);
+    await expect(page.locator('.discovery-steps h3')).toHaveText(profile.steps.map(step => step.owner));
+    await expect(page.locator('.discovery-decision')).toContainText(profile.decision);
     await expect(page.locator('.launch-steps > li')).toHaveCount(6);
   });
 }

@@ -1,5 +1,5 @@
 import{normalizePalette,applyPalette}from'./appearance.js';
-import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,bankView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
+import{glossaryView,annotateTerms,openTerm,closeTerm,positionTerm,terms}from'./glossary.js';import{hardwareView,initialHardware,normalizeHardware,hardwareFit}from'./hardware.js';import{directoryView,banksView,bankView,ideasView,startView,pageTitles,siteFooter,catalogStats,quantityForm}from'./pages.js';
 import{bankFromSlug}from'./bank-directory.js';
 import{estimate,normalizeSettings,createBrief}from'./model.js';
 import{esc,icon,catalogView,compareView,methodView}from'./views.js';
@@ -163,6 +163,7 @@ function render(){
  if(state.view==='home')workspace.innerHTML=homeView(state.ideas,state,searchIndex,version);
  else if(state.view==='scenarios')workspace.innerHTML=directoryView(state.ideas,state,searchIndex);
  else if(state.view==='banks')workspace.innerHTML=banksView(state.ideas);
+ else if(state.view==='ideas')workspace.innerHTML=ideasView(state.ideas);
  else if(state.view==='bank')workspace.innerHTML=bankView(state.ideas,state.selectedBank,state);
  else if(state.view==='wizard')workspace.innerHTML=wizardView(state.ideas,state.wizard,state.hardware,{hardwareChosen});
  else if(state.view==='portfolio')workspace.innerHTML=portfolioView(currentPortfolio());
@@ -170,7 +171,7 @@ function render(){
  else if(state.view==='glossary')workspace.innerHTML=glossaryView({query:state.glossaryQuery,category:state.glossaryCategory});
  else if(state.view==='hardware')workspace.innerHTML=hardwareView(state.ideas,state.hardware,{result:state.hardwareResult,query:state.hardwareQuery,filter:state.hardwareFilter,limit:state.hardwareLimit,linkedModel:llm.catalog?.models.find(model=>model.key===llm.linked),transferredBenchmark});
  else if(state.view==='models')workspace.innerHTML=llmView(state.hardware,{...llm.catalog,settings:normalizeLlmOptions(llm.options,state.hardware),filters:llm.filters,project:llm.project,selected:llm.selected,loading:llm.loading,error:llm.error,example:!hardwareChosen});
- else if(state.view==='catalog')workspace.innerHTML=demo()?catalogView(current(),result(),state,demo()):`<div class="workspace-heading"><h1>${esc(current().title)}</h1></div><div class="empty-state large"><h2>${state.demoError?'Не удалось загрузить пример':'Загружаем данные проекта'}</h2><p>${esc(state.demoError||'Загружается только выбранная карточка.')}</p>${state.demoError?'<button class="button primary" data-retry-demo>Повторить загрузку проекта</button>':''}</div>`;
+ else if(state.view==='catalog')workspace.innerHTML=demo()?catalogView(current(),result(),state,demo()):`<div class="workspace-heading"><h1>${esc(current().title)}</h1></div><div class="empty-state large"><h2>${state.demoError?'Не удалось загрузить спецификацию':'Загружаем данные проекта'}</h2><p>${esc(state.demoError||'Загружается только выбранная карточка.')}</p>${state.demoError?'<button class="button primary" data-retry-demo>Повторить загрузку проекта</button>':''}</div>`;
  else if(state.view==='compare')workspace.innerHTML=compareView(state.compare.map(id=>loader.cache.get(id)?.project||state.ideas.find(x=>x.id===id)).filter(Boolean),result);
  else if(state.view==='changes')workspace.innerHTML=changesView(state.ideas);
  else if(state.view==='print'&&demo())workspace.innerHTML=printView(current(),demo(),result(),state,state.printFull);
@@ -302,8 +303,8 @@ document.addEventListener('click',async event=>{
  if(b.hasAttribute('data-financial-xlsx')&&demo()){
   download(buildFinancialModelXlsx(current(),result()),XLSX_MIME,financialModelFilename(state.id));return;
  }
- if(b.hasAttribute('data-demo-json')&&demo())download(JSON.stringify(demo(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-demo.json`);
- if(b.hasAttribute('data-csv')&&demo()){const a=demo().artifacts.find(a=>a.id===b.dataset.csv);if(a?.kind==='table')download(csvFor(a),'text/csv;charset=utf-8',`bankml-${state.id}-${a.id}.csv`)}
+ if(b.hasAttribute('data-demo-json')&&demo())download(JSON.stringify(demo(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-specification.json`);
+ if(b.hasAttribute('data-csv')&&demo()){const a=demo().artifacts.find(a=>a.id===b.dataset.csv);if(a?.kind==='table')download(csvFor(a),'text/csv;charset=utf-8',`bankml-${state.id}-${a.id}-fields.csv`)}
  if(b.hasAttribute('data-share')){const url=projectURL(state.id)+'#s='+encodeScenario(scenario());try{await navigator.clipboard.writeText(url);toast('Ссылка с вашими настройками скопирована. Передавайте её только вместе с разрешёнными вводными.')}catch{download(url,'text/plain;charset=utf-8',`bankml-${state.id}-link.txt`);toast('Ссылка с настройками сохранена в файл.')}}
  if(b.hasAttribute('data-scenario-export'))download(JSON.stringify(scenario(),null,2),'application/json;charset=utf-8',`bankml-${state.id}-scenario.json`);
  if(b.hasAttribute('data-scenario-import'))$('#scenario-file').click();

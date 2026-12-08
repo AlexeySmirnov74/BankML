@@ -48,14 +48,27 @@ test('Сценарное время доступно с клавиатуры, о
  await expect(before).toHaveValue('8.125');
  await expect(after).toHaveValue('2.25');
 });
-test('Первый визит загружает одно демо; повторное открытие использует кеш',async({page})=>{
- const requests=[],json=[];page.on('request',r=>{const path=new URL(r.url()).pathname;if(path.endsWith('.json'))json.push(path);if(/\/data\/demos(?:\/|\.json)/.test(path))requests.push(path)});await open(page);expect(requests).toEqual(['/data/demos/employee-knowledge.json']);expect(json.sort()).toEqual(['/data/catalog.json','/data/demos/employee-knowledge.json','/data/salaries.json']);await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});await expect(page.locator('.demo-intro')).toContainText(discoveryExamples['transaction-fraud-scoring'].heading);await page.evaluate(()=>{location.hash='employee-knowledge'});await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');expect(requests).toEqual(['/data/demos/employee-knowledge.json','/data/demos/transaction-fraud-scoring.json']);
+test('Первый визит загружает одну спецификацию, повторное открытие использует кеш',async({page})=>{
+ const requests=[],json=[];
+ page.on('request',request=>{
+  const path=new URL(request.url()).pathname;
+  if(path.endsWith('.json'))json.push(path);
+  if(path.startsWith('/data/projects/'))requests.push(path);
+ });
+ await open(page);
+ expect(requests).toEqual(['/data/projects/employee-knowledge.json']);
+ expect(json.sort()).toEqual(['/data/catalog.json','/data/projects/employee-knowledge.json','/data/salaries.json']);
+ await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});
+ await expect(page.locator('.demo-intro')).toContainText(discoveryExamples['transaction-fraud-scoring'].heading);
+ await page.evaluate(()=>{location.hash='employee-knowledge'});
+ await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');
+ expect(requests).toEqual(['/data/projects/employee-knowledge.json','/data/projects/transaction-fraud-scoring.json']);
 });
 test('Поздний ответ предыдущей карточки не заменяет выбранный проект',async({page})=>{
- await open(page);let release;const gate=new Promise(r=>{release=r});const demo=/\/data\/demos\/transaction-fraud-scoring\.json\?v=/;await page.route(demo,async route=>{await gate;await route.continue()});const pending=page.waitForRequest(demo),response=page.waitForResponse(demo);await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});await pending;await page.evaluate(()=>{location.hash='employee-knowledge'});await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');release();await(await response).finished();await page.evaluate(()=>new Promise(requestAnimationFrame));await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');
+ await open(page);let release;const gate=new Promise(r=>{release=r});const specification=/\/data\/projects\/transaction-fraud-scoring\.json\?v=/;await page.route(specification,async route=>{await gate;await route.continue()});const pending=page.waitForRequest(specification),response=page.waitForResponse(specification);await page.evaluate(()=>{location.hash='transaction-fraud-scoring'});await pending;await page.evaluate(()=>{location.hash='employee-knowledge'});await expect(page.locator('.demo-intro')).toContainText('Поиск инструкции сотрудником');release();await(await response).finished();await page.evaluate(()=>new Promise(requestAnimationFrame));await expect(page.locator('h1')).toHaveText('База знаний для сотрудников');
 });
-test('Ошибка одного демо исправляется повтором без перезагрузки каталога',async({page})=>{
- const demo=/\/data\/demos\/employee-knowledge\.json\?v=/;await page.route(demo,r=>r.abort());await open(page);await expect(page.getByRole('heading',{name:'Не удалось загрузить пример'})).toBeVisible();await page.unroute(demo);await page.locator('[data-retry-demo]').click();await expect(page.locator('.demo-intro')).toBeVisible();await expect(page.locator('#idea-count')).toHaveText(`${scenarioCount} / ${scenarioCount}`);
+test('Ошибка загрузки спецификации исправляется повтором без перезагрузки каталога',async({page})=>{
+ const specification=/\/data\/projects\/employee-knowledge\.json\?v=/;await page.route(specification,r=>r.abort());await open(page);await expect(page.getByRole('heading',{name:'Не удалось загрузить спецификацию'})).toBeVisible();await page.unroute(specification);await page.locator('[data-retry-demo]').click();await expect(page.locator('.demo-intro')).toBeVisible();await expect(page.locator('#idea-count')).toHaveText(`${scenarioCount} / ${scenarioCount}`);
 });
 test('Страница проекта работает без JS и содержит собственное PNG-превью',async({browser,request})=>{
  const context=await browser.newContext({javaScriptEnabled:false}),p=await context.newPage();await p.goto('/projects/ru-domrf-project-finance-payment-control/');await expect(p.locator('h1')).toHaveText('Банк ДОМ.РФ: контроль платежей застройщиков');await expect(p.locator('meta[property="og:title"]')).toHaveAttribute('content',/контроль платежей застройщиков/);await expect(p.locator('meta[property="og:image"]')).toHaveAttribute('content',/ru-domrf-project-finance-payment-control\.png$/);await expect(p.locator('link[rel=canonical]')).toHaveAttribute('href','https://bankml.ru/projects/ru-domrf-project-finance-payment-control/');expect((await request.get('/assets/social/ru-domrf-project-finance-payment-control.png')).headers()['content-type']).toContain('image/png');await context.close();

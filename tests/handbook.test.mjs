@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
 import{estimate}from'../assets/model.js';import{guideFor,searchEntry}from'../scripts/guide-content.mjs';import{searchCatalog}from'../assets/search.js';import{scenarioFor,validateScenario,encodeScenario,decodeScenario,parseScenario}from'../assets/scenario.js';import{inspectSource}from'../scripts/check-sources.mjs';
-const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),demos=read('data/demos.json'),salary=read('data/salaries.json'),full=ideas.map(i=>({...i,guide:guideFor(i,demos.find(d=>d.id===i.id))}));
+const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));const ideas=read('data/ideas.json'),contracts=read('data/project-contracts.json'),salary=read('data/salaries.json'),full=ideas.map(i=>({...i,guide:guideFor(i,contracts[i.id])}));
 test('Каждый сценарий публикуется со своей векторной пиктограммой',()=>{
  const catalog=read('dist/data/catalog.json');
  const spriteVersion=catalog[0].thumbnail.version;
@@ -26,8 +26,16 @@ test('Каждый сценарий публикуется со своей ве�
 test('Руководства имеют данные, первый шаг и разные сроки MVP по семейству',()=>{
  const ranges=new Set();for(const i of full){assert.ok(i.guide.task);assert.ok(i.guide.inputTitle);assert.ok(i.guide.blocker);assert.equal(i.guide.readiness.length,6);assert.ok(i.guide.pilotWeeks[0]<=i.guide.pilotWeeks[1]);ranges.add(i.guide.pilotWeeks.join('-'));const r=estimate(i,salary);assert.ok(r.settings.buildMonths>0);assert.equal(r.economics.buildGross,r.staffing.pilot.monthlyGross*r.settings.buildMonths)}assert.ok(ranges.size>=5);
 });
-test('Полнотекстовый поиск находит строки примера и комбинирует фильтры',()=>{
- const index=full.map(i=>searchEntry(i,demos.find(d=>d.id===i.id),i.guide));const rows=searchCatalog(full,'Q-26-42',{},index);assert.ok(rows.some(r=>r.idea.id==='employee-knowledge'));assert.equal(rows.find(r=>r.idea.id==='employee-knowledge').match.label,'Исходные данные');const matched=searchCatalog(full,'',{type:'production',bank:'ПСБ',data:'Документы'},index);assert.ok(matched.length>0);assert.ok(matched.every(r=>r.idea.implementation.bank==='ПСБ'&&r.idea.guide.dataKinds.includes('Документы')));assert.ok(searchCatalog(full,'вообще-не-существующий-запрос',{},index).length===0);
+test('Полнотекстовый поиск находит поля и источники, поддерживает фильтры и исключает старые записи',()=>{
+ const index=full.map(i=>searchEntry(i,contracts[i.id],i.guide));
+ const employee=searchCatalog(full,'chunk_id',{},index).find(r=>r.idea.id==='employee-knowledge');
+ assert.equal(employee?.match.label,'Поля и источники данных');
+ assert.equal(employee?.match.tab,'data');
+ assert.ok(searchCatalog(full,'Smart Engines',{bank:'Азиатско-Тихоокеанский Банк'},index).some(r=>r.idea.id==='ru-atb-loan-face-match'));
+ for(const query of ['Q-26-42','SELF-26-031','вообще-не-существующий-запрос'])assert.equal(searchCatalog(full,query,{},index).length,0,query);
+ const matched=searchCatalog(full,'',{type:'production',bank:'ПСБ',data:'Документы'},index);
+ assert.ok(matched.length>0);
+ assert.ok(matched.every(r=>r.idea.implementation.bank==='ПСБ'&&r.idea.guide.dataKinds.includes('Документы')));
 });
 test('Цена ошибки учитывает остаточные потери, долю внедрения и не дублирует прямой эффект',()=>{
  const settings={monthly:1000,employees:100,eligibleShare:1,adoption:1,errorEnabled:true,baselineFP:10,baselineFN:20,modelFP:20,modelFN:10,costFP:100,costFN:1000,caughtFP:.5,caughtFN:.5,impactEnabled:true,baselineLoss:1000000,lossReduction:.1,impactAttribution:1};const e=estimate(full[0],salary,settings).economics;assert.equal(e.baselineErrorLoss,21000);assert.equal(e.modelErrorLoss,6000);assert.equal(e.riskBenefit,15000);assert.equal(e.direct,0);assert.equal(e.overlapBlocked,true);assert.equal(e.monthlyBenefit,15000);assert.equal(estimate(full[0],salary,{...settings,independentImpact:true}).economics.direct,100000);assert.equal(estimate(full[0],salary,{...settings,adoption:0}).economics.riskBenefit,0);
@@ -48,5 +56,9 @@ test('Проверка ссылки различает отсутствие ст
  assert.equal(hiddenFromHead.status,'available');
 });
 test('Публикуется dist без общих исходных JSON и с отдельным ленивым индексом',()=>{
- assert.ok(!fs.existsSync(new URL('../dist/data/ideas.json',import.meta.url)));assert.ok(!fs.existsSync(new URL('../dist/data/demos.json',import.meta.url)));const home=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.ok(home.includes('ИИ в банковских'));assert.ok(home.includes('class="site-footer"'));assert.ok(!fs.existsSync(new URL('../dist/assets/banks',import.meta.url)));assert.deepEqual(read('dist/data/search-index.json').map(record=>record.id),ideas.map(idea=>idea.id));assert.deepEqual(read('dist/data/catalog.json').map(record=>record.id),ideas.map(idea=>idea.id));
+ for(const path of ['data/ideas.json','data/demos.json','data/demos','data/project-contracts.json','assets/processes','assets/banks'])assert.ok(!fs.existsSync(new URL('../dist/'+path,import.meta.url)),path);
+ const home=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+ assert.ok(home.includes('ИИ в банковских'));assert.ok(home.includes('class="site-footer"'));
+ assert.deepEqual(read('dist/data/search-index.json').map(record=>record.id),ideas.map(idea=>idea.id));
+ assert.deepEqual(read('dist/data/catalog.json').map(record=>record.id),ideas.map(idea=>idea.id));
 });

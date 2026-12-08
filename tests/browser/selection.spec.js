@@ -30,8 +30,20 @@ test('Термин открывается по нажатию и клавиат�
 test('Пояснения сохраняются после изменения экономики; словарь находит CapEx по apex',async({page})=>{
  await open(page,'/projects/employee-knowledge/?tab=economics');await page.locator('input[type=number][data-econ=monthly]').fill('12345');await page.locator('.economic-results [data-term=tco]').first().click();await expect(page.locator('#term-popover')).toContainText('36 месяцев');await page.keyboard.press('Escape');await page.locator('.topnav [data-page=glossary]').click();await page.locator('#glossary-search').fill('apex');await expect(page.locator('#term-capex')).toBeVisible();await expect(page.locator('#term-capex')).toContainText('Капитальные');
 });
-test('Словоформы находят проекты, найденный раздел открывается, возврат сохраняет фильтры',async({page})=>{
- await open(page,'/scenarios/');await page.locator('#directory-search').fill('транскрибация');await expect(page.locator('.scenario-row')).not.toHaveCount(0);const first=await page.locator('.scenario-row h2').allTextContents();await page.locator('#directory-search').fill('транскрибации');await expect.poll(()=>page.locator('.scenario-row h2').allTextContents()).toEqual(first);await page.locator('#directory-search').fill('Q-26-42');await page.locator('.scenario-row:has(h2 a[data-project=employee-knowledge]) a.search-match').click();await expect(page.locator('.content-tabs [data-tab=data]')).toHaveClass('active');await expect(page.locator('.demo-stage')).not.toHaveCount(0);await page.goBack();await expect(page.locator('#directory-search')).toHaveValue('Q-26-42');
+test('Словоформы находят проекты, найденное поле открывает данные, возврат сохраняет фильтры',async({page})=>{
+ await open(page,'/scenarios/');
+ const search=page.locator('#directory-search');
+ await search.fill('транскрибация');
+ await expect(page.locator('.scenario-row')).not.toHaveCount(0);
+ const first=await page.locator('.scenario-row h2').allTextContents();
+ await search.fill('транскрибации');
+ await expect.poll(()=>page.locator('.scenario-row h2').allTextContents()).toEqual(first);
+ await search.fill('document_key');
+ await page.locator('.scenario-row:has(h2 a[data-project=employee-knowledge]) a.search-match').click();
+ await expect(page.locator('.content-tabs [data-tab=data]')).toHaveClass('active');
+ await expect(page.locator('tr[data-field=document_key]').first()).toBeVisible();
+ await page.goBack();
+ await expect(search).toHaveValue('document_key');
 });
 test('Маршрут старта ведёт к данным и подбору ресурсов',async({page})=>{
  await open(page);await page.locator('.topnav [data-page=start]').click();await expect(page.locator('.start-route>li')).toHaveCount(5);await page.locator('.start-route [data-open-tab=data]').click();await expect(page.locator('.demo-stage')).not.toHaveCount(0);await page.goBack();await page.locator('.start-route [data-page=hardware]').click();await expect(page.locator('.hardware-input-card')).toBeVisible();

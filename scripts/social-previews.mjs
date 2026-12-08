@@ -6,15 +6,16 @@ const width = 1200;
 const height = 630;
 const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const publicDescriptions = {
-  home: 'Проекты банков, учебные данные, ресурсы и стоимость запуска.',
+  home: 'Кейсы банков, структура данных, ресурсы и стоимость запуска.',
   scenarios: 'Выберите проект по задаче, типу данных или банку.',
+  ideas: 'Идеи для банковских процессов, структура данных и план пилота.',
   banks: 'Найдите проекты банка и откройте публикации, на которых основаны кейсы.',
   glossary: 'Понятные объяснения терминов из карточек, расчётов и схем.',
   hardware: 'Проверьте, какие проекты можно запустить на имеющемся оборудовании.',
   models: 'Сравните размеры моделей, требования к памяти и опубликованные замеры скорости.',
   start: 'От выбора задачи и разбора исходных данных до подготовки плана пилота.',
   method: 'Как рассчитаны сроки, ресурсы, команда и стоимость проекта.',
-  changes: 'Обновления каталога, учебных примеров и инструментов.'
+  changes: 'Обновления каталога, схем данных и инструментов.'
 };
 
 function previewItems(ideas, pageTitles) {
@@ -32,7 +33,7 @@ function previewItems(ideas, pageTitles) {
       title: route === 'home' ? 'ИИ в банковских процессах' : title,
       kicker: route === 'home' ? 'Практический справочник для банков' : 'Справочник BankML',
       summary: publicDescriptions[route] || publicDescriptions.home,
-      footer: 'Открытые публикации и учебные примеры',
+      footer: route === 'ideas' ? 'Структура данных и плановые оценки' : 'Открытые публикации и планы запуска',
       metrics: metrics[route],
       type: route === 'home' ? 'home' : 'page'
     };
@@ -42,7 +43,7 @@ function previewItems(ideas, pageTitles) {
     title: idea.title,
     kicker: idea.implementation ? 'Банковский кейс' : 'Проектная идея',
     summary: idea.summary,
-    footer: [idea.category, 'Учебные данные и план запуска'].filter(Boolean).join(' · '),
+    footer: [idea.category, 'Структура данных и план запуска'].filter(Boolean).join(' · '),
     type: 'project'
   }));
   const items = [...pages, ...projects];

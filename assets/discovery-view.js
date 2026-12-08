@@ -2,17 +2,18 @@ import { safe } from './demo.js';
 import { metricKinds } from './discovery.js';
 
 export function discoveryOverview(idea, demo, discovery) {
-  const { primary, metrics } = discovery;
+  const { primary, metrics, verification } = discovery;
   const indicators = [primary, metrics.find(metric => metric.kind === 'guardrail')].filter(Boolean);
+  const current = discovery.current || (idea.implementation ? discovery.baseline : idea.problem || demo?.context || discovery.baseline);
+  const proposed = discovery.proposed || demo?.outcome || idea.guide?.aiRole?.output;
   return `<div class="demo-intro discovery-intro">
-    <h3>${safe(discovery.heading || demo.title)}</h3>
-    ${discovery.heading ? '' : `<p>${safe(demo.context)}</p>`}
+    <h3>${safe(discovery.heading || demo?.title || idea.title)}</h3>
   </div>
   <dl class="discovery-process">
-    <div><dt>Сейчас</dt><dd>${safe(discovery.current || idea.problem)}</dd></div>
-    <div><dt>После изменения</dt><dd>${safe(discovery.proposed || demo.outcome)}</dd></div>
+    <div><dt>Базовый процесс</dt><dd>${safe(current)}</dd></div>
+    ${proposed ? `<div><dt>Предлагаемый процесс</dt><dd>${safe(proposed)}</dd></div>` : ''}
   </dl>
-  ${discovery.example ? `<p class="discovery-example"><strong>Учебный пример.</strong> ${safe(discovery.example)}</p>` : ''}
+  ${verification ? `<p class="discovery-verification"><strong>Что проверить в результате.</strong> ${safe(verification)}</p>` : ''}
   <div class="discovery-check">
     <h3>Что проверить на пилоте</h3>
     <ul>${indicators.map(({kind, name}) => `<li><span>${metricKinds[kind]}</span><strong>${safe(name)}</strong></li>`).join('')}</ul>

@@ -1,53 +1,157 @@
-export const safe=value=>String(value??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const block=(title,body,cls='')=>`<section class="content-card ${cls}"><h2>${safe(title)}</h2>${body}</section>`;
-const note='<p class="demo-notice"><strong>Демонстрационные данные.</strong> Сценарий и числа вымышлены. Модели и банковские системы здесь не запускаются.</p>';
-const value=v=>typeof v==='boolean'?(v?'Да':'Нет'):typeof v==='object'&&v!==null?JSON.stringify(v):String(v??'—');
-export function artifactSchema(a){
- const properties=Object.fromEntries(a.columns.map(c=>{const types=c.type.split(' | '),p={type:types.length===1?types[0]:types,description:c.description};if(types.length===1&&types[0]==='string'){p.maxLength=['text','answer','question','reason'].includes(c.key)?8000:1000;if(['id','client_id','operation_id'].includes(c.key))p.minLength=1;if(/^(date|.*_date|.*_as_of)$/.test(c.key)&&a.rows.every(r=>!r[c.key]||/^\d{4}-\d{2}-\d{2}$/.test(r[c.key])))p.format='date'}if(c.key==='score'&&types[0]==='number'){p.minimum=0;p.maximum=1}if(['label','category','split'].includes(c.key))p.enum=[...new Set(a.rows.map(r=>r[c.key]).filter(v=>v!==undefined))];return [c.key,p]}));
- return {$schema:'https://json-schema.org/draft/2020-12/schema',title:a.title,type:'object',additionalProperties:false,required:a.columns.filter(c=>a.rows.every(r=>Object.hasOwn(r,c.key))).map(c=>c.key),properties};
+export const safe = value => String(value ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const block = (title, body, cls = '') => `<section class="content-card ${cls}"><h2>${safe(title)}</h2>${body}</section>`;
+const items = lines => `<ul class="detail-list">${lines.map(line => `<li>${safe(line)}</li>`).join('')}</ul>`;
+const pair = (label, text) => `<div><dt>${safe(label)}</dt><dd>${safe(text)}</dd></div>`;
+const downloadSpecification = '<button type="button" class="button secondary" data-demo-json>Скачать спецификацию проекта (JSON)</button>';
+
+export function artifactSchema(artifact) {
+  const properties = Object.fromEntries(artifact.columns.map(({key, type, description}) => {
+    const types = type.trim().split(/\s*\|\s*/u);
+    return [key, {type: types.length === 1 ? types[0] : types, description}];
+  }));
+  return {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    title: artifact.title,
+    type: 'object',
+    additionalProperties: false,
+    properties
+  };
 }
-export function artifactView(d,a,{limit=5,schema=false}={}){
- if(!a)return '<p>Набор не найден.</p>';
- if(a.kind==='text')return `<article class="demo-artifact"><div class="artifact-heading"><h3>${safe(a.title)}</h3></div><pre class="sample-text">${safe(a.content)}</pre></article>`;
- return `<article class="demo-artifact" data-artifact="${safe(a.id)}"><div class="artifact-heading"><h3>${safe(a.title)}</h3><button class="text-button" data-csv="${safe(a.id)}">Скачать CSV</button></div>${a.note?`<p class="artifact-note">${safe(a.note)}</p>`:''}<div class="table-scroll" tabindex="0" role="region" aria-label="${safe(a.title)}"><table class="sample-table"><thead><tr>${a.columns.map(c=>`<th scope="col" data-field="${safe(c.key)}">${safe(c.label)}<code>${safe(c.key)} · ${safe(c.type)}</code></th>`).join('')}</tr></thead><tbody>${a.rows.slice(0,limit).map(r=>`<tr>${a.columns.map(c=>`<td data-field="${safe(c.key)}">${safe(value(r[c.key]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${a.rows.length>limit?`<p class="artifact-note">Показано ${limit} из ${a.rows.length} строк. В CSV — полный набор.</p>`:''}${schema?`<details class="schema-details"><summary>Схема полей и типы</summary><pre>${safe(JSON.stringify(artifactSchema(a),null,2))}</pre></details>`:''}</article>`;
-}
-export function processSequence(d){
- const titles=new Map(d.artifacts.map(artifact=>[artifact.id,artifact.title]));
- return `<ol class="process-sequence" role="list" aria-label="Последовательность обработки">
-   ${d.stages.map((stage,index)=>`<li class="process-step">
-    <span class="process-step-number" aria-hidden="true">${index+1}</span>
-    <div class="process-step-action">
-     <h3>${safe(stage.title)}</h3>
-     <p class="process-step-actor">${safe(stage.actor)}</p>
-     <p class="process-step-description">${safe(stage.description)}</p>
+
+export function artifactView(_project, artifact, {limit, schema = false} = {}) {
+  if (!artifact) return '<p>Описание данных недоступно.</p>';
+  const fields = artifact.columns;
+  const shown = limit === undefined ? fields : fields.slice(0, limit);
+  return `<article class="demo-artifact" data-artifact="${safe(artifact.id)}">
+    <div class="artifact-heading"><h3>${safe(artifact.title)}</h3>${artifact.kind === 'table' ? `<button type="button" class="text-button" data-csv="${safe(artifact.id)}">Скачать описание полей (CSV)</button>` : ''}</div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="${safe(artifact.title)} — описание полей">
+      <table class="artifact-table">
+        <thead><tr><th scope="col">Поле</th><th scope="col">Формат</th><th scope="col">Назначение</th></tr></thead>
+        <tbody>${shown.map(field => `<tr data-field="${safe(field.key)}"><th scope="row">${safe(field.label)}<code>${safe(field.key)}</code></th><td><code>${safe(field.type)}</code></td><td>${safe(field.description)}</td></tr>`).join('')}</tbody>
+      </table>
     </div>
-    <dl class="process-step-data">
-     <div><dt>Вход</dt><dd>${safe(stage.inputs.map(id=>titles.get(id)).join(' · '))}</dd></div>
-     <div><dt>Выход</dt><dd>${safe(titles.get(stage.output))}</dd></div>
-    </dl>
-   </li>`).join('')}
+    ${shown.length < fields.length ? `<p class="artifact-note">Показано ${shown.length} из ${fields.length} полей. Полный состав — во вкладке «Данные».</p>` : ''}
+    ${schema ? `<details class="schema-details"><summary>Схема полей и типы (JSON Schema)</summary><pre>${safe(JSON.stringify(artifactSchema(artifact), null, 2))}</pre></details>` : ''}
+  </article>`;
+}
+
+export function processSequence(project) {
+  const titles = new Map(project.artifacts.map(artifact => [artifact.id, artifact.title]));
+  return `<ol class="process-sequence" role="list" aria-label="Последовательность обработки">
+    ${project.stages.map((stage, index) => `<li class="process-step">
+      <span class="process-step-number" aria-hidden="true">${index + 1}</span>
+      <div class="process-step-action">
+        <h3>${safe(stage.title)}</h3>
+        <p class="process-step-actor">${safe(stage.actor)}</p>
+        <p class="process-step-description">${safe(stage.description)}</p>
+        <details class="process-step-check">
+          <summary>Проверка и обработка ошибок</summary>
+          <dl>${pair('Как проверяем', stage.check)}${pair('При отказе', stage.exception)}</dl>
+        </details>
+      </div>
+      <dl class="process-step-data">
+        ${pair('Вход', stage.inputs.map(id => titles.get(id)).join(' · '))}
+        ${pair('Выход', titles.get(stage.output))}
+      </dl>
+    </li>`).join('')}
   </ol>`;
 }
-export function demoOverview(idea,d){
- const result=d.artifacts.find(a=>a.id===d.result);
- return `${note}<section class="demo-intro"><span class="eyebrow">${safe(d.family)}</span><h2>${safe(d.title)}</h2><p>${safe(d.context)}</p><div class="demo-outcome"><span>Что получаем</span><strong>${safe(d.outcome)}</strong></div></section>${processSequence(d)}${block('Готовый результат на примере',artifactView(d,result))}<div class="demo-navigation"><button class="button primary" data-tab="data">Разобрать данные и этапы</button><button class="button secondary" data-tab="quality">Посмотреть качество</button></div><div class="two-columns">${block('Задача бизнеса',`<p>${safe(idea.problem)}</p>`)}${block('Границы автоматизации',`<p>${safe(d.technical.automation)}</p>`)}</div>`;
+
+export function demoOverview(idea, project) {
+  const result = project.artifacts.find(artifact => artifact.id === project.result);
+  return `<section class="demo-intro"><span class="eyebrow">${safe(project.family)}</span><h2>${safe(project.title)}</h2><p>${safe(project.context)}</p><div class="demo-outcome"><span>Что получаем</span><strong>${safe(project.outcome)}</strong></div></section>
+    ${processSequence(project)}
+    ${block('Данные на выходе', artifactView(project, result))}
+    <div class="demo-navigation"><button type="button" class="button primary" data-tab="data">Разобрать данные и этапы</button><button type="button" class="button secondary" data-tab="quality">Открыть план приёмки</button></div>
+    <div class="two-columns">${block('Задача бизнеса', `<p>${safe(idea.problem)}</p>`)}${block('Границы автоматизации', `<p>${safe(project.technical.automation)}</p>`)}</div>`;
 }
-export function demoData(d){return `${note}${block('Исходные материалы',d.artifacts.slice(0,2).map(a=>artifactView(d,a,{schema:true})).join(''))}<div class="stage-list">${d.stages.map((s,i)=>`<section class="content-card demo-stage" id="stage-${i+1}"><div class="stage-heading"><span class="stage-number">${i+1}</span><div><h2>${safe(s.title)}</h2><p>${safe(s.actor)}</p></div></div><p>${safe(s.description)}</p><details class="stage-input"><summary>Что поступает на этот этап</summary>${s.inputs.map(id=>artifactView(d,d.artifacts.find(a=>a.id===id))).join('')}</details><div class="stage-output"><span class="eyebrow">РЕЗУЛЬТАТ ЭТАПА</span>${artifactView(d,d.artifacts.find(a=>a.id===s.output),{schema:true})}</div><div class="stage-check"><strong>Как проверяем</strong><p>${safe(s.check)}</p></div><div class="stage-exception"><strong>Если что-то пошло не так</strong><p>${safe(s.exception)}</p></div></section>`).join('')}</div><button class="button secondary" data-demo-json>Скачать все данные проекта · JSON</button>`;}
-export function demoQuality(idea, demo, { sampleOpen = false } = {}) {
- const metrics=demo.metrics.map(metric=>`<article class="quality-metric">
-  <h3>${safe(metric.name)}</h3>
-  <strong>${safe(metric.value)} <small>${safe(metric.unit)}</small></strong>
-  <code>${safe(metric.formula)}</code><p>${safe(metric.method)}</p>
-  <div class="metric-target"><b>Критерий для согласования</b><p>${safe(metric.target)}</p></div>
- </article>`).join('');
- return `${block('Условия приёмки',`<ul class="detail-list">${idea.acceptance.map(item=>`<li>${safe(item)}</li>`).join('')}</ul>`)}
- <details class="quality-example content-card"${sampleOpen?' open':''}>
-  <summary>Учебный пример отчёта о качестве</summary>
-  <p>${safe(demo.validation)}</p>
-  <div class="quality-grid">${metrics}</div>
- </details>`;
+
+export function demoData(project) {
+  const artifacts = new Map(project.artifacts.map(artifact => [artifact.id, artifact]));
+  const stageOutputs = new Set(project.stages.map(stage => stage.output));
+  const inputs = [...new Set(project.stages.flatMap(stage => stage.inputs))].filter(id => !stageOutputs.has(id));
+  return `${block('Исходные материалы', inputs.map(id => artifactView(project, artifacts.get(id), {schema: true})).join(''))}
+    <div class="stage-list">${project.stages.map((stage, index) => `<section class="content-card demo-stage" id="stage-${index + 1}">
+      <div class="stage-heading"><span class="stage-number" aria-hidden="true">${index + 1}</span><div><h2>${safe(stage.title)}</h2><p>${safe(stage.actor)}</p></div></div>
+      <p>${safe(stage.description)}</p>
+      <details class="stage-input"><summary>Что поступает на этот этап</summary>${stage.inputs.map(id => artifactView(project, artifacts.get(id))).join('')}</details>
+      <div class="stage-output"><span class="eyebrow">РЕЗУЛЬТАТ ЭТАПА</span>${artifactView(project, artifacts.get(stage.output), {schema: true})}</div>
+      <div class="stage-check"><strong>Как проверяем</strong><p>${safe(stage.check)}</p></div>
+      <div class="stage-exception"><strong>При отказе</strong><p>${safe(stage.exception)}</p></div>
+    </section>`).join('')}</div>
+    ${downloadSpecification}`;
 }
-export function demoControls(idea,d){const t=d.technical;return `${block('Как ограничиваем модель и действия',`<p>${safe(t.automation)}</p><p class="assurance-note">${safe(t.assurance)}</p><div class="control-list">${t.controls.map(c=>`<article><span class="requirement-id">${safe(c.id)}</span><div><h3>${safe(c.boundary)}</h3><p>${safe(c.rule)}</p><p class="control-enforcement"><b>Механизм:</b> ${safe(c.enforcement)}</p><p><b>При нарушении:</b> ${safe(c.failure)}</p></div></article>`).join('')}</div>`)}${block('Как выбираем модель и ограничиваем результат',Object.entries(t.modelPlan).map(([k,v])=>`<p><b>${safe({task:'Задача',inputs:'Признаки и входы',baseline:'Базовый метод',candidate:'Кандидат для проверки',outputPolicy:'Политика результата',monitoring:'Контроль после выпуска'}[k])}:</b> ${safe(v)}</p>`).join(''))}${block('Контракты обмена',`<p>Схемы описывают строки демонстрационных таблиц. Перед интеграцией согласуются с владельцами систем; это проектные контракты, а не API конкретного банка.</p>${[t.inputContract,t.outputContract].map(id=>artifactView(d,d.artifacts.find(a=>a.id===id),{limit:d.previewRows??5,schema:true})).join('')}`)}${block('Из каких компонентов состоит решение',`<div class="component-list">${t.components.map(c=>`<article><h3>${safe(c.name)}</h3><p>${safe(c.purpose)}</p></article>`).join('')}</div>`)}${block('Матрица приёмки',`<div class="acceptance-tests">${t.acceptanceMatrix.map(a=>`<article><h3>${safe(a.metric)}</h3><p><b>Критерий:</b> ${safe(a.threshold)}</p><p><b>Выборка:</b> ${safe(a.dataset)}</p><p><b>При нарушении:</b> ${safe(a.reaction)}</p></article>`).join('')}</div>`)}${block('Риски и реакция',`<div class="risk-list">${t.risks.map(r=>`<article><h3>${safe(r.id)} · ${safe(r.risk)}</h3><p>${safe(r.impact)}</p><dl><div><dt>Обнаружение</dt><dd>${safe(r.detection)}</dd></div><div><dt>Реакция</dt><dd>${safe(r.response)}</dd></div><div><dt>Владелец</dt><dd>${safe(r.owner)}</dd></div></dl></article>`).join('')}</div>`)}${block('Испытания до запуска',`<p>Ниже — обязательные сценарии проверки. Они ещё не означают, что банковская интеграция прошла испытания.</p><div class="acceptance-tests">${t.tests.map(a=>`<article><h3>${safe(a.id)}</h3><p><b>Подаём:</b> ${safe(a.input)}</p><p><b>Ожидаем:</b> ${safe(a.expected)}</p><p><b>Порог:</b> ${safe(a.gate)}</p></article>`).join('')}</div>`)}${block('Доступ, хранение и удаление',Object.entries(t.dataPolicy).map(([k,v])=>`<p><b>${safe({classification:'Классификация',retention:'Срок хранения',logs:'Журналы',deletion:'Удаление'}[k])}:</b> ${safe(v)}</p>`).join(''))}${block('Порядок выпуска',`<ol class="launch-gates">${t.launch.map(g=>`<li><strong>${safe(g.phase)}</strong><p>${safe(g.gate)}</p></li>`).join('')}</ol>`)}${block('Что нужно согласовать с банком',`<ul class="detail-list">${t.openDecisions.map(x=>`<li>${safe(x)}</li>`).join('')}</ul>`)}<button class="button secondary" data-demo-json>Скачать проектные данные и контракты · JSON</button>`;}
-export function csvFor(a){const quote=v=>{let s=v===null||v===undefined?'':typeof v==='object'?JSON.stringify(v):String(v);if(typeof v==='string'&&/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};return '\uFEFF'+[a.columns.map(c=>quote(c.key)).join(';'),...a.rows.map(r=>a.columns.map(c=>quote(r[c.key])).join(';'))].join('\r\n');}
-const md=s=>String(s??'').replaceAll('|','\\|').replaceAll('\n',' ');
-export function demoBrief(d){return ['','## Сквозной демонстрационный проект',d.notice,d.context,'','### Результат',d.outcome,'',...d.stages.flatMap((s,i)=>[`### Этап ${i+1}. ${s.title}`,s.description,`Ответственный: ${s.actor}`,`Вход: ${s.inputs.join(', ')}; выход: ${s.output}`,`Проверка: ${s.check}`,`Исключение: ${s.exception}`,'']),'### Примеры данных',...d.artifacts.flatMap(a=>a.kind==='text'?[`#### ${a.id} · ${a.title}`,a.content,'']:[`#### ${a.id} · ${a.title}`,a.note||'','| '+a.columns.map(c=>md(c.key)).join(' | ')+' |','| '+a.columns.map(()=>'---').join(' | ')+' |',...a.rows.map(r=>'| '+a.columns.map(c=>md(value(r[c.key]))).join(' | ')+' |'),'']),'### Учебные метрики — не результаты пилота',d.validation,...d.metrics.map(m=>`- ${m.name}: ${m.value} ${m.unit}; ${m.formula}. ${m.method} Критерий: ${m.target}`),'','### Контроль и границы',d.technical.assurance,...d.technical.controls.map(c=>`- ${c.id} ${c.boundary}: ${c.rule} Механизм: ${c.enforcement}. При нарушении: ${c.failure}`),'','### Испытания до запуска',...d.technical.tests.map(t=>`- ${t.id}: ${t.input} → ${t.expected} Порог: ${t.gate}`),'','### Открытые решения',...d.technical.openDecisions.map(x=>'- '+x)].join('\n');}
+
+export function demoQuality(idea, project) {
+  const scenarios = project.technical.acceptanceMatrix.map(test => `<article>
+    <h3>${safe(test.metric)}</h3>
+    <dl>${pair('Предлагаемый критерий', test.threshold)}${pair('Проверочная выборка', test.dataset)}${pair('Действие при нарушении', test.reaction)}</dl>
+  </article>`).join('');
+  return block('План приёмки', `<p>До пилота согласуйте критерии, независимую выборку и ответственных за решение о выпуске.</p>
+    ${items(idea.acceptance)}<div class="acceptance-tests">${scenarios}</div>`, 'acceptance-plan');
+}
+
+export function demoControls(_idea, project) {
+  const t = project.technical;
+  const artifacts = new Map(project.artifacts.map(artifact => [artifact.id, artifact]));
+  const modelLabels = {task:'Задача',inputs:'Признаки и входы',baseline:'Базовый метод',candidate:'Кандидат для проверки',outputPolicy:'Политика результата',monitoring:'Контроль после выпуска'};
+  const dataLabels = {classification:'Классификация',retention:'Срок хранения',logs:'Журналы',deletion:'Удаление'};
+  return `${block('Как ограничиваем модель и действия', `<p>${safe(t.automation)}</p><p class="assurance-note">${safe(t.assurance)}</p>
+    <div class="control-list">${t.controls.map(control => `<article><span class="requirement-id">${safe(control.id)}</span><div><h3>${safe(control.boundary)}</h3><p>${safe(control.rule)}</p><p class="control-enforcement"><b>Механизм.</b> ${safe(control.enforcement)}</p><p><b>При нарушении.</b> ${safe(control.failure)}</p></div></article>`).join('')}</div>`)}
+    ${block('Как выбираем модель и ограничиваем результат', `<dl class="spec-description">${Object.entries(t.modelPlan).map(([key, text]) => pair(modelLabels[key] ?? key, text)).join('')}</dl>`)}
+    ${block('Контракты обмена', `<p>Согласуйте названия, форматы и обязательность полей с владельцами систем перед интеграцией.</p>${[t.inputContract, t.outputContract].map(id => artifactView(project, artifacts.get(id), {schema: true})).join('')}`)}
+    ${block('Из каких компонентов состоит решение', `<div class="component-list">${t.components.map(component => `<article><h3>${safe(component.name)}</h3><p>${safe(component.purpose)}</p></article>`).join('')}</div>`)}
+    ${block('Риски и реакция', `<div class="risk-list">${t.risks.map(risk => `<article><h3>${safe(risk.id)} · ${safe(risk.risk)}</h3><p>${safe(risk.impact)}</p><dl>${pair('Обнаружение', risk.detection)}${pair('Реакция', risk.response)}${pair('Владелец', risk.owner)}</dl></article>`).join('')}</div>`)}
+    ${block('Испытания до запуска', `<div class="acceptance-tests">${t.tests.map(test => `<article><h3>${safe(test.id)}</h3><dl>${pair('Подаём', test.input)}${pair('Ожидаем', test.expected)}${pair('Условие приёмки', test.gate)}</dl></article>`).join('')}</div>`)}
+    ${block('Доступ, хранение и удаление', `<dl class="spec-description">${Object.entries(t.dataPolicy).map(([key, text]) => pair(dataLabels[key] ?? key, text)).join('')}</dl>`)}
+    ${block('Порядок выпуска', `<ol class="launch-gates">${t.launch.map(gate => `<li><strong>${safe(gate.phase)}</strong><p>${safe(gate.gate)}</p></li>`).join('')}</ol>`)}
+    ${block('Что нужно согласовать с банком', items(t.openDecisions))}
+    ${downloadSpecification}`;
+}
+
+export function csvFor(artifact) {
+  const quote = value => {
+    const text = String(value ?? '');
+    const prefix = /^(?:\s*[=+\-@]|[\t\r\n])/u.test(text) ? "'" : '';
+    return `"${prefix}${text.replaceAll('"', '""')}"`;
+  };
+  const lines = [
+    ['Поле', 'Название', 'Формат', 'Назначение'],
+    ...artifact.columns.map(({key, label, type, description}) => [key, label, type, description])
+  ];
+  return '\uFEFF' + lines.map(line => line.map(quote).join(';')).join('\r\n');
+}
+
+const md = value => String(value ?? '').replaceAll('\\', '\\\\').replaceAll('|', '\\|').replace(/\r?\n/g, ' ');
+
+export function demoBrief(project) {
+  const titles = new Map(project.artifacts.map(artifact => [artifact.id, artifact.title]));
+  const technical = project.technical;
+  return [
+    '', '## Спецификация проекта', project.context, '', '### Результат', project.outcome, '',
+    ...project.stages.flatMap((stage, index) => [
+      `### Этап ${index + 1}. ${stage.title}`, stage.description, '',
+      `- Ответственный — ${stage.actor}`,
+      `- Вход — ${stage.inputs.map(id => titles.get(id)).join(', ')}`,
+      `- Выход — ${titles.get(stage.output)}`,
+      `- Проверка — ${stage.check}`,
+      `- При отказе — ${stage.exception}`, ''
+    ]),
+    '### Описание полей',
+    ...project.artifacts.flatMap(artifact => [
+      `#### ${artifact.title} · ${artifact.id}`, '',
+      '| Поле | Название | Формат | Назначение |',
+      '| --- | --- | --- | --- |',
+      ...artifact.columns.map(({key, label, type, description}) => `| ${md(key)} | ${md(label)} | ${md(type)} | ${md(description)} |`), ''
+    ]),
+    '### Контроль и границы', technical.assurance, '',
+    ...technical.controls.map(control => `- ${control.id} ${control.boundary} — ${control.rule} Механизм — ${control.enforcement}. При нарушении — ${control.failure}`), '',
+    '### План приёмки', '',
+    ...technical.acceptanceMatrix.map(({metric, threshold, dataset, reaction}) => `- ${metric} — ${threshold} Проверочная выборка — ${dataset}. При нарушении — ${reaction}`), '',
+    '### Испытания до запуска', '',
+    ...technical.tests.map(test => `- ${test.id} — ${test.input} → ${test.expected} Условие приёмки — ${test.gate}`), '',
+    '### Открытые решения', '',
+    ...technical.openDecisions.map(decision => `- ${decision}`)
+  ].join('\n');
+}

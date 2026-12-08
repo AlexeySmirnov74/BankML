@@ -13,15 +13,15 @@ test('Нагрузка, производительность, оклады и с
 test('Сравнение сохраняется после перезагрузки',async({page})=>{
  await open(page);await page.locator('.project-actions [data-compare]').click();await expect(page.locator('.project-actions [data-compare]')).toHaveAttribute('aria-pressed','true');await page.locator('#search').fill('KYC');await page.locator('#catalog-tree [data-idea=kyc-onboarding-dossier]').click();await page.locator('.project-actions [data-compare]').click();await page.locator('.topnav [data-view=compare]').click();await expect(page.locator('.compare-card')).toHaveCount(2);await page.reload();await page.locator('body[data-ready=true]').waitFor();await expect(page.locator('#compare-badge')).toHaveText('2');
 });
-test('Brief включает весь пример, контракты контроля и пользовательский контекст',async({page})=>{
- await open(page);await page.locator('.project-actions [data-brief]').click();await page.locator('#project-name').fill('Пилот нашего банка');await page.locator('#project-context').fill('Нужно объединить инструкции');const pending=page.waitForEvent('download');await page.locator('#download-brief').click();const d=await pending,body=await downloadText(d);expect(d.suggestedFilename()).toBe('bankml-employee-knowledge.md');for(const text of ['Пилот нашего банка','Нужно объединить инструкции','FTE','Сквозной демонстрационный проект','Q-26-42','Испытания до запуска','C-01'])expect(body).toContain(text);expect(body).not.toContain('undefined');
+test('Требования включают поля, контракты контроля и пользовательский контекст',async({page})=>{
+ await open(page);await page.locator('.project-actions [data-brief]').click();await page.locator('#project-name').fill('Пилот нашего банка');await page.locator('#project-context').fill('Нужно объединить инструкции');const pending=page.waitForEvent('download');await page.locator('#download-brief').click();const d=await pending,body=await downloadText(d);expect(d.suggestedFilename()).toBe('bankml-employee-knowledge.md');for(const text of ['Пилот нашего банка','Нужно объединить инструкции','FTE','document_key','Испытания до запуска','C-01'])expect(body).toContain(text);expect(body).not.toMatch(/undefined|Q-26-42/);
 });
 test('Методика открывается с первого экрана и по прямой ссылке',async({page})=>{
  await open(page,'/');
  await page.locator('.home-provenance [data-page=method]').click();
  await expect(page).toHaveURL(/\/method\/$/);
  await expect(page.locator('#workspace')).toContainText('BankML — независимый справочник');
- await expect(page.locator('#workspace')).toContainText('подготовлены BankML для похожего проекта');
+ await expect(page.locator('#workspace')).toContainText(/спецификац|структур/i);
  await page.reload();
  await expect(page.getByRole('heading',{name:'Как устроены оценки',exact:true})).toBeVisible();
  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
@@ -46,7 +46,7 @@ test('Фильтры банка и типа выбирают кейсы из т�
  const publication=page.locator('.project-heading .implementation-card');
  await expect(publication.getByRole('heading')).toHaveText('Публичный пример · ПСБ');
  await expect(publication).toContainText('Что сообщается в публикации');
- await expect(publication).toContainText('расчёты подготовлены для аналогичного проекта');
+ await expect(publication).toContainText('расчёты BankML подготовил для аналогичного проекта');
  await expect(publication.getByRole('link')).toHaveText(/ПСБ внедрил российские технологии/);
  await expect(publication.getByRole('link')).toHaveAttribute('href',/psbank\.ru/);
  await expect(publication.locator('time')).toHaveAttribute('datetime','2025-08-22');
@@ -66,7 +66,7 @@ test('Доклад находится по мероприятию, а прове
   const catalog=await response.json();
   await route.fulfill({response,json:catalog.map(project=>project.id===id?withConference(project):project)});
  });
- await page.route(/\/data\/demos\/ru-psb-payment-scan\.json\?v=/,async route=>{
+ await page.route(/\/data\/projects\/ru-psb-payment-scan\.json\?v=/,async route=>{
   const response=await route.fetch();
   const demo=await response.json();
   await route.fulfill({response,json:{...demo,project:withConference(demo.project)}});
@@ -109,7 +109,7 @@ test('Видеодоклады фильтруются по адресу запи
   const catalog=await response.json();
   await route.fulfill({response,json:catalog.map(project=>project.id===id?withVideo(project):project)});
  });
- await page.route(/\/data\/demos\/ru-psb-payment-scan\.json\?v=/,async route=>{
+ await page.route(/\/data\/projects\/ru-psb-payment-scan\.json\?v=/,async route=>{
   const response=await route.fetch();
   const demo=await response.json();
   await route.fulfill({response,json:{...demo,project:withVideo(demo.project)}});
@@ -136,9 +136,33 @@ test('Видеодоклады фильтруются по адресу запи
  await expect(source.getByRole('link',{name:'Программа / запись'})).toHaveAttribute('href',watchUrl);
  await expect(source.getByRole('link',{name:'Запись доклада'})).toHaveCount(0);
 });
-test('CSV содержит полный набор, JSON — этапы и техническую спецификацию',async({page})=>{
- await open(page,'/#transaction-fraud-scoring');await page.locator('.content-tabs [data-tab=data]').click();await page.locator('.demo-stage').nth(3).locator('.stage-input summary').click();const pending=page.waitForEvent('download');await page.locator('[data-csv=holdout]').first().click();const csv=await downloadText(await pending);expect(csv).toContain('TEST-26-20');expect(csv.trim().split(/\r?\n/)).toHaveLength(21);const jsonPending=page.waitForEvent('download');await page.locator('[data-demo-json]').click();const data=JSON.parse(await downloadText(await jsonPending));expect(data.id).toBe('transaction-fraud-scoring');expect(data.stages.length).toBe(6);expect(data.technical.controls.map(c=>c.id)).toContain('C-09');
+test('CSV содержит описание полей, JSON открывает этапы и техническую спецификацию',async({page})=>{
+ const project='transaction-fraud-scoring';
+ await open(page,`/projects/${project}/`);
+ await page.locator('.content-tabs [data-tab=data]').click();
+ await page.locator('.demo-stage').nth(3).locator('.stage-input summary').click();
+ const [fields]=await Promise.all([page.waitForEvent('download'),page.locator('[data-csv=holdout]').first().click()]);
+ expect(fields.suggestedFilename()).toBe(`bankml-${project}-holdout-fields.csv`);
+ const csv=await downloadText(fields);
+ const [specification]=await Promise.all([page.waitForEvent('download'),page.locator('[data-demo-json]').click()]);
+ expect(specification.suggestedFilename()).toBe(`bankml-${project}-specification.json`);
+ const data=JSON.parse(await downloadText(specification));
+ expect(data.id).toBe(project);
+ expect(data.stages).toHaveLength(6);
+ expect(data.technical.controls.map(c=>c.id)).toContain('C-09');
+ for(const artifact of data.artifacts)expect(artifact).not.toHaveProperty('rows');
+ const [header,...fieldRows]=csv.trim().split(/\r?\n/);
+ expect(header).toBe('"Поле";"Название";"Формат";"Назначение"');
+ expect(fieldRows.map(row=>row.split(';')[0])).toEqual(data.artifacts.find(artifact=>artifact.id==='holdout').columns.map(column=>`"${column.key}"`));
+ expect(csv).not.toContain('TEST-26-20');
 });
-test('Ошибка ASR не попадает в окончательную сумму',async({page})=>{
- await open(page,'/#call-summary-quality');await page.locator('.content-tabs [data-tab=data]').click();await expect(page.locator('.demo-stage').nth(0)).toContainText('2090');await expect(page.locator('.demo-stage').nth(3)).toContainText('2990');await expect(page.locator('.demo-stage').last()).toContainText('2990');await expect(page.locator('.demo-stage').last().locator('.stage-output')).not.toContainText('2090');
+test('В процессе ASR предусмотрена ручная проверка суммы и связь с записью',async({page})=>{
+ await open(page,'/projects/call-summary-quality/');
+ await page.locator('.content-tabs [data-tab=data]').click();
+ const stages=page.locator('.demo-stage');
+ await expect(stages.nth(1).locator('.stage-exception')).toContainText('Неуверенную сумму');
+ await expect(stages.nth(3).locator('.stage-check')).toContainText('Сотрудник может исправить сведения');
+ const result=stages.last().locator('.stage-output');
+ for(const field of ['recording_id','amount_rub','source'])await expect(result.locator(`tr[data-field=${field}]`)).toBeVisible();
+ await expect(result).not.toContainText(/\b(2090|2990)\b/);
 });

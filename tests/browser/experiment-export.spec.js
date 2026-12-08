@@ -25,7 +25,7 @@ test('Excel скачивается из карточки с текущей на�
 
 test('Карточка сообщает о подтверждённом недоступном источнике отдельно от даты публикации', async ({ page }) => {
   const id = 'ru-psb-payment-scan';
-  await page.route(/\/data\/demos\/ru-psb-payment-scan\.json\?/, async route => {
+  await page.route(/\/data\/projects\/ru-psb-payment-scan\.json\?/, async route => {
     const response = await route.fetch();
     const data = await response.json();
     data.project.sourceHealth = { status: 'broken', httpStatus: 410, checkedAt: '2026-12-07T08:30:00Z' };

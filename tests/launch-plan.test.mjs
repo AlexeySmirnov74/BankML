@@ -6,12 +6,12 @@ import {estimate, staffing} from '../assets/model.js';
 
 const load = name => JSON.parse(readFileSync(new URL('../data/' + name + '.json', import.meta.url), 'utf8'));
 const ideas = load('ideas');
-const demos = new Map(load('demos').map(demo => [demo.id, demo]));
+const contracts = load('project-contracts');
 const salaries = load('salaries');
 const ideaById = id => ideas.find(item => item.id === id);
-const projectPlan = id => buildLaunchPlan(ideaById(id), demos.get(id), estimate(ideaById(id), salaries).staffing);
+const projectPlan = id => buildLaunchPlan(ideaById(id), contracts[id], estimate(ideaById(id), salaries).staffing);
 
-test('Для каждого проекта есть шесть исполнимых ворот и план без загруженного демо', () => {
+test('Для каждого проекта есть шесть этапов и план без загруженной спецификации', () => {
   const uniquePlans = new Set();
   for (const idea of ideas) {
     const plan = projectPlan(idea.id);
@@ -32,14 +32,14 @@ test('Для каждого проекта есть шесть исполним�
 
 test('План казначейства связывает срез, расчёт, отказы и ручное продолжение', () => {
   const [discovery,data,mvp,qa,pilot,decision] = projectPlan('treasury-market-briefing').map(step => JSON.stringify(step));
-  assert.match(discovery, /50 сущностей/);
-  assert.match(discovery, /20\.11\.2026 в 09:00 МСК/);
+  assert.match(discovery, /список инструментов, эмитентов и событий/);
+  assert.match(discovery, /время среза и часовой пояс/);
   assert.match(data, /published_at, received_at и access/);
-  assert.match(data, /DOC-26-17 сохранить версию 3\.2/);
-  assert.match(mvp, /12,5% − 12% = \+0,5 п\.п\./);
-  assert.match(mvp, /долю 30%/);
-  assert.match(qa, /09:05 МСК/);
-  assert.match(qa, /DOC-26-99/);
+  assert.match(data, /версию источника и адрес раздела/);
+  assert.match(mvp, /изменением доходности в процентных пунктах/);
+  assert.match(mvp, /отдельным полем доли в портфеле/);
+  assert.match(qa, /позднюю публикацию после среза/);
+  assert.match(qa, /закрытого приложения для роли без доступа/);
   assert.match(pilot, /возврат к ручному обзору/);
   assert.match(pilot, /решение казначея/);
   assert.match(decision, /TCO за 36 месяцев/);
@@ -47,7 +47,7 @@ test('План казначейства связывает срез, расчё�
 
 test('Входные поля, испытания и возврат отличаются между типами моделей', () => {
   const ocr = projectPlan('ru-psb-payment-scan').map(step => JSON.stringify(step));
-  assert.match(ocr[1], /DOC-SUPPLIER-INVOICE-01/);
+  assert.match(ocr[1], /состав страниц и эталон полей/);
   assert.match(ocr[3], /реквизит.*изображением/);
   assert.match(ocr[4], /ручного ввода/);
   const forecast = projectPlan('ru-alfa-atm-cash-forecast').map(step => JSON.stringify(step));
@@ -76,7 +76,7 @@ test('Пилотный инженер совмещает QA и откат, ро�
   assert.ok(plan.slice(0,5).flatMap(step => step.actions).every(({role}) => !role.includes(name('transition','qa')) && !role.includes(name('transition','devops'))));
   assert.ok(plan[5].inputs.some(({from}) => from === name('transition','qa') + ' · при промышленном переходе'));
   assert.ok(plan[5].inputs.some(({from}) => from === name('operations','devops') + ' · частичное участие · после выпуска'));
-  const legacy = buildLaunchPlan(treasury, demos.get(treasury.id), staffing(treasury.teamProfile, salaries));
+  const legacy = buildLaunchPlan(treasury, contracts[treasury.id], staffing(treasury.teamProfile, salaries));
   assert.match(legacy[3].lead, /совмещает QA на пилоте/);
   assert.ok(legacy[4].actions.some(({task}) => /действующей службы платформы/.test(task)));
 });

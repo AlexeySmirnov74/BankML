@@ -9,7 +9,6 @@
     "migrate:bank": "node scripts/migrate-bank-cases.mjs",
     "pretest": "npm run build",
     "predev": "npm run build",
-    "generate:demos": "node scripts/generate-demos.mjs",
     "dev": "node scripts/serve.mjs --dist",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",

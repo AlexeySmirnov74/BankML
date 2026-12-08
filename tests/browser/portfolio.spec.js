@@ -3,7 +3,7 @@ import { estimate, money } from '../../assets/model.js';
 
 const firstId = 'employee-knowledge';
 const secondId = 'ru-vtb-mobile-identity-ocr';
-const blockedDemo = /\/data\/demos\/ru-vtb-mobile-identity-ocr\.json(?:\?|$)/;
+const blockedSpecification = /\/data\/projects\/ru-vtb-mobile-identity-ocr\.json(?:\?|$)/;
 
 async function addProject(page, id) {
   await page.goto(`/projects/${id}/`);
@@ -17,7 +17,7 @@ test('Портфель восстанавливает заметки и полн
   await page.setViewportSize({width: 390, height: 844});
   const salaries = await (await request.get('/data/salaries.json')).json();
   const findTco = async id => {
-    const {project} = await (await request.get(`/data/demos/${id}.json`)).json();
+    const {project} = await (await request.get(`/data/projects/${id}.json`)).json();
     return Math.round(estimate(project, salaries).economics.tco36);
   };
   const [firstTco, secondTco] = await Promise.all([findTco(firstId), findTco(secondId)]);
@@ -34,7 +34,7 @@ test('Портфель восстанавливает заметки и полн
   await expect(tco).toContainText(money(total));
   await note.fill(noteText);
 
-  await page.route(blockedDemo, route => route.abort());
+  await page.route(blockedSpecification, route => route.abort());
   await page.reload();
   const second = page.locator('.portfolio-project').filter({has: page.locator(`#portfolio-note-${secondId}`)});
   await expect(second.getByRole('status')).toContainText('Не удалось загрузить оценку');
@@ -43,7 +43,7 @@ test('Портфель восстанавливает заметки и полн
   await expect(tco).toContainText('Оценено 1 из 2');
   await expect(note).toHaveValue(noteText);
 
-  await page.unroute(blockedDemo);
+  await page.unroute(blockedSpecification);
   await second.getByRole('button', {name: 'Повторить загрузку'}).click();
   await expect(second.locator('.portfolio-project-costs')).toContainText(money(secondTco));
   await expect(tco).toContainText(money(total));

@@ -1,3 +1,5 @@
+import { projectDiscovery } from './discovery.js';
+
 const families = {
   'Поиск и ответы': 'retrieval',
   'Документы и проверки': 'ocr',
@@ -40,25 +42,25 @@ function fieldGroup(artifact, title, keys) {
   if (!artifact?.columns?.length) return null;
   const columns = keys ? keys.map(key => artifact.columns.find(column => column.key === key)).filter(Boolean)
     : artifact.columns.slice(0,6);
-  return {title,fields:columns.map(({key,label,type})=>({key,label,type}))};
+  return columns.length ? {title,fields:columns.map(({key,label,type})=>({key,label,type}))} : null;
 }
 
 function mobileIdentity(artifacts) {
   return {
     data: {
       items: [
-        item('Что запросить', 'Разрешённые синтетические или обезличенные фото поддерживаемых типов документов. Связать кадр с делом и документом, сохранить время съёмки. Для эталона нужны проверенные реквизиты и метка дефекта.'),
+        item('Что запросить', 'Разрешённые фотографии документов поддерживаемых типов. Связать кадр с делом и документом, сохранить время съёмки. Для эталона нужны проверенные реквизиты и метка дефекта.'),
         item('Что согласовать', 'Схему мобильной анкеты, обязательные поля, допустимые форматы и порядок подтверждения перед синхронизацией.')
       ],
       fieldGroups: [
-        fieldGroup(artifacts.get('files'),'Учебный вход · фото и карточка дела',['case_id','document_id','file_name','document_type','captured_at','pages']),
-        fieldGroup(artifacts.get('result'),'Учебный результат · реквизиты и синхронизация',['case_id','document_id','person_id','birth_date','issue_date','verification','reviewed_at','source','sync_status'])
+        fieldGroup(artifacts.get('files'),'Вход · фото и карточка дела',['case_id','document_id','file_name','document_type','captured_at','pages']),
+        fieldGroup(artifacts.get('result'),'Выход · реквизиты и синхронизация',['case_id','document_id','person_id','birth_date','issue_date','verification','reviewed_at','source','sync_status'])
       ]
     },
     evaluation: {
       items: [
         item('Отложенные эталоны', 'Разметить изображения по типу документа и условиям съёмки. Включить блики, поворот, обрезанные поля и слабый свет. Отдельно проверить повторную передачу офлайн-анкеты.'),
-        item('Пороги для согласования', 'Цель для пилота — точность критичных полей от 98% на 1 000 отложенных фото. Для 100 контрольных офлайн-сессий проверить сохранность анкеты и отсутствие дублей.'),
+        item('Пороги для согласования', 'До старта согласовать объём независимой выборки и допустимое число ошибок в критичных реквизитах. На контрольных офлайн-сессиях проверить сохранность анкеты и отсутствие дублей.'),
         item('Сравнение с ручным вводом', 'Измерить время заполнения с учётом исправлений, долю повторных фото и долю полей, подтверждённых без правки.')
       ]
     },
@@ -86,16 +88,16 @@ function riskFactory(artifacts) {
         item('Отдельная выгрузка исходов', 'Из кредитной витрины взять дату выдачи, историю платежей и факт просрочки 90+ за первые шесть месяцев. Метку хранить отдельно от признаков и связывать по идентификатору заявки.')
       ],
       fieldGroups: [
-        fieldGroup(artifacts.get('features'),'Учебный вход · снимок признаков',['application_id','snapshot_id','feature_version','submitted_at','feature_available_at','debt_to_income_pct']),
-        fieldGroup(artifacts.get('outcomes'),'Учебный эталон · зрелый исход',['application_id','issued_at','target_matures_at','label_cutoff','bad_90d_6m']),
-        fieldGroup(artifacts.get('result'),'Учебный результат · решение валидатора',['run_id','report_id','candidate_model','release_status','next_step'])
+        fieldGroup(artifacts.get('features'),'Вход · снимок признаков',['application_id','snapshot_id','feature_version','submitted_at','feature_available_at','debt_to_income_pct']),
+        fieldGroup(artifacts.get('outcomes'),'Контрольная разметка · зрелый исход',['application_id','issued_at','target_matures_at','label_cutoff','bad_90d_6m']),
+        fieldGroup(artifacts.get('result'),'Выход · решение валидатора',['run_id','report_id','candidate_model','release_status','next_step'])
       ]
     },
     evaluation: {
       items: [
         item('Независимая выборка', 'Заморозить более поздний период с закрытым шестимесячным окном. Разнести клиентов по обучающей и контрольной выборкам. Включать в оценку исходы после закрытия окна.'),
         item('Одинаковые условия сравнения', 'Оценить действующую и новую модели на одних заявках при одинаковой нагрузке на ручную проверку. Сопоставить полноту по 90+, ложные сигналы и затраты по сегментам.'),
-        item('Пороги для согласования', 'Кредитные риски и независимая валидация заранее утверждают допустимые ошибки и достаточное число зрелых событий. Пять строк учебного прогона показывают формат отчёта.')
+        item('Пороги для согласования', 'Кредитные риски и независимая валидация заранее утверждают допустимые ошибки и достаточное число зрелых событий.')
       ]
     },
     integration: {
@@ -118,40 +120,38 @@ const casePreparations = {
   'ru-absolut-risk-model-factory':riskFactory
 };
 
-export function buildPilotPreparation(idea, demo) {
-  const artifacts = new Map((demo?.artifacts||[]).map(artifact=>[artifact.id,artifact]));
-  const technical = demo?.technical;
-  const input = artifacts.get(technical?.inputContract) || demo?.artifacts?.[0];
-  const output = artifacts.get(technical?.outputContract || demo?.result);
+export function buildPilotPreparation(idea, contract) {
+  const artifacts = new Map((contract?.artifacts||[]).map(artifact=>[artifact.id,artifact]));
+  const technical = contract?.technical;
+  const input = artifacts.get(technical?.inputContract) || contract?.artifacts?.[0];
+  const output = artifacts.get(technical?.outputContract || contract?.result);
   const inputs = idea.inputs || [];
-  const controlExample = inputs.find(({name})=>name==='Эталон и исключения')?.detail;
+  const controlCheck = inputs.find(({name})=>name==='Эталон и исключения')?.detail;
   const sourceItems = inputs.filter(({name})=>name!=='Эталон и исключения').slice(0,2)
     .map(({name,detail})=>item(name,sentence(detail||name)));
   if (!sourceItems.length && input) sourceItems.push(item('Что запросить',sentence(input.title)));
-  const kind = demo?.analogApproach || families[demo?.family || idea.guide?.family] || 'workflow';
+  const kind = contract?.analogApproach || families[contract?.family || idea.guide?.family] || 'workflow';
   const owner = idea.departments?.[0]?.name || 'Владелец процесса';
   const technicalTeam = idea.departments?.find(({name})=>/DWH|управление данными|данные и/i.test(name))?.name || 'владелец источника';
   const assignOwner = owner === 'Владелец процесса' ? 'Назначить владельца процесса, который утвердит результат.'
     : `Назначить ответственного за приёмку со стороны «${owner}».`;
-  const baseline = technical?.modelPlan?.baseline || idea.discovery_nogo?.baseline_alternative || 'Ручной процесс';
-  const metric = (idea.outcomes||[]).slice(0,2).filter(Boolean).map(sentence).join(' ');
-  const threshold = !demo?.analogApproach && technical?.acceptanceMatrix?.[1]?.threshold;
+  const {baseline, primary} = projectDiscovery(idea, contract);
   const fallbackTest = technical?.tests?.find(test=>test.id==='AT-06');
   const fallback = fallbackTest
     ? [sentence(fallbackTest.input),sentence(fallbackTest.expected)].join(' ')
-    : sentence(demo?.stages?.[1]?.exception || idea.adr?.rollback);
+    : sentence(contract?.stages?.[1]?.exception || idea.adr?.rollback);
   const namedOutput = output?.title || idea.guide?.resultTitle || 'подтверждённый результат';
   const overrides = casePreparations[idea.id]?.(artifacts) || {};
 
   const sections = [
     {id:'data', title:'Входные данные и формат результата', items:sourceItems, fieldGroups:[
-      fieldGroup(input, 'Учебный вход · '+(input?.title||'пример')),
-      fieldGroup(output, 'Учебный выход · '+namedOutput)
+      fieldGroup(input, 'Вход · '+input?.title),
+      fieldGroup(output, 'Выход · '+namedOutput)
     ], ...overrides.data},
     {id:'evaluation', title:'Эталон и проверка качества', items:[
       item('Отложенные данные',validationSets[kind] || validationSets.workflow),
-      item(threshold ? 'Критерии для согласования' : 'Что измерить',sentence(threshold || metric || 'Утвердить критерии правильного результата и допустимую стоимость ошибки')),
-      ...(controlExample ? [item('Учебная сверка',sentence(controlExample))] : []),
+      item('Что измерить',`${sentence(primary.name)} ${sentence(primary.measure)}`),
+      ...(controlCheck ? [item('Проверка исключений',sentence(controlCheck))] : []),
       item('Базовый способ',sentence(baseline))
     ], ...overrides.evaluation},
     {id:'integration', title:'Ответственные и интеграция', items:[
@@ -164,7 +164,7 @@ export function buildPilotPreparation(idea, demo) {
     ], ...overrides.fallback}
   ];
   return {
-    summary:'Уточните доступные источники, критерии проверки и ответственных. Поля ниже взяты из учебного примера проекта.',
+    summary:'Уточните доступные источники, согласуйте состав полей, критерии проверки и ответственных.',
     sections:sections.map(section=>section.fieldGroups ? {...section,fieldGroups:section.fieldGroups.filter(Boolean)} : section)
   };
 }
